@@ -991,6 +991,8 @@ const hoyMad=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:
 const calcDia=()=>{const [y,m,d]=hoyMad();return (y===2026&&m===12)?Math.min(d,24):0};
 st.dia=calcDia();
 if(!st.pend)st.pend=[];
+if(!st.env)st.env=[];
+Object.keys(st.resp).map(Number).forEach(d=>{if(!st.env.includes(d)&&!st.pend.includes(d))st.pend.push(d)});
 if(!st.dia&&!SEG)return;
 const guardar=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
 let actual=null;
@@ -1048,7 +1050,7 @@ async function enviar(){
   if(enviando||!st.nombre||!st.pend.length)return;enviando=true;
   for(const d of [...st.pend]){
     try{const r=await fetch(SB+"/rest/v1/respuestas",{method:"POST",headers:Object.assign({Prefer:"return=minimal"},sbH),body:JSON.stringify({nombre:st.nombre,casilla:d,opcion:st.resp[d]})});
-      if(r.ok||r.status===409){st.pend=st.pend.filter(x=>x!==d);guardar();}}catch(e){break}
+      if(r.ok||r.status===409){st.pend=st.pend.filter(x=>x!==d);if(!st.env.includes(d))st.env.push(d);guardar();}else{console.warn("adviento",r.status,await r.text())}}catch(e){break}
   }
   enviando=false;
 }
