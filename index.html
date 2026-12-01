@@ -940,7 +940,7 @@ if(!enMarco&&"serviceWorker" in navigator&&location.protocol==="https:"){
 .adv-nombres button{min-height:48px;border-radius:12px;border:0;background:rgba(118,118,128,.1);font:600 15px/1 var(--f-texto);color:var(--tinta);cursor:pointer}
 .adv-tabla{width:100%;border-collapse:collapse;font-size:15px}
 .adv-tabla td{padding:9px 4px;border-bottom:1px solid rgba(60,60,67,.13)}
-.adv-tabla td:last-child{text-align:right;font-weight:700}
+.adv-tabla td{text-align:center}.adv-tabla td:first-child{text-align:left}.adv-tabla td:last-child{font-weight:700}
 @media (min-width:861px){</style>
 <div class="adv-sheet" id="adv-sheet" role="dialog" aria-modal="true" aria-label="Adviento Puff">
   <div class="adv-top"><b>🎄 Adviento Puff</b><button class="adv-x" id="adv-x" aria-label="Cerrar">×</button></div>
@@ -950,7 +950,8 @@ if(!enMarco&&"serviceWorker" in navigator&&location.protocol==="https:"){
 (function(){
 let on=false;
 try{if(location.hash==="#adviento")localStorage.setItem("adv-on","1");if(location.hash==="#adviento-off")localStorage.removeItem("adv-on");on=localStorage.getItem("adv-on")==="1"}catch(e){on=location.hash==="#adviento"}
-if(!on){const e=document.getElementById("adv-sheet");if(e)e.remove();return}
+const SEG=location.hash==="#seguimiento";
+if(!on&&!SEG){const e=document.getElementById("adv-sheet");if(e)e.remove();return}
 
 const P=[
 ["¿Qué resultado publicó la web de la liga en el Mejiyouns-Puff?",["3-4","4-3 para Mejiyouns","3-3","No lo publicó"],1,"El equipo legal de Puff lo reclamó y el Comité acabó dándonos el 3-4."],
@@ -981,13 +982,16 @@ const P=[
 const NOMBRES=["Alberto","Cañas","César","Claudio","Diego","Gabri","Juan","Manu","Mikel","Pedro","Tito","Travis"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const K="adv-2026-v1";
-let st={nombre:null,resp:{}};
+let st={nombre:null,resp:{},pend:[]};
+const SB="https://bdqjyzqnjrfaijxvsjcg.supabase.co",SBK="sb_publishable_evKdYzUmQz6ydWE1pCgYeA_2FEol1sE";
+const sbH={apikey:SBK,"Content-Type":"application/json"};
 try{const g=JSON.parse(localStorage.getItem(K)||"null");if(g)st=Object.assign(st,g)}catch(e){}
 const hoyMad=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()).split("-").map(Number);
 /* Visible del 1 al 31 de diciembre de 2026: casilla del día hasta el 24, luego todas abiertas */
 const calcDia=()=>{const [y,m,d]=hoyMad();return (y===2026&&m===12)?Math.min(d,24):0};
 st.dia=calcDia();
-if(!st.dia)return;
+if(!st.pend)st.pend=[];
+if(!st.dia&&!SEG)return;
 const guardar=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
 let actual=null;
 const sheet=document.getElementById("adv-sheet"),cont=document.getElementById("adv-in");
@@ -1036,8 +1040,39 @@ function vistaCalendario(){
 function pintar(){
   if(!st.nombre){vistaNombre();return}
   cont.innerHTML=(actual?vistaPregunta(actual):"")+vistaCalendario();
-  cont.querySelectorAll(".adv-op:not([disabled])").forEach(b=>b.onclick=()=>{st.resp[actual]=+b.dataset.i;guardar();pintar();ponerTarjeta();});
+  cont.querySelectorAll(".adv-op:not([disabled])").forEach(b=>b.onclick=()=>{st.resp[actual]=+b.dataset.i;if(!st.pend.includes(actual))st.pend.push(actual);guardar();pintar();ponerTarjeta();enviar();});
   cont.querySelectorAll(".adv-c:not([disabled])").forEach(b=>b.onclick=()=>{actual=+b.dataset.d;pintar();sheet.scrollTo({top:0,behavior:"smooth"});});
+}
+let enviando=false;
+async function enviar(){
+  if(enviando||!st.nombre||!st.pend.length)return;enviando=true;
+  for(const d of [...st.pend]){
+    try{const r=await fetch(SB+"/rest/v1/respuestas",{method:"POST",headers:Object.assign({Prefer:"return=minimal"},sbH),body:JSON.stringify({nombre:st.nombre,casilla:d,opcion:st.resp[d]})});
+      if(r.ok||r.status===409){st.pend=st.pend.filter(x=>x!==d);guardar();}}catch(e){break}
+  }
+  enviando=false;
+}
+function vistaSeguimiento(){
+  let clave="";try{clave=localStorage.getItem("adv-clave")||""}catch(e){}
+  cont.innerHTML=`<div class="adv-box"><p class="k">Solo para la directiva</p><h3>Seguimiento del Adviento</h3>
+  <form id="seg-f"><input id="seg-c" type="password" placeholder="Clave" value="${esc(clave)}" style="width:100%;font:16px var(--f-texto);padding:12px;border-radius:12px;border:1px solid rgba(60,60,67,.2);margin-bottom:10px" autocomplete="current-password">
+  <button class="adv-btn azul" type="submit">Ver cómo va</button></form><div id="seg-r"></div></div>`;
+  const f=document.getElementById("seg-f"),out=document.getElementById("seg-r");
+  const cargar=async()=>{
+    const c=document.getElementById("seg-c").value;out.innerHTML='<p class="adv-nota">Cargando…</p>';
+    try{const r=await fetch(SB+"/rest/v1/rpc/seguimiento",{method:"POST",headers:sbH,body:JSON.stringify({p_clave:c})});
+      if(!r.ok)throw new Error(r.status);const filas=await r.json();
+      if(!filas.length){out.innerHTML='<p class="adv-nota">Nada que mostrar: o la clave no es correcta o todavía no ha respondido nadie.</p>';return}
+      try{localStorage.setItem("adv-clave",c)}catch(e){}
+      const hecho=new Set(filas.map(x=>x.nombre)),falta=NOMBRES.filter(n=>!hecho.has(n));
+      const hora=t=>t?new Date(t).toLocaleString("es-ES",{timeZone:"Europe/Madrid",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+      out.innerHTML=`<p class="adv-nota">Casillas abiertas hoy: ${st.dia||0}</p><table class="adv-tabla" style="margin-top:8px"><tr><td><b>Jugador</b></td><td><b>Resp.</b></td><td><b>Aciertos</b></td></tr>
+      ${filas.map(x=>`<tr><td>${esc(x.nombre)}<br><small style="color:#6e6e73">Última: ${esc(hora(x.ultima))}</small></td><td>${esc(x.respondidas)}</td><td>${esc(x.aciertos)}</td></tr>`).join("")}</table>
+      ${falta.length?`<p class="adv-nota">Sin participar todavía: ${falta.map(esc).join(", ")}</p>`:""}`;
+    }catch(e){out.innerHTML='<p class="adv-nota">No se ha podido conectar. Prueba otra vez.</p>'}
+  };
+  f.onsubmit=e=>{e.preventDefault();cargar()};
+  if(clave)cargar();
 }
 function abrir(d){actual=d;pintar();sheet.classList.add("on");document.body.style.overflow="hidden";sheet.scrollTop=0;}
 function cerrar(){sheet.classList.remove("on");document.body.style.overflow="";}
@@ -1045,7 +1080,8 @@ document.getElementById("adv-x").onclick=cerrar;
 document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
 const vp=document.getElementById("v-portada");
 const obs=new MutationObserver(()=>{if(!document.getElementById("adv-card"))ponerTarjeta()});
-if(vp){obs.observe(vp,{childList:true});ponerTarjeta();}
+if(SEG){vistaSeguimiento();sheet.classList.add("on");document.body.style.overflow="hidden";}
+if(vp&&on&&st.dia){obs.observe(vp,{childList:true});ponerTarjeta();enviar();}
 })();
 </script>
 </body>
