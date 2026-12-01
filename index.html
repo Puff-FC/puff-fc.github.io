@@ -898,7 +898,7 @@ if(!enMarco&&"serviceWorker" in navigator&&location.protocol==="https:"){
 })();
 })();
 </script>
-<!-- ADVIENTO PUFF 2026 (oculto salvo #adviento mientras se decide) -->
+<!-- ADVIENTO PUFF 2026 (1-31 dic; seguimiento en #seguimiento) -->
 <style>
 .adv-card{position:relative;overflow:hidden;border-radius:18px;padding:18px 18px 16px;background:linear-gradient(135deg,#0b4fae 0%,#083b82 55%,#0d1420 100%);color:#fff;box-shadow:0 6px 20px rgba(11,79,174,.25);margin-bottom:14px}
 .adv-card::after{content:"";position:absolute;inset:auto -30px -40px auto;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
@@ -948,8 +948,7 @@ if(!enMarco&&"serviceWorker" in navigator&&location.protocol==="https:"){
 </div>
 <script>
 (function(){
-let on=false;
-try{if(location.hash==="#adviento")localStorage.setItem("adv-on","1");if(location.hash==="#adviento-off")localStorage.removeItem("adv-on");on=localStorage.getItem("adv-on")==="1"}catch(e){on=location.hash==="#adviento"}
+const on=true;
 const SEG=location.hash==="#seguimiento";
 if(!on&&!SEG){const e=document.getElementById("adv-sheet");if(e)e.remove();return}
 
@@ -981,7 +980,7 @@ const P=[
 ];
 const NOMBRES=["Alberto","Cañas","César","Claudio","Diego","Gabri","Juan","Manu","Mikel","Pedro","Tito","Travis"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-const K="adv-2026-v1";
+const K="adv-2026-v2";
 let st={nombre:null,resp:{},pend:[]};
 const SB="https://bdqjyzqnjrfaijxvsjcg.supabase.co",SBK="sb_publishable_evKdYzUmQz6ydWE1pCgYeA_2FEol1sE";
 const sbH={apikey:SBK,"Content-Type":"application/json"};
