@@ -898,5 +898,164 @@ if(!enMarco&&"serviceWorker" in navigator&&location.protocol==="https:"){
 })();
 })();
 </script>
+<!-- ADVIENTO PRUEBA (oculto salvo #adviento) -->
+<style>
+.adv-card{position:relative;overflow:hidden;border-radius:18px;padding:18px 18px 16px;background:linear-gradient(135deg,#0b4fae 0%,#083b82 55%,#0d1420 100%);color:#fff;box-shadow:0 6px 20px rgba(11,79,174,.25);margin-bottom:14px}
+.adv-card::after{content:"";position:absolute;inset:auto -30px -40px auto;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
+.adv-card .k{font-size:12.5px;font-weight:600;letter-spacing:.04em;opacity:.8;margin:0 0 4px}
+.adv-card h2{margin:0 0 6px;font-size:22px;line-height:1.15;color:#fff}
+.adv-card p{margin:0 0 14px;opacity:.9;font-size:15px}
+.adv-card .fila{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.adv-card .num{font-family:"Oswald","Arial Narrow",sans-serif;font-size:44px;line-height:1;font-weight:700}
+.adv-btn{background:#fff;color:#0b4fae;border:0;border-radius:980px;padding:11px 20px;font:600 15px/1 var(--f-texto);min-height:44px;cursor:pointer}
+.adv-btn.sec{background:rgba(118,118,128,.12);color:var(--tinta)}
+.adv-btn.azul{background:#0b4fae;color:#fff}
+.adv-sheet{position:fixed;inset:0;z-index:60;background:var(--fondo,#f2f2f7);overflow-y:auto;display:none;padding:env(safe-area-inset-top) 0 calc(90px + env(safe-area-inset-bottom))}
+.adv-sheet.on{display:block}
+.adv-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(13,20,32,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff}
+.adv-top b{font-size:16px}
+.adv-x{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:36px;height:36px;font-size:20px;line-height:1;cursor:pointer}
+.adv-in{max-width:640px;margin:0 auto;padding:16px}
+.adv-box{background:#fff;border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);margin-bottom:14px}
+.adv-box h3{margin:0 0 12px;font-size:20px;line-height:1.25}
+.adv-box .k{font-size:12.5px;font-weight:600;color:#0b4fae;letter-spacing:.04em;margin:0 0 6px}
+.adv-op{display:block;width:100%;text-align:left;background:rgba(118,118,128,.1);border:2px solid transparent;border-radius:14px;padding:13px 14px;margin:0 0 8px;font:500 16px/1.3 var(--f-texto);color:var(--tinta);min-height:48px;cursor:pointer}
+.adv-op:disabled{cursor:default}
+.adv-op.ok{background:#e3f4e8;border-color:#1f9d4c}
+.adv-op.mal{background:#fde8e8;border-color:#d64545}
+.adv-res{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#eaf1fc}
+.adv-res b{display:block;margin-bottom:3px}
+.adv-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.adv-c{aspect-ratio:1;border-radius:12px;border:0;font:700 17px/1 var(--f-titular);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;background:#fff;color:#0b4fae;box-shadow:inset 0 0 0 1.5px rgba(11,79,174,.25)}
+.adv-c small{font-size:11px;font-weight:700}
+.adv-c.cerr{background:rgba(118,118,128,.1);color:#aeaeb2;box-shadow:none;cursor:default}
+.adv-c.ok{background:#1f9d4c;color:#fff;box-shadow:none}
+.adv-c.mal{background:#d64545;color:#fff;box-shadow:none}
+.adv-c.hoy{box-shadow:inset 0 0 0 3px #0b4fae}
+.adv-c.act{outline:3px solid #0d1420;outline-offset:2px}
+.adv-nota{font-size:13px;color:#6e6e73;margin:10px 0 0}
+.adv-leyenda{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:#6e6e73;margin-top:10px}
+.adv-leyenda i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.adv-nombres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.adv-nombres button{min-height:48px;border-radius:12px;border:0;background:rgba(118,118,128,.1);font:600 15px/1 var(--f-texto);color:var(--tinta);cursor:pointer}
+.adv-tabla{width:100%;border-collapse:collapse;font-size:15px}
+.adv-tabla td{padding:9px 4px;border-bottom:1px solid rgba(60,60,67,.13)}
+.adv-tabla td:last-child{text-align:right;font-weight:700}
+.adv-prueba{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:70;background:#ffd60a;color:#1d1d1f;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;font:600 13px/1.2 var(--f-texto);box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.adv-prueba select{font:600 15px var(--f-texto);padding:6px;border-radius:8px;border:0;min-height:36px}
+.adv-prueba button{margin-left:auto;border:0;background:rgba(0,0,0,.1);border-radius:8px;padding:8px 10px;font:600 13px var(--f-texto);cursor:pointer}
+@media (min-width:861px){.adv-prueba{bottom:16px;left:auto;width:360px}}
+</style>
+<div class="adv-sheet" id="adv-sheet" role="dialog" aria-modal="true" aria-label="Adviento Puff">
+  <div class="adv-top"><b>🎄 Adviento Puff</b><button class="adv-x" id="adv-x" aria-label="Cerrar">×</button></div>
+  <div class="adv-in" id="adv-in"></div>
+</div>
+<div class="adv-prueba" id="adv-prueba">Prueba · simular día
+  <select id="adv-dia" aria-label="Día simulado"></select>
+  <button id="adv-reset">Reiniciar</button>
+</div>
+<script>
+(function(){
+let on=false;
+try{if(location.hash==="#adviento")localStorage.setItem("adv-on","1");if(location.hash==="#adviento-off")localStorage.removeItem("adv-on");on=localStorage.getItem("adv-on")==="1"}catch(e){on=location.hash==="#adviento"}
+if(!on){["adv-sheet","adv-prueba"].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()});return}
+const P=[
+["¿Qué resultado publicó la web de la liga en el Mejiyouns-Puff?",["3-4","4-3 para Mejiyouns","3-3","No lo publicó"],1,"El equipo legal de Puff lo reclamó y el Comité acabó dándonos el 3-4."],
+["¿A quién se le recuerda como el regreso del hijo pródigo?",["Manu","Travis","Diego","Revenga"],0,"(Explicación pendiente)"],
+["¿Cómo acabó el primer derbi contra Taifa de la temporada pasada?",["3-1 para Puff","2-2","1-3 para Taifa","4-2 para Taifa"],0,"La vuelta la ganaron ellos 4-2."],
+["¿Quién es el jugador con más tarjetas de la historia de Puff? (temporadas 25/26 y 26/27)",["Pedro","Diego","Tito","César"],3,"8 amarillas y 2 rojas, las dos por doble amarilla. Pedro, el segundo, tiene 3."],
+["¿Cuántos partidos jugó Diego la temporada pasada?",["7","10","13","16"],2,"Trece partidos, con 2 goles y una asistencia."],
+["¿Cuántos partidos ganó Puff en toda la temporada 25/26?",["2","4","6","8"],1,"Cuatro en todo el año. Esta temporada ya llevamos cuatro en cinco partidos."],
+["En la ficha de un jugador, ¿qué emoticono indica que es el máximo asistente del equipo?",["⚽","🎯","🧤","🟨"],1,"⚽ es el máximo goleador, 🧤 el que menos encaja y 🟨 el que más tarjetas ve."],
+["En Palomeras contra Mejiyouns, ¿dónde jugó Alberto?",["De portero","De jugador de campo","No jugó","Hizo de árbitro"],1,"Es portero, pero con cinco jugadores tocó salir a pista."],
+["¿Qué equipo le metió 13 goles a Puff la temporada pasada?",["La Quinta","Ventas Kings","Fresquitos","M&M Asociados"],2,"3-13 en enero de 2026. Mejor no recordarlo mucho."],
+["¿En cuántos goles participó Pedro en la 25/26, sumando goles y asistencias?",["9","12","15","18"],2,"8 goles y 7 asistencias. Empatado con Gabri como el que más goles generó."],
+["¿A qué equipo le ganó Puff dos veces la temporada pasada?",["Taifa ABC","La Colonia Huertaña","Filipenses","Ventas Kings"],1,"4-1 en la ida y 3-2 en la vuelta. A Taifa y a Filipenses solo les ganamos una vez."],
+["¿En cuántos de los 8 goles contra Liatrancas participó Travis?",["3","4","5","6"],2,"Marcó 2 y dio 3 asistencias."],
+["¿Quién fue el máximo goleador de Puff en la 25/26?",["Tito","Pedro","Cañas","César"],2,"13 goles. Tito se quedó en 9 y Pedro en 8."],
+["¿Qué portero ha jugado más partidos en portería en la historia de Puff? (temporadas 25/26 y 26/27)",["Juan","Alberto","Mikel","Están empatados"],0,"Contando las partes, Juan lleva 10 partidos, Alberto 9,5 y Mikel 3,5. Muy ajustado."],
+["¿Cuántos puntos sacó Puff en toda la temporada 25/26 (sin la sanción que nos dejó en menos 1)?",["10","16","22","28"],1,"Esta temporada llevamos 13 en solo cinco partidos."],
+["¿Cuántos goles ha encajado Mikel esta temporada?",["3","6","9","12"],1,"Seis en tres partidos y medio, incluida la primera portería a cero de la historia del club."],
+["¿En cuántos campos distintos ha jugado Puff esta temporada?",["2","3","4","5"],1,"La Elipa, Moratalaz y Palomeras."],
+["¿Cuántos jugadores distintos de Puff han marcado esta temporada?",["5","6","7","8"],3,"Travis, César, Cañas, Gabri, Tito, Claudio, Manu y Diego."],
+["¿Quién de estos lleva más goles en la historia de Puff? (temporadas 25/26 y 26/27)",["Claudio","Diego","Pablo","Manu"],0,"Claudio lleva 4, Diego y Pablo 3, y Manu 1."],
+["¿Quién es el jugador con más partidos de la historia de Puff? (temporadas 25/26 y 26/27)",["Pedro","Claudio","Cañas","Gabri"],3,"23 partidos. Claudio le sigue con 19."],
+["¿A qué hora llega el aviso de la previa los domingos que juega Puff?",["10:00","12:00","14:00","Una hora antes del partido"],1,"Con la hora, el campo y el rival."],
+["¿Cuántos jugadores distintos han jugado con Puff en toda su historia?",["13","15","17","19"],2,"Los 13 de la 25/26, Mikel y Manu esta temporada, y Fedra y Eber. Esta cuenta a todos los que han jugado alguna vez, también antes de 25/26."],
+["¿Quién es el único jugador de Puff con dos hat-tricks? (temporadas 25/26 y 26/27)",["Cañas","Tito","César","Travis"],1,"Uno contra Pasos Gigantes en la 25/26 y otro contra Liatrancas este año."],
+["¿Cuántos goles marcó Puff en toda la liga 25/26?",["38","48","58","68"],1,"48 a favor y 85 en contra. Esta temporada llevamos 22 en solo cinco partidos."]
+];
+const NOMBRES=["Alberto","Cañas","César","Claudio","Diego","Gabri","Juan","Manu","Mikel","Pedro","Tito","Travis"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const K="adv-prueba-v1";
+let st={nombre:null,resp:{},dia:1};
+try{const g=JSON.parse(localStorage.getItem(K)||"null");if(g)st=Object.assign(st,g)}catch(e){}
+const guardar=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+let actual=null;
+const sheet=document.getElementById("adv-sheet"),cont=document.getElementById("adv-in");
+const aciertos=()=>Object.entries(st.resp).filter(([d,r])=>P[d-1][2]===r).length;
+const respondidas=()=>Object.keys(st.resp).length;
+
+function tarjeta(){
+  const d=st.dia,hecha=st.resp[d]!==undefined;
+  return `<div class="adv-card" id="adv-card"><p class="k">Calendario de Adviento</p>
+  <div class="fila"><div><h2>${hecha?"Casilla de hoy resuelta":"Ya puedes abrir la casilla de hoy"}</h2>
+  <p>${st.nombre?`${esc(st.nombre)}: ${aciertos()} de ${respondidas()} acertadas`:"24 preguntas sobre Puff, una cada día"}</p></div>
+  <span class="num" aria-hidden="true">${d}</span></div>
+  <button class="adv-btn" id="adv-abrir">${hecha?"Ver calendario":"Abrir casilla "+d}</button></div>`;
+}
+function ponerTarjeta(){
+  const v=document.getElementById("v-portada");if(!v)return;
+  const old=document.getElementById("adv-card");
+  if(old&&v.contains(old)){old.outerHTML=tarjeta();}else{v.insertAdjacentHTML("afterbegin",tarjeta());}
+  document.getElementById("adv-abrir").onclick=()=>abrir(st.resp[st.dia]!==undefined?null:st.dia);
+}
+function vistaNombre(){
+  cont.innerHTML=`<div class="adv-box"><p class="k">Antes de empezar</p><h3>¿Quién eres?</h3>
+  <div class="adv-nombres">${NOMBRES.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+  <p class="adv-nota">Solo se elige una vez. Tus respuestas cuentan para la clasificación del Adviento.</p></div>`;
+  cont.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{st.nombre=b.dataset.n;guardar();pintar();ponerTarjeta();});
+}
+function vistaPregunta(d){
+  const [q,ops,ok,exp]=P[d-1],r=st.resp[d],hecha=r!==undefined;
+  return `<div class="adv-box"><p class="k">Casilla ${d} · ${d} de diciembre</p><h3>${esc(q)}</h3>
+  ${ops.map((o,i)=>`<button class="adv-op${hecha?(i===ok?" ok":(i===r?" mal":"")):""}" data-i="${i}"${hecha?" disabled":""}>${esc(o)}</button>`).join("")}
+  ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>`:""}</div>`;
+}
+function vistaCalendario(){
+  let h=`<div class="adv-box"><p class="k">${esc(st.nombre||"")} · ${aciertos()} de ${respondidas()} acertadas</p><h3>Calendario</h3><div class="adv-grid">`;
+  for(let d=1;d<=24;d++){
+    const r=st.resp[d],ab=d<=st.dia;
+    let c="adv-c",t="";
+    if(!ab){c+=" cerr";t="🔒"}else if(r!==undefined){const b=r===P[d-1][2];c+=b?" ok":" mal";t=b?"✓":"✗"}
+    if(d===st.dia)c+=" hoy";if(d===actual)c+=" act";
+    h+=`<button class="${c}" data-d="${d}"${ab?"":" disabled"} aria-label="Casilla ${d}">${d}<small>${t}</small></button>`;
+  }
+  h+=`</div><div class="adv-leyenda"><span><i style="background:#1f9d4c"></i>Acertada</span><span><i style="background:#d64545"></i>Fallada</span><span><i style="box-shadow:inset 0 0 0 2px #0b4fae"></i>Hoy</span></div>
+  <p class="adv-nota">Las preguntas de datos cuentan solo las temporadas registradas: 25/26 y 26/27.</p></div>
+  <div class="adv-box"><p class="k">Clasificación del Adviento</p><table class="adv-tabla"><tr><td>1. ${esc(st.nombre||"")}</td><td>${aciertos()}</td></tr></table>
+  <p class="adv-nota">En la prueba solo sales tú. En la versión real aparece toda la plantilla.</p></div>`;
+  return h;
+}
+function pintar(){
+  if(!st.nombre){vistaNombre();return}
+  cont.innerHTML=(actual?vistaPregunta(actual):"")+vistaCalendario();
+  cont.querySelectorAll(".adv-op:not([disabled])").forEach(b=>b.onclick=()=>{st.resp[actual]=+b.dataset.i;guardar();pintar();ponerTarjeta();});
+  cont.querySelectorAll(".adv-c:not([disabled])").forEach(b=>b.onclick=()=>{actual=+b.dataset.d;pintar();sheet.scrollTo({top:0,behavior:"smooth"});});
+}
+function abrir(d){actual=d;pintar();sheet.classList.add("on");document.body.style.overflow="hidden";sheet.scrollTop=0;}
+function cerrar(){sheet.classList.remove("on");document.body.style.overflow="";}
+document.getElementById("adv-x").onclick=cerrar;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
+const sel=document.getElementById("adv-dia");
+sel.innerHTML=Array.from({length:24},(_,i)=>`<option value="${i+1}">${i+1} dic</option>`).join("");
+sel.value=st.dia;
+sel.onchange=()=>{st.dia=+sel.value;guardar();ponerTarjeta();if(sheet.classList.contains("on"))pintar();};
+document.getElementById("adv-reset").onclick=()=>{st={nombre:null,resp:{},dia:+sel.value};guardar();actual=null;ponerTarjeta();if(sheet.classList.contains("on"))pintar();};
+const vp=document.getElementById("v-portada");
+const obs=new MutationObserver(()=>{if(!document.getElementById("adv-card"))ponerTarjeta()});
+if(vp){obs.observe(vp,{childList:true});ponerTarjeta();}
+})();
+</script>
 </body>
 </html>
