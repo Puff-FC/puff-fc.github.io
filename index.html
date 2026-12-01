@@ -898,7 +898,7 @@ if(!enMarco&&"serviceWorker" in navigator&&location.protocol==="https:"){
 })();
 })();
 </script>
-<!-- ADVIENTO PUFF 2026 -->
+<!-- ADVIENTO PUFF 2026 (oculto salvo #adviento mientras se decide) -->
 <style>
 .adv-card{position:relative;overflow:hidden;border-radius:18px;padding:18px 18px 16px;background:linear-gradient(135deg,#0b4fae 0%,#083b82 55%,#0d1420 100%);color:#fff;box-shadow:0 6px 20px rgba(11,79,174,.25);margin-bottom:14px}
 .adv-card::after{content:"";position:absolute;inset:auto -30px -40px auto;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
@@ -948,6 +948,9 @@ if(!enMarco&&"serviceWorker" in navigator&&location.protocol==="https:"){
 </div>
 <script>
 (function(){
+let on=false;
+try{if(location.hash==="#adviento")localStorage.setItem("adv-on","1");if(location.hash==="#adviento-off")localStorage.removeItem("adv-on");on=localStorage.getItem("adv-on")==="1"}catch(e){on=location.hash==="#adviento"}
+if(!on){const e=document.getElementById("adv-sheet");if(e)e.remove();return}
 
 const P=[
 ["¿Qué resultado publicó la web de la liga en el Mejiyouns-Puff?",["3-4","4-3 para Mejiyouns","3-3","No lo publicó"],1,"El equipo legal de Puff lo reclamó y el Comité acabó dándonos el 3-4."],
@@ -1027,9 +1030,7 @@ function vistaCalendario(){
     h+=`<button class="${c}" data-d="${d}"${ab?"":" disabled"} aria-label="Casilla ${d}">${d}<small>${t}</small></button>`;
   }
   h+=`</div><div class="adv-leyenda"><span><i style="background:#1f9d4c"></i>Acertada</span><span><i style="background:#d64545"></i>Fallada</span><span><i style="box-shadow:inset 0 0 0 2px #0b4fae"></i>Hoy</span></div>
-  <p class="adv-nota">Las preguntas de datos cuentan solo las temporadas registradas: 25/26 y 26/27.</p></div>
-  <div class="adv-box"><p class="k">Clasificación del Adviento</p><table class="adv-tabla"><tr><td>1. ${esc(st.nombre||"")}</td><td>${aciertos()}</td></tr></table>
-  <p class="adv-nota">Pronto verás aquí a toda la plantilla.</p></div>`;
+  <p class="adv-nota">Las preguntas de datos cuentan solo las temporadas registradas: 25/26 y 26/27.</p></div>`;
   return h;
 }
 function pintar(){
