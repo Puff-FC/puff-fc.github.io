@@ -1023,9 +1023,25 @@ function ponerTarjeta(){
 }
 function vistaNombre(){
   cont.innerHTML=`<div class="adv-box"><p class="k">Antes de empezar</p><h3>¿Quién eres?</h3>
-  <div class="adv-nombres">${NOMBRES.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>
-  <p class="adv-nota">Solo se elige una vez. Tus respuestas cuentan para la clasificación del Adviento.</p></div>`;
-  cont.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{st.nombre=b.dataset.n;guardar();pintar();ponerTarjeta();});
+  <div class="adv-nombres">${NOMBRES.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join("")}<button data-afi style="grid-column:1/-1;background:rgba(11,79,174,.1);color:#0b4fae">Soy aficionado</button></div>
+  <form id="adv-afi" hidden style="margin-top:12px"><label for="adv-afi-n" style="display:block;font-weight:600;margin-bottom:6px">¿Cómo te llamas?</label>
+  <input id="adv-afi-n" maxlength="30" autocomplete="given-name" style="width:100%;font:16px var(--f-texto);padding:12px;border-radius:12px;border:1px solid rgba(60,60,67,.2);margin-bottom:10px">
+  <button class="adv-btn azul" type="submit">Empezar</button></form>
+  <p class="adv-nota">Solo se elige una vez.</p></div>`;
+  const elegir=n=>{st.nombre=n;guardar();etiquetar();pintar();ponerTarjeta();};
+  cont.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>elegir(b.dataset.n));
+  const f=document.getElementById("adv-afi");
+  cont.querySelector("[data-afi]").onclick=()=>{f.hidden=false;document.getElementById("adv-afi-n").focus();};
+  f.onsubmit=e=>{e.preventDefault();const n=document.getElementById("adv-afi-n").value.trim().replace(/\s+/g," ").slice(0,30);if(!n)return;elegir(n+" (aficionado)");};
+}
+/* Apunta en OneSignal quién es este móvil (etiquetas jugador y tipo). Reintenta hasta que el SDK esté listo. */
+function etiquetar(intento=0){
+  if(!st.nombre)return;
+  const afi=/ \(aficionado\)$/.test(st.nombre);
+  const tags={jugador:st.nombre.replace(/ \(aficionado\)$/,""),tipo:afi?"aficionado":"jugador"};
+  const otra=()=>{if(intento<10)setTimeout(()=>etiquetar(intento+1),3000)};
+  if(!window.OneSignal||!window.OneSignal.User){otra();return}
+  try{const p=window.OneSignal.User.addTags(tags);if(p&&p.catch)p.catch(otra)}catch(e){otra()}
 }
 function vistaPregunta(d){
   const [q,ops,ok,exp]=P[d-1],r=st.resp[d],hecha=r!==undefined;
@@ -1090,7 +1106,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
 const vp=document.getElementById("v-portada");
 const obs=new MutationObserver(()=>{if(!document.getElementById("adv-card"))ponerTarjeta()});
 if(SEG){vistaSeguimiento();sheet.classList.add("on");document.body.style.overflow="hidden";}
-if(vp&&on&&st.dia){obs.observe(vp,{childList:true});ponerTarjeta();enviar();}
+if(vp&&on&&st.dia){obs.observe(vp,{childList:true});ponerTarjeta();enviar();setTimeout(etiquetar,4000);}
 })();
 </script>
 </body>
