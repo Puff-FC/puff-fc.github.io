@@ -993,9 +993,12 @@ let st={nombre:null,resp:{},pend:[]};
 const SB="https://bdqjyzqnjrfaijxvsjcg.supabase.co",SBK="sb_publishable_evKdYzUmQz6ydWE1pCgYeA_2FEol1sE";
 const sbH={apikey:SBK,"Content-Type":"application/json"};
 try{const g=JSON.parse(localStorage.getItem(K)||"null");if(g)st=Object.assign(st,g)}catch(e){}
-const hoyMad=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()).split("-").map(Number);
+const hoyMad=()=>{const p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Madrid",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>p[x.type]=+x.value);return [p.year,p.month,p.day,p.hour]};
+const HORA=8;
 /* Visible del 1 al 31 de diciembre de 2026: casilla del día hasta el 24, luego todas abiertas */
-const calcDia=()=>{const [y,m,d]=hoyMad();return (y===2026&&m===12)?Math.min(d,24):0};
+/* Cada casilla se abre a las 8:00 (Madrid) */
+const calcDia=()=>{const [y,m,d,H]=hoyMad();if(y!==2026||m!==12)return 0;return Math.min(H>=HORA?d:d-1,24)};
+const sigTxt=()=>st.dia<24?`La casilla ${st.dia+1} se abre mañana a las 8:00.`:"";
 st.dia=calcDia();
 if(!st.pend)st.pend=[];
 if(!st.env)st.env=[];
@@ -1011,7 +1014,7 @@ function tarjeta(){
   const d=st.dia,hecha=st.resp[d]!==undefined;
   return `<div class="adv-card" id="adv-card"><div class="adv-luces" aria-hidden="true"></div><p class="k">Calendario de Adviento</p>
   <div class="fila"><div><h2>${hecha?"Casilla de hoy resuelta":"Ya puedes abrir la casilla de hoy"}</h2>
-  <p>${st.nombre?`${esc(st.nombre)}: ${aciertos()} de ${respondidas()} acertadas`:"24 preguntas sobre Puff, una cada día"}</p></div>
+  <p>${st.nombre?`${esc(st.nombre)}: ${aciertos()} de ${respondidas()} acertadas`:"24 preguntas sobre Puff, una cada día"}${hecha&&sigTxt()?`<br><small style="opacity:.85">${sigTxt()}</small>`:""}</p></div>
   <span class="num" aria-hidden="true">${d}<svg class="adv-estrella" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg></span></div>
   <button class="adv-btn" id="adv-abrir">${hecha?"Ver calendario":"Abrir casilla "+d}</button></div>`;
 }
@@ -1047,7 +1050,7 @@ function vistaPregunta(d){
   const [q,ops,ok,exp]=P[d-1],r=st.resp[d],hecha=r!==undefined;
   return `<div class="adv-box"><p class="k">Casilla ${d} · ${d} de diciembre</p><h3>${esc(q)}</h3>
   ${ops.map((o,i)=>`<button class="adv-op${hecha?(i===ok?" ok":(i===r?" mal":"")):""}" data-i="${i}"${hecha?" disabled":""}>${esc(o)}</button>`).join("")}
-  ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>`:""}</div>`;
+  ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>${d===st.dia&&sigTxt()?`<p class="adv-nota">Hasta mañana. ${sigTxt()}</p>`:""}`:""}</div>`;
 }
 function vistaCalendario(){
   let h=`<div class="adv-box"><p class="k">${esc(st.nombre||"")} · ${aciertos()} de ${respondidas()} acertadas</p><h3>Calendario</h3><div class="adv-grid">`;
@@ -1059,7 +1062,7 @@ function vistaCalendario(){
     h+=`<button class="${c}" data-d="${d}"${ab?"":" disabled"} aria-label="Casilla ${d}">${d}<small>${t}</small></button>`;
   }
   h+=`</div><div class="adv-leyenda"><span><i style="background:#1f9d4c"></i>Acertada</span><span><i style="background:#d64545"></i>Fallada</span><span><i style="box-shadow:inset 0 0 0 2px #0b4fae"></i>Hoy</span></div>
-  <p class="adv-nota">Las preguntas de datos cuentan solo las temporadas registradas: 25/26 y 26/27.</p></div>`;
+  <p class="adv-nota">Cada día a las 8:00 se abre una casilla nueva. Las preguntas de datos cuentan solo las temporadas registradas: 25/26 y 26/27.</p></div>`;
   return h;
 }
 function pintar(){
