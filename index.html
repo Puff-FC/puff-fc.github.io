@@ -939,6 +939,7 @@ if(!enMarco&&"serviceWorker" in navigator&&location.protocol==="https:"){
 .adv-c.cerr{background:rgba(118,118,128,.1);color:#aeaeb2;box-shadow:none;cursor:default}
 .adv-c.ok{background:#1f9d4c;color:#fff;box-shadow:none}
 .adv-c.mal{background:#d64545;color:#fff;box-shadow:none}
+.adv-c.fuera{background:rgba(118,118,128,.2);color:#6e6e73;box-shadow:none}
 .adv-c.hoy{box-shadow:inset 0 0 0 3px #0b4fae}
 .adv-c.act{outline:3px solid #0d1420;outline-offset:2px}
 .adv-nota{font-size:13px;color:#6e6e73;margin:10px 0 0}
@@ -997,9 +998,13 @@ const hoyMad=()=>{const p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/M
 const HORA=8;
 /* Visible del 1 al 31 de diciembre de 2026: casilla del día hasta el 24, luego todas abiertas */
 /* Cada casilla se abre a las 8:00 (Madrid) */
-const calcDia=()=>{const [y,m,d,H]=hoyMad();if(y!==2026||m!==12)return 0;return Math.min(H>=HORA?d:d-1,24)};
+const calcReal=()=>{const [y,m,d,H]=hoyMad();if(y!==2026||m!==12)return 0;return H>=HORA?d:d-1};
+const calcDia=()=>Math.min(calcReal(),24);
 const sigTxt=()=>st.dia<24?`La casilla ${st.dia+1} se abre mañana a las 8:00.`:"";
 st.dia=calcDia();
+st.real=calcReal();
+/* Desde el 3/12 a las 8:00 solo se puede responder la casilla del día (hasta que se abre la siguiente). Antes, todas las abiertas. */
+const puede=d=>d===st.real||(st.real<3&&d<=st.real);
 if(!st.pend)st.pend=[];
 if(!st.env)st.env=[];
 Object.keys(st.resp).map(Number).forEach(d=>{if(!st.env.includes(d)&&!st.pend.includes(d))st.pend.push(d)});
@@ -1011,9 +1016,9 @@ const aciertos=()=>Object.entries(st.resp).filter(([d,r])=>P[d-1][2]===r).length
 const respondidas=()=>Object.keys(st.resp).length;
 
 function tarjeta(){
-  const d=st.dia,hecha=st.resp[d]!==undefined;
+  const d=st.dia,fin=st.real>24,hecha=fin||st.resp[d]!==undefined;
   return `<div class="adv-card" id="adv-card"><div class="adv-luces" aria-hidden="true"></div><p class="k">Calendario de Adviento</p>
-  <div class="fila"><div><h2>${hecha?"Casilla de hoy resuelta":"Ya puedes abrir la casilla de hoy"}</h2>
+  <div class="fila"><div><h2>${fin?"El Adviento ha terminado":(hecha?"Casilla de hoy resuelta":"Ya puedes abrir la casilla de hoy")}</h2>
   <p>${st.nombre?`${esc(st.nombre)}: ${aciertos()} de ${respondidas()} acertadas`:"24 preguntas sobre Puff, una cada día"}${hecha&&sigTxt()?`<br><small style="opacity:.85">${sigTxt()}</small>`:""}</p></div>
   <span class="num" aria-hidden="true">${d}<svg class="adv-estrella" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg></span></div>
   <button class="adv-btn" id="adv-abrir">${hecha?"Ver calendario":"Abrir casilla "+d}</button></div>`;
@@ -1022,7 +1027,7 @@ function ponerTarjeta(){
   const v=document.getElementById("v-portada");if(!v)return;
   const old=document.getElementById("adv-card");
   if(old&&v.contains(old)){old.outerHTML=tarjeta();}else{v.insertAdjacentHTML("afterbegin",tarjeta());}
-  document.getElementById("adv-abrir").onclick=()=>abrir(st.resp[st.dia]!==undefined?null:st.dia);
+  document.getElementById("adv-abrir").onclick=()=>abrir((st.real>24||st.resp[st.dia]!==undefined)?null:st.dia);
 }
 function vistaNombre(){
   cont.innerHTML=`<div class="adv-box"><p class="k">Antes de empezar</p><h3>¿Quién eres?</h3>
@@ -1047,22 +1052,22 @@ function etiquetar(intento=0){
   try{const p=window.OneSignal.User.addTags(tags);if(p&&p.catch)p.catch(otra)}catch(e){otra()}
 }
 function vistaPregunta(d){
-  const [q,ops,ok,exp]=P[d-1],r=st.resp[d],hecha=r!==undefined;
+  const [q,ops,ok,exp]=P[d-1],r=st.resp[d],hecha=r!==undefined,fuera=!hecha&&!puede(d),ver=hecha||fuera;
   return `<div class="adv-box"><p class="k">Casilla ${d} · ${d} de diciembre</p><h3>${esc(q)}</h3>
-  ${ops.map((o,i)=>`<button class="adv-op${hecha?(i===ok?" ok":(i===r?" mal":"")):""}" data-i="${i}"${hecha?" disabled":""}>${esc(o)}</button>`).join("")}
-  ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>${d===st.dia&&sigTxt()?`<p class="adv-nota">Hasta mañana. ${sigTxt()}</p>`:""}`:""}</div>`;
+  ${ops.map((o,i)=>`<button class="adv-op${ver?(i===ok?" ok":(i===r?" mal":"")):""}" data-i="${i}"${ver?" disabled":""}>${esc(o)}</button>`).join("")}
+  ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>${d===st.dia&&sigTxt()?`<p class="adv-nota">Hasta mañana. ${sigTxt()}</p>`:""}`:(fuera?`<div class="adv-res"><b>Fuera de plazo. Era: ${esc(ops[ok])}</b>${esc(exp)}</div>`:`<p class="adv-nota">Solo vale hoy: mañana a las 8:00 se cierra.</p>`)}</div>`;
 }
 function vistaCalendario(){
   let h=`<div class="adv-box"><p class="k">${esc(st.nombre||"")} · ${aciertos()} de ${respondidas()} acertadas</p><h3>Calendario</h3><div class="adv-grid">`;
   for(let d=1;d<=24;d++){
     const r=st.resp[d],ab=d<=st.dia;
     let c="adv-c",t="";
-    if(d===24)c+=" d24";if(!ab){c+=" cerr";t="🎁"}else if(r!==undefined){const b=r===P[d-1][2];c+=b?" ok":" mal";t=b?"✓":"✗"}
-    if(d===st.dia)c+=" hoy";if(d===actual)c+=" act";
+    if(d===24)c+=" d24";if(!ab){c+=" cerr";t="🎁"}else if(r!==undefined){const b=r===P[d-1][2];c+=b?" ok":" mal";t=b?"✓":"✗"}else if(!puede(d)){c+=" fuera";t="–"}
+    if(d===st.real)c+=" hoy";if(d===actual)c+=" act";
     h+=`<button class="${c}" data-d="${d}"${ab?"":" disabled"} aria-label="Casilla ${d}">${d}<small>${t}</small></button>`;
   }
-  h+=`</div><div class="adv-leyenda"><span><i style="background:#1f9d4c"></i>Acertada</span><span><i style="background:#d64545"></i>Fallada</span><span><i style="box-shadow:inset 0 0 0 2px #0b4fae"></i>Hoy</span></div>
-  <p class="adv-nota">Cada día a las 8:00 se abre una casilla nueva. Las preguntas de datos cuentan solo las temporadas registradas: 25/26 y 26/27.</p></div>`;
+  h+=`</div><div class="adv-leyenda"><span><i style="background:#1f9d4c"></i>Acertada</span><span><i style="background:#d64545"></i>Fallada</span><span><i style="background:rgba(118,118,128,.35)"></i>Fuera de plazo</span><span><i style="box-shadow:inset 0 0 0 2px #0b4fae"></i>Hoy</span></div>
+  <p class="adv-nota">Cada día a las 8:00 se abre una casilla nueva y solo se puede responder hasta que se abre la siguiente. Las preguntas de datos cuentan solo las temporadas registradas: 25/26 y 26/27.</p></div>`;
   return h;
 }
 function pintar(){
@@ -1076,7 +1081,7 @@ async function enviar(){
   if(enviando||!st.nombre||!st.pend.length)return;enviando=true;
   for(const d of [...st.pend]){
     try{const r=await fetch(SB+"/rest/v1/respuestas",{method:"POST",headers:Object.assign({Prefer:"return=minimal"},sbH),body:JSON.stringify({nombre:st.nombre,casilla:d,opcion:st.resp[d]})});
-      if(r.ok||r.status===409){st.pend=st.pend.filter(x=>x!==d);if(!st.env.includes(d))st.env.push(d);guardar();}else{console.warn("adviento",r.status,await r.text())}}catch(e){break}
+      if(r.ok||r.status===409){st.pend=st.pend.filter(x=>x!==d);if(!st.env.includes(d))st.env.push(d);guardar();}else if(r.status===401||r.status===403){st.pend=st.pend.filter(x=>x!==d);guardar();console.warn("adviento: fuera de plazo",d)}else{console.warn("adviento",r.status,await r.text())}}catch(e){break}
   }
   enviando=false;
 }
