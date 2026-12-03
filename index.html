@@ -1009,9 +1009,9 @@ const calcDia=()=>Math.min(calcReal(),24);
 const sigTxt=()=>st.dia<24?`La casilla ${st.dia+1} se abre mañana a las 8:00.`:"";
 st.dia=calcDia();
 st.real=calcReal();
-/* Tapa en la app el dato que pregunta la casilla del día, de 8:00 a 8:00 (hora de Madrid) */
+/* Tapa en la app el dato que pregunta la casilla del día, de 8:00 a 8:00 (hora de Madrid). Quien ya la ha respondido en este móvil lo ve destapado. */
 const ZONAS={3:"z4",4:"z1",5:"z2",6:"z3",9:"z4",10:"z1",11:"z1",12:"z5",13:"z2",15:"z3",16:"z6",17:"z7",24:"z3"};
-function tapar(){const r=calcReal(),z=r>=1&&r<=24?ZONAS[r]:null,H=hoyMad()[3];
+function tapar(){const r=calcReal(),z=r>=1&&r<=24&&st.resp[r]===undefined?ZONAS[r]:null,H=hoyMad()[3];
   for(let i=1;i<=7;i++)document.body.classList.toggle("adv-z"+i,z==="z"+i);
   document.documentElement.style.setProperty("--adv-txt",JSON.stringify("🎄 Oculto por el Adviento hasta "+(H<HORA?"hoy":"mañana")+" a las 8:00"));}
 tapar();setInterval(tapar,60000);
@@ -1085,7 +1085,7 @@ function vistaCalendario(){
 function pintar(){
   if(!st.nombre){vistaNombre();return}
   cont.innerHTML=(actual?vistaPregunta(actual):"")+vistaCalendario();
-  cont.querySelectorAll(".adv-op:not([disabled])").forEach(b=>b.onclick=()=>{st.resp[actual]=+b.dataset.i;if(!st.pend.includes(actual))st.pend.push(actual);guardar();pintar();ponerTarjeta();enviar();});
+  cont.querySelectorAll(".adv-op:not([disabled])").forEach(b=>b.onclick=()=>{st.resp[actual]=+b.dataset.i;if(!st.pend.includes(actual))st.pend.push(actual);guardar();pintar();ponerTarjeta();enviar();tapar();});
   cont.querySelectorAll(".adv-c:not([disabled])").forEach(b=>b.onclick=()=>{actual=+b.dataset.d;pintar();sheet.scrollTo({top:0,behavior:"smooth"});});
 }
 let enviando=false;
