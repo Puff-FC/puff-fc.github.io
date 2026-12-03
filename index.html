@@ -371,7 +371,7 @@ function partidosDe(liga,eq){
 }
 function balance(ps){const r={pj:ps.length,v:0,e:0,d:0,gf:0,gc:0};ps.forEach(p=>{r[p.res.toLowerCase()]++;r.gf+=p.gf;r.gc+=p.gc});r.pts=3*r.v+r.e;r.ppp=r.pj?r.pts/r.pj:0;return r}
 const txtBal=b=>{if(!b.pj)return "sin partidos";const p=[];if(b.v)p.push(b.v+" "+(b.v===1?"victoria":"victorias"));if(b.e)p.push(b.e+" "+(b.e===1?"empate":"empates"));if(b.d)p.push(b.d+" "+(b.d===1?"derrota":"derrotas"));return (p.length<2?p.join(""):p.slice(0,-1).join(", ")+" y "+p[p.length-1])+` (${b.gf}-${b.gc} en goles)`};
-const fila=(l,v,sub)=>`<div class="fila"><dt>${l}</dt><dd>${v}${sub?`<small>${sub}</small>`:""}</dd></div>`;
+const fila=(l,v,sub,adv)=>`<div class="fila"${adv?` data-adv="${adv}"`:""}><dt>${l}</dt><dd>${v}${sub?`<small>${sub}</small>`:""}</dd></div>`;
 function ultimoTxt(ps){const u=ps[ps.length-1];if(!u)return "";const r=corto(u.rival);return u.res==="V"?`Llega de ganar ${u.gf}-${u.gc} a ${r}.`:u.res==="E"?`Llega de empatar ${u.gf}-${u.gc} con ${r}.`:`Llega de perder ${u.gf}-${u.gc} contra ${r}.`}
 function racha(ps){if(!ps.length)return null;const u=ps[ps.length-1].res;let n=0;for(let i=ps.length-1;i>=0&&ps[i].res===u;i--)n++;return {res:u,n}}
 function sinPerder(ps){let n=0;for(let i=ps.length-1;i>=0&&ps[i].res!=="D";i--)n++;return n}
@@ -421,7 +421,7 @@ function filaPartido(p,conRival=true){
   const lado="vs";
   return `<div class="pt"><span class="j">J${p.j}</span><span class="vs">${conRival?`${lado} <b>${esc(corto(p.rival))}</b>`:""} <span class="nota">${fecha(p.fecha)}${p.temp?" · "+p.temp:""}</span></span><span class="sc">${p.gf}-${p.gc} <span class="f ${p.res}">${p.res}</span></span></div>`;
 }
-function cifra(v,l,delta){return `<div class="cifra"><div class="v">${v}</div><div class="l">${l}</div>${delta||""}</div>`}
+function cifra(v,l,delta,adv){return `<div class="cifra"${adv?` data-adv="${adv}"`:""}><div class="v">${v}</div><div class="l">${l}</div>${delta||""}</div>`}
 function deltaTxt(act,ant,dec=2,invert=false,etq="vs 25/26"){
   if(ant==null||act==null)return "";const d=act-ant;const cls=Math.abs(d)<1e-9?"igual":((d>0)!==invert?"sube":"baja");
   const s=(d>0?"+":"")+fmt(d,dec);return `<div class="d ${cls}">${s} ${etq}</div>`;
@@ -512,7 +512,7 @@ function previaHTML(m,compacta){
     tp?fila("En la tabla",`${tp.pos}º con ${tp.pts} ${plural(tp.pts,"punto","puntos")}`):"",
     b.pj?fila("Goles por partido",`${fmt(b.gf/b.pj)} a favor, ${fmt(b.gc/b.pj)} en contra`):"",
     t5.pj?fila("Contra el top 5",esc(txtBal(t5))):"",
-    fila("Puff contra ellos",h.length?esc(txtBal(balance(h))):"Nunca nos hemos cruzado",soloPrev?"Todo de la temporada pasada":""),
+    fila("Puff contra ellos",h.length?esc(txtBal(balance(h))):"Nunca nos hemos cruzado",soloPrev?"Todo de la temporada pasada":"","z3 z4"),
     ps.length?fila("Últimos partidos",chipsForma(ps.slice(-5))):""
   ].join("");
   return `<p class="antetitulo">Próximo partido · Jornada ${m.jornada}</p>
@@ -610,9 +610,9 @@ function vPortada(){
     <h2>${esc(x.titular)}</h2>${(x.texto||[]).map(t=>`<p>${esc(t)}</p>`).join("")}${citaHTML(x)}</article>`).join("")}
   ${DESC?`<article class="caja puff o3"><span class="sello">Puff FC</span>${ASI}</article>`:""}
   <div class="grid g3 o4">
-    <div class="caja puff"><span class="sello">Puff FC</span><p class="antetitulo">Pichichi</p><h3>${gol?esc(yJoin(gol.quien))+", "+gol.v+" "+plural(gol.v,"gol","goles"):"Sin goles todavía"}</h3><p class="nota">${gol&&gol.quien.length>1?"Empate en lo más alto. Habrá que desempatar en el bar.":"El que más la mete del equipo."}</p></div>
+    <div class="caja puff" data-adv="z1"><span class="sello">Puff FC</span><p class="antetitulo">Pichichi</p><h3>${gol?esc(yJoin(gol.quien))+", "+gol.v+" "+plural(gol.v,"gol","goles"):"Sin goles todavía"}</h3><p class="nota">${gol&&gol.quien.length>1?"Empate en lo más alto. Habrá que desempatar en el bar.":"El que más la mete del equipo."}</p></div>
     <div class="caja puff"><span class="sello">Puff FC</span><p class="antetitulo">El asistente</p><h3>${asi?esc(yJoin(asi.quien))+", "+asi.v+" "+plural(asi.v,"asistencia","asistencias"):"Sin asistencias todavía"}</h3><p class="nota">Pases de gol que alguien tendrá que agradecer.</p></div>
-    <div class="caja puff"><span class="sello">Puff FC</span><p class="antetitulo">Bajo palos</p><h3>${muro?esc(muro.n)+": "+fmt(muro.s.gepp)+" goles encajados por partido":"Sin datos de portería"}</h3><p class="nota">${muro?`${fmt(muro.s.partes)} ${plural(muro.s.partes,"partido","partidos")} en portería (las partes cuentan como medio partido).`:""}</p></div>
+    <div class="caja puff" data-adv="z6"><span class="sello">Puff FC</span><p class="antetitulo">Bajo palos</p><h3>${muro?esc(muro.n)+": "+fmt(muro.s.gepp)+" goles encajados por partido":"Sin datos de portería"}</h3><p class="nota">${muro?`${fmt(muro.s.partes)} ${plural(muro.s.partes,"partido","partidos")} en portería (las partes cuentan como medio partido).`:""}</p></div>
   </div>
   <div class="caja o7"><div class="sec-tit"><h2>La liga tras la jornada ${ULT_J}</h2></div>
     <div class="grid g2">${N.map(x=>`<div class="noticia"><p class="antetitulo">${esc(x.a)}</p><h3>${esc(x.t)}</h3><p>${esc(x.p)}</p></div>`).join("")}</div>
@@ -634,9 +634,9 @@ function rankingHTML(){
   const MINPJ=2;
   const por=JUG.filter(j=>j.s.pj>=MINPJ&&j.s.gepp!=null).sort((a,b)=>a.s.gepp-b.s.gepp||b.s.pj-a.s.pj||a.n.localeCompare(b.n)).slice(0,5);
   const ranking=`<div class="grid g3" style="margin-bottom:16px">
-   <div class="caja puff"><span class="sello">Puff FC</span><p class="antetitulo">Máximos goleadores</p>${rank(gol,[["Goles",j=>j.s.g],["PJ",j=>j.s.pj],["G/PJ",j=>fmt(j.s.gpp,2)]],"Sin goles todavía.")}</div>
+   <div class="caja puff" data-adv="z1"><span class="sello">Puff FC</span><p class="antetitulo">Máximos goleadores</p>${rank(gol,[["Goles",j=>j.s.g],["PJ",j=>j.s.pj],["G/PJ",j=>fmt(j.s.gpp,2)]],"Sin goles todavía.")}</div>
    <div class="caja puff"><span class="sello">Puff FC</span><p class="antetitulo">Máximos asistentes</p>${rank(asi,[["Asist.",j=>j.s.a],["PJ",j=>j.s.pj],["A/PJ",j=>fmt(j.s.app,2)]],"Sin asistencias todavía.")}</div>
-   <div class="caja puff"><span class="sello">Puff FC</span><p class="antetitulo">Menos goles encajados por partido</p>${rank(por,[["GE/PJ",j=>fmt(j.s.gepp,2)],["PJ",j=>j.s.pj],["GE",j=>fmt(j.s.ge)]],"Sin datos todavía.")}<p class="nota" style="margin:8px 0 0">Goles que entran con el jugador en pista, menos es mejor. Mínimo ${MINPJ} partidos. A los porteros solo se les cuentan los de sus partes y el ratio va por partido completo en portería.</p></div>
+   <div class="caja puff" data-adv="z6"><span class="sello">Puff FC</span><p class="antetitulo">Menos goles encajados por partido</p>${rank(por,[["GE/PJ",j=>fmt(j.s.gepp,2)],["PJ",j=>j.s.pj],["GE",j=>fmt(j.s.ge)]],"Sin datos todavía.")}<p class="nota" style="margin:8px 0 0">Goles que entran con el jugador en pista, menos es mejor. Mínimo ${MINPJ} partidos. A los porteros solo se les cuentan los de sus partes y el ratio va por partido completo en portería.</p></div>
   </div>`;
   return ranking;
 }
@@ -648,12 +648,12 @@ function vPuff(){
    <div class="caja roja"><p class="antetitulo">Puff FC · ${esc(A.temporada)}</p><h2>${posDe(PUFF)}º con ${b.pts} puntos y ${b.gf} goles a favor</h2>
      <div class="cifras" style="margin-top:14px">
       ${cifra(b.pj,"partidos jugados")}${cifra(b.v+"-"+b.e+"-"+b.d,"victorias, empates, derrotas")}
-      ${cifra(fmt(b.ppp,2),"puntos por partido",deltaTxt(b.ppp,prevB.ppp,2,false,"vs 25/26 entera"))}
+      ${cifra(fmt(b.ppp,2),"puntos por partido",deltaTxt(b.ppp,prevB.ppp,2,false,"vs 25/26 entera"),"z3")}
       ${cifra(sinPerder(PUFF_PS),"partidos seguidos sin perder")}
      </div>
      <h3 style="margin-top:18px">Forma</h3><p style="margin:6px 0 0">${chipsForma(PUFF_PS)}</p>
    </div>
-   <div class="caja"><div class="sec-tit"><h2>Contra quién</h2></div>
+   <div class="caja" data-adv="z3"><div class="sec-tit"><h2>Contra quién</h2></div>
     <div class="tabla-wrap"><table><thead><tr><th class="izq">Split</th><th>PJ</th><th>V</th><th>E</th><th>D</th><th>GF</th><th>GC</th><th>Pts/PJ</th></tr></thead><tbody>
     ${fil("Contra el top 5",t5)}${fil("Contra el resto",resto)}${fil("Temporada 25/26 entera",prevB)}</tbody></table></div>
     <p class="nota">Top 5 según la clasificación actual: ${esc(TOP5.filter(t=>t!==PUFF).map(corto).join(", "))}.</p>
@@ -678,11 +678,11 @@ function vJugadores(){
   if(!jugSel){const g=lider("ga");jugSel=g?g.quien[0]:JUG[0].n;}
   const cromos=`<div class="caja puff cromos"><span class="sello">Puff FC</span><p class="antetitulo">Puff FC ${esc(A.temporada)}</p>
    <h2>La plantilla</h2><p class="nota" style="margin:6px 0 0">Toca un jugador para ver su ficha.</p>
-   <div class="album casillas" role="group" aria-label="Elegir jugador">${JUG.map(x=>`<button class="casilla${x.n===jugSel?" sel":""}" data-jug="${esc(x.n)}" aria-pressed="${x.n===jugSel}"><span class="cromo-ins">${insHTML(x.n)}</span><span class="cas-num">${esc(DORSAL[x.n]||"")}</span><span class="cas-n">${esc(x.n)}</span></button>`).join("")}</div><p class="nota" style="margin:10px 0 0">⚽ Máximo goleador · 🎯 Máximo asistente · 🧤 Menos goles encajados por partido · 🟨 Más tarjetas</p></div>`;
+   <div class="album casillas" role="group" aria-label="Elegir jugador">${JUG.map(x=>`<button class="casilla${x.n===jugSel?" sel":""}" data-jug="${esc(x.n)}" aria-pressed="${x.n===jugSel}"><span class="cromo-ins">${insHTML(x.n)}</span><span class="cas-num">${esc(DORSAL[x.n]||"")}</span><span class="cas-n">${esc(x.n)}</span></button>`).join("")}</div><div data-adv="z7"><p class="nota" style="margin:10px 0 0">⚽ Máximo goleador · 🎯 Máximo asistente · 🧤 Menos goles encajados por partido · 🟨 Más tarjetas</p></div></div>`;
   return `${cromos}<div id="ficha-jug" style="margin-top:14px">${fichaJugador(jugSel)}</div>
    <details class="caja roja desplegable" id="det-tabla" style="margin-top:16px"><summary><h2>La plantilla en números</h2><span class="nota">Toca para ver la tabla de todos</span></summary>
    <p class="nota" style="margin:0 0 8px">Toca una columna para ordenar.</p>
-   <div class="tabla-wrap"><table id="tabla-jug"><thead><tr>${cols.map(([k,l])=>`<th class="${k==="n"?"izq":""}"><button data-orden="${k}" ${ordenJug.k===k?`aria-sort="${ordenJug.dir<0?"descending":"ascending"}"`:""}>${l}${ordenJug.k===k?(ordenJug.dir<0?" ▼":" ▲"):""}</button></th>`).join("")}</tr></thead>
+   <div class="tabla-wrap" data-adv="z1 z6"><table id="tabla-jug"><thead><tr>${cols.map(([k,l])=>`<th class="${k==="n"?"izq":""}"><button data-orden="${k}" ${ordenJug.k===k?`aria-sort="${ordenJug.dir<0?"descending":"ascending"}"`:""}>${l}${ordenJug.k===k?(ordenJug.dir<0?" ▼":" ▲"):""}</button></th>`).join("")}</tr></thead>
    <tbody>${L.map(j=>`<tr>${cols.map(([k])=>`<td class="${k==="n"?"izq":""}">${k==="n"?`<button class="chip" data-jug="${esc(j.n)}" aria-pressed="${j.n===jugSel}" style="padding:2px 9px">${esc(j.n)}</button>`:esc(val(j,k))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
    <p class="nota">GE: goles encajados con el jugador en pista. A los porteros solo se les cuentan los de sus partes, y GE/PJ es por partido completo en portería.</p></details>`;
 }
@@ -716,17 +716,17 @@ function fichaJugador(n){
    <div class="ficha-top"><div class="cromo-recorte" data-src="cromos/web/${esc(cromoArchivo(n))}.jpg" data-alt="Cromo de ${esc(n)}" role="button" tabindex="0" aria-label="Ver el cromo de ${esc(n)} en grande"><img class="cromo-ficha" src="cromos/web/${esc(cromoArchivo(n))}.jpg" alt="Cromo de ${esc(n)}" decoding="async"></div><div>
    <p class="antetitulo">${esc(j.pos)}${nuevo?" · Fichaje":""}</p><h2>${esc(n)}${insignias(n).length?` <span class="insignias">${insHTML(n)}</span>`:""}</h2>
    <p class="nota" style="margin:6px 0 0">Dorsal ${esc(DORSAL[n]||"-")}</p></div></div>
-   <div class="cifras" style="margin-top:14px">
+   <div class="cifras" data-adv="z1 z6" style="margin-top:14px">
      ${esPortero(j)?cifra(fmt(s.gepp==null?null:s.gepp,2),"goles encajados por partido",p&&s.pj?deltaTxt(s.gepp,p.gepp,2,true):"")+cifra(fmt(s.p0,1),"porterías a cero"):cifra(s.g,"goles",p&&s.pj?deltaTxt(s.gpp,p.gpp,2,false,"por partido vs 25/26"):"")+cifra(s.a,"asistencias",p&&s.pj?deltaTxt(s.app,p.app,2,false,"por partido vs 25/26"):"")}
      ${cifra(s.pj+" / "+PUFF_PS.length,"partidos jugados")}${cifra(s.mvp,"MVP")}
-   </div>${comp}</div>
+   </div><div data-adv="z1 z2 z6">${comp}</div></div>
    <div class="caja"><div class="sec-tit"><h2>Con y sin ${esc(n)}</h2></div>
-   <div class="tabla-wrap"><table><thead><tr><th class="izq"></th><th>PJ</th><th>V-E-D</th><th>GF</th><th>GC</th><th>Pts/PJ</th></tr></thead><tbody>
+   <div class="tabla-wrap" data-adv="z6"><table><thead><tr><th class="izq"></th><th>PJ</th><th>V-E-D</th><th>GF</th><th>GC</th><th>Pts/PJ</th></tr></thead><tbody>
     <tr><td class="izq">Con ${esc(n)}</td><td>${cs.con.pj}</td><td>${cs.con.v}-${cs.con.e}-${cs.con.d}</td><td>${cs.con.gf}</td><td>${cs.con.gc}</td><td><b>${cs.con.pj?fmt(cs.con.ppp,2):"-"}</b></td></tr>
     <tr><td class="izq">Sin ${esc(n)}</td><td>${cs.sin.pj}</td><td>${cs.sin.v}-${cs.sin.e}-${cs.sin.d}</td><td>${cs.sin.gf}</td><td>${cs.sin.gc}</td><td><b>${cs.sin.pj?fmt(cs.sin.ppp,2):"-"}</b></td></tr>
    </tbody></table></div>
    <p class="nota">Con pocos partidos esto es más anécdota que ciencia. Pero da para discutir.</p>
-   <h3 style="margin-top:16px">Partido a partido</h3><div class="partidos">${log||"<p class='nota'>Todavía sin partidos.</p>"}</div></div></div>`;
+   <h3 style="margin-top:16px">Partido a partido</h3><div class="partidos" data-adv="z1 z5">${log||"<p class='nota'>Todavía sin partidos.</p>"}</div></div></div>`;
 }
 
 function vLiga(){
@@ -778,9 +778,9 @@ function fichaRival(eq){
     <div class="cifras" style="margin-top:14px">${cifra(tp?tp.pts:0,"puntos")}${cifra(b.v+"-"+b.e+"-"+b.d,"V-E-D")}${cifra(b.gf+"-"+b.gc,"goles a favor y en contra")}</div>
     <div class="tabla-wrap" style="margin-top:14px"><table><thead><tr><th class="izq">Split</th><th>PJ</th><th>V-E-D</th><th>GF</th><th>GC</th><th>Pts/PJ</th></tr></thead><tbody>
       ${fil("Contra el top 5",t5)}${fil("Contra el resto",resto)}</tbody></table></div>
-    <h3 style="margin-top:16px">Contra Puff</h3>
+    <div data-adv="z3 z4"><h3 style="margin-top:16px">Contra Puff</h3>
     ${h.length?`<div class="partidos">${h.map(p=>{const q={j:p.j,fecha:p.fecha,temp:p.temp,rival:eq,casa:p.casa,gf:p.gf,gc:p.gc,res:p.res};return filaPartido(q,false)}).join("")}</div><p class="nota">Marcador desde el lado de Puff. Balance: ${txtBal(balance(h))}.</p>`:"<p class='nota'>Sin precedentes todavía.</p>"}
-    ${vsPuff.filter(m=>!jugado(m)).map(m=>`<p class="nota">Pendiente: jornada ${m.jornada}, ${fechaLarga(m.fecha)} ${esc(m.hora)}.</p>`).join("")}
+    </div>${vsPuff.filter(m=>!jugado(m)).map(m=>`<p class="nota">Pendiente: jornada ${m.jornada}, ${fechaLarga(m.fecha)} ${esc(m.hora)}.</p>`).join("")}
    </div>
    <div class="caja"><div class="sec-tit"><h2>Sus resultados</h2></div>
     ${ps.length?`<p style="margin:0 0 8px">${chipsForma(ps)}</p><div class="partidos">${ps.slice().reverse().map(p=>`<div class="pt"><span class="j">J${p.j}</span><span class="vs">vs <b>${esc(corto(p.rival))}</b> <span class="nota">${posDe(p.rival)}º${TOP5.includes(p.rival)?" · top 5":""}</span></span><span class="sc">${p.gf}-${p.gc} <span class="f ${p.res}">${p.res}</span></span></div>`).join("")}</div>`:"<p class='nota'>Sin partidos.</p>"}
@@ -900,6 +900,12 @@ if(!enMarco&&"serviceWorker" in navigator&&location.protocol==="https:"){
 </script>
 <!-- ADVIENTO PUFF 2026 (1-31 dic; seguimiento en #seguimiento) -->
 <style>
+
+/* Adviento: tapa el dato de la casilla del día, de 8:00 a 8:00 */
+[data-adv]{position:relative}
+body.adv-z1 [data-adv~="z1"]>*,body.adv-z2 [data-adv~="z2"]>*,body.adv-z3 [data-adv~="z3"]>*,body.adv-z4 [data-adv~="z4"]>*,body.adv-z5 [data-adv~="z5"]>*,body.adv-z6 [data-adv~="z6"]>*,body.adv-z7 [data-adv~="z7"]>*{filter:blur(7px);pointer-events:none;-webkit-user-select:none;user-select:none}
+body.adv-z1 [data-adv~="z1"]::after,body.adv-z2 [data-adv~="z2"]::after,body.adv-z3 [data-adv~="z3"]::after,body.adv-z4 [data-adv~="z4"]::after,body.adv-z5 [data-adv~="z5"]::after,body.adv-z6 [data-adv~="z6"]::after,body.adv-z7 [data-adv~="z7"]::after{content:var(--adv-txt,"🎄 Oculto por el Adviento");position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:max-content;max-width:88%;text-align:center;background:rgba(13,20,32,.9);color:#fff;font:600 12.5px/1.3 var(--f-texto);padding:7px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+body.adv-z1 .cromo-ins,body.adv-z1 .insignias,body.adv-z6 .cromo-ins,body.adv-z6 .insignias,body.adv-z7 .cromo-ins,body.adv-z7 .insignias{filter:blur(5px)}
 .adv-card{position:relative;overflow:hidden;border-radius:18px;padding:18px 18px 16px;background:linear-gradient(135deg,#0b4fae 0%,#083b82 55%,#0d1420 100%);color:#fff;box-shadow:0 6px 20px rgba(11,79,174,.25);margin-bottom:14px}
 .adv-card::after{content:"";position:absolute;inset:auto -30px -40px auto;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
 .adv-card .k{font-size:12.5px;font-weight:600;letter-spacing:.04em;opacity:.8;margin:0 0 4px}
@@ -1003,6 +1009,12 @@ const calcDia=()=>Math.min(calcReal(),24);
 const sigTxt=()=>st.dia<24?`La casilla ${st.dia+1} se abre mañana a las 8:00.`:"";
 st.dia=calcDia();
 st.real=calcReal();
+/* Tapa en la app el dato que pregunta la casilla del día, de 8:00 a 8:00 (hora de Madrid) */
+const ZONAS={3:"z4",4:"z1",5:"z2",6:"z3",9:"z4",10:"z1",11:"z1",12:"z5",13:"z2",15:"z3",16:"z6",17:"z7",24:"z3"};
+function tapar(){const r=calcReal(),z=r>=1&&r<=24?ZONAS[r]:null,H=hoyMad()[3];
+  for(let i=1;i<=7;i++)document.body.classList.toggle("adv-z"+i,z==="z"+i);
+  document.documentElement.style.setProperty("--adv-txt",JSON.stringify("🎄 Oculto por el Adviento hasta "+(H<HORA?"hoy":"mañana")+" a las 8:00"));}
+tapar();setInterval(tapar,60000);
 /* Desde el 3/12 a las 8:00 solo se puede responder la casilla del día (hasta que se abre la siguiente). Antes, todas las abiertas. */
 const puede=d=>d===st.real||(st.real<3&&d<=st.real);
 if(!st.pend)st.pend=[];
