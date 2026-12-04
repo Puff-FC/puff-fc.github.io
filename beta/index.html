@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!--BETA base=ab9fead8a29b-->
+<meta name="robots" content="noindex">
+<style>#beta-franja{position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#e8590c;color:#fff;font:600 12px/1 system-ui,sans-serif;text-align:center;padding:6px 0 calc(6px + env(safe-area-inset-bottom));letter-spacing:.04em;pointer-events:none}</style>
+<script>
+window.PUFF_BETA=true;
+/* Memoria del móvil aparte: lo que hagas aquí no toca la app real */
+(function(){try{const S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,p=k=>"beta:"+k;
+S.getItem=function(k){return this===window.localStorage?g.call(this,p(k)):g.call(this,k)};
+S.setItem=function(k,v){return this===window.localStorage?s.call(this,p(k),v):s.call(this,k,v)};
+S.removeItem=function(k){return this===window.localStorage?r.call(this,p(k)):r.call(this,k)};}catch(e){}})();
+/* Nada se escribe en la base de datos (respuestas del Adviento). Leer sí. */
+(function(){const f=window.fetch;window.fetch=function(u,o){const url=String(u&&u.url||u),m=(o&&o.method||"GET").toUpperCase();
+if(url.includes("supabase.co")&&m!=="GET"&&!url.includes("/rpc/seguimiento")){console.info("beta: envío bloqueado",url);return Promise.resolve(new Response(null,{status:201}))}
+return f.apply(this,arguments)}})();
+document.addEventListener("DOMContentLoaded",()=>{const d=document.createElement("div");d.id="beta-franja";d.textContent="BETA · esto no lo ve el equipo";document.body.appendChild(d)});
+</script>
+<!--/BETA-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1420">
+<meta name="description" content="El diario de Puff FC: resultados, clasificación, jugadores y rivales.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icons/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puff FC">
+<title>Diario Puff · Beta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Diario deportivo nerazzurro: azul y negro como el Inter, papel blanco, columnas densas. Un solo tema, a propósito. */
+  --azul:#0b4fae; --azul-osc:#083b82; --tinta:#141414; --papel:#ffffff; --gris:#666a70; --linea:#e2e2e4; --fondo:#f2f2f3;
+  --gana:#1f8a3b; --empata:#c98a00; --pierde:#c8202a;
+  --f-titular:"Oswald","Arial Narrow",Arial,sans-serif; --f-texto:"Source Sans 3","Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--tinta);font-family:var(--f-texto);font-size:16px;line-height:1.45}
+a{color:var(--azul)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+/* Cabecera */
+.cab{background:var(--papel);border-bottom:1px solid var(--linea)}
+.cab .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:10px;flex-wrap:wrap}
+.logo{font-family:var(--f-titular);font-weight:700;font-size:44px;line-height:.9;letter-spacing:-.5px;color:var(--azul);text-transform:uppercase;margin:0}
+.logo span{color:var(--tinta)}
+.cab-meta{font-size:13px;color:var(--gris);text-align:right}
+.cab-meta b{color:var(--tinta)}
+nav.menu{background:var(--tinta);position:sticky;top:0;z-index:5}
+nav.menu .wrap{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+nav.menu .wrap::-webkit-scrollbar{display:none}
+nav.menu button{background:none;border:0;color:#fff;font-family:var(--f-titular);font-weight:600;font-size:16px;text-transform:uppercase;letter-spacing:.4px;padding:11px 14px;white-space:nowrap;border-bottom:3px solid transparent}
+nav.menu button[aria-current="page"]{border-bottom-color:#fff;background:var(--azul)}
+nav.menu button:hover{background:#2a2a2a}
+/* Ticker */
+.ticker{background:#0d1420;color:#fff}
+.franja{height:6px;background:repeating-linear-gradient(90deg,var(--azul) 0 28px,var(--tinta) 28px 56px)}
+.ticker .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:thin}
+.tk{flex:0 0 auto;background:#1c2533;border-radius:3px;padding:5px 9px;font-size:13px;line-height:1.25;min-width:150px}
+.tk .r{display:flex;justify-content:space-between;gap:10px}
+.tk .n{white-space:nowrap}
+.tk b{font-variant-numeric:tabular-nums}
+.tk.puff{background:var(--azul)}
+.tk-lab{flex:0 0 auto;font-family:var(--f-titular);text-transform:uppercase;font-size:13px;color:#bbb;align-self:center;padding-right:4px}
+main{padding:18px 0 40px}
+.vista{display:none}
+.vista.activa{display:block}
+/* Bloques */
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.g-port{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:860px){.g-port,.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+.caja{background:var(--papel);border-top:4px solid var(--tinta);padding:14px 16px 16px}
+.caja.roja{border-top-color:var(--azul)}
+/* Bloques de Puff: franja nerazzurra arriba, fondo azulado y sello */
+.caja.puff{position:relative;background:#eef4fc;border-top:0;padding-top:22px;box-shadow:inset 0 0 0 1px #d3e1f5}
+.caja.puff::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:repeating-linear-gradient(90deg,var(--azul) 0 22px,var(--tinta) 22px 44px)}
+.sello{display:inline-block;background:var(--azul);color:#fff;font-family:var(--f-titular);font-weight:600;font-size:11px;letter-spacing:.6px;text-transform:uppercase;padding:2px 7px;border-radius:2px;margin:0 6px 6px 0;vertical-align:middle}
+.caja.puff .antetitulo{display:inline-block}
+.g-port>article.caja{align-self:start}
+.cronica p{margin:10px 0 0;max-width:68ch;font-size:16px}
+.cronica h2{margin-top:4px;font-size:26px}
+.cronica.en-portada{margin-top:14px;padding-top:12px;border-top:1px solid #c9d8ef}
+.cronica.en-portada p{font-size:17px}
+.asi-va{margin-top:18px;padding-top:12px;border-top:2px solid var(--tinta)}
+.noticia-extra p{margin:10px 0 0;max-width:68ch;font-size:16px}
+.noticia-extra h2{margin-top:4px;font-size:26px}
+/* Resumen de jornada cuando Puff descansa */
+.recap{margin-top:16px;display:grid;gap:12px}
+.rc{border-top:1px solid #c9d8ef;padding-top:10px}
+.rc .m{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;font-family:var(--f-titular);font-weight:600;font-size:18px;text-transform:uppercase;line-height:1.1}
+.rc .m span{min-width:0;overflow-wrap:anywhere}
+.rc .m span:last-child{text-align:right}
+@media (max-width:520px){.rc .m{font-size:15px}}
+.rc .m b{background:var(--tinta);color:#fff;padding:1px 10px;border-radius:3px;font-variant-numeric:tabular-nums}
+.rc p{margin:6px 0 0;font-size:16px;max-width:68ch}
+.cronica.en-portada .cita p,.noticia-extra .cita p,.cronica .cita p{font-size:22px;margin:0}
+.cita{margin:16px 0 0;padding:4px 0 4px 16px;border-left:5px solid var(--azul)}
+.cita p{font-family:var(--f-titular);font-size:22px;font-weight:600;line-height:1.2;margin:0;color:var(--tinta)}
+.cita footer{font-size:13px;color:var(--gris);margin-top:6px;text-transform:uppercase;letter-spacing:.4px}
+/* Portada: dos columnas que crecen por separado; en móvil se mezclan en orden de lectura */
+.portadas{margin:0 0 14px}
+.portada{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.col-izq,.col-der{display:grid;gap:16px;min-width:0}
+@media (max-width:860px){.portada{grid-template-columns:minmax(0,1fr)}.col-izq,.col-der{display:contents}
+ .o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}}
+@media (min-width:1400px){.wrap{max-width:1300px}}
+.antetitulo{font-family:var(--f-titular);text-transform:uppercase;color:var(--azul);font-size:14px;letter-spacing:.5px;margin:0 0 4px}
+h1,h2,h3{font-family:var(--f-titular);text-wrap:balance;margin:0;line-height:1.08}
+h1.titular{font-size:clamp(30px,5vw,48px);font-weight:700}
+h2{font-size:24px;font-weight:700}
+h3{font-size:19px;font-weight:600}
+.entradilla{font-size:18px;color:#333;margin:10px 0 0;max-width:65ch}
+.sec-tit{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:2px solid var(--tinta);padding-bottom:4px;margin:0 0 12px}
+.sec-tit h2{font-size:20px;text-transform:uppercase}
+.nota{font-size:13px;color:var(--gris)}
+.lista-noticias{display:grid;gap:12px}
+.noticia{border-bottom:1px solid var(--linea);padding-bottom:12px}
+.noticia:last-child{border-bottom:0;padding-bottom:0}
+.noticia p{margin:4px 0 0;color:#333;font-size:15px}
+/* Marcador grande */
+.marcador{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 6px}
+.marcador .eq{font-family:var(--f-titular);font-size:20px;font-weight:600;text-transform:uppercase;flex:1 1 0;min-width:0;text-align:center;overflow-wrap:anywhere}
+.marcador .res{font-family:var(--f-titular);font-size:44px;font-weight:700;background:var(--tinta);color:#fff;padding:2px 16px;border-radius:3px;font-variant-numeric:tabular-nums}
+/* Tablas */
+.tabla-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{font-family:var(--f-titular);font-weight:600;text-transform:uppercase;font-size:12px;letter-spacing:.3px;color:var(--gris);text-align:center;padding:6px 6px;border-bottom:2px solid var(--tinta);white-space:nowrap}
+td{padding:7px 6px;border-bottom:1px solid var(--linea);text-align:center;white-space:nowrap}
+td.izq,th.izq{text-align:left}
+tr.es-puff td{background:#e8f0fb;font-weight:700}
+/* Tabla de jugadores: nombre fijo al hacer scroll lateral y bloque desplegable */
+#tabla-jug th:first-child,#tabla-jug td:first-child{position:sticky;left:0;z-index:1;background:var(--papel)}
+details.desplegable>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--tinta);padding-bottom:4px}
+details.desplegable>summary::-webkit-details-marker{display:none}
+details.desplegable>summary h2{font-size:20px;text-transform:uppercase}
+details.desplegable>summary h2::after{content:" +";color:var(--azul)}
+details.desplegable[open]>summary h2::after{content:" \2212"}
+details.desplegable[open]>summary{margin-bottom:12px}
+th button{background:none;border:0;color:inherit;font:inherit;text-transform:inherit;padding:0;letter-spacing:inherit}
+th button[aria-sort]{color:var(--azul)}
+.pos{font-weight:700;width:26px}
+.zona{display:inline-block;width:4px;height:16px;vertical-align:middle;margin-right:6px;background:transparent}
+.zona.top{background:var(--azul)}
+/* Chips de forma */
+.forma{display:inline-flex;gap:3px}
+.f{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:2px;color:#fff;font-size:11px;font-weight:700;font-family:var(--f-titular)}
+.f.V{background:var(--gana)}.f.E{background:var(--empata)}.f.D{background:var(--pierde)}
+/* Cifras */
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.cifra{border-left:3px solid var(--azul);padding:2px 0 2px 10px}
+.cifra .v{font-family:var(--f-titular);font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.cifra .l{font-size:13px;color:var(--gris)}
+.cifra .d{font-size:12px;font-weight:700}
+.sube{color:var(--gana)}.baja{color:var(--pierde)}.igual{color:var(--gris)}
+/* Selectores */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{background:var(--papel);border:1px solid var(--linea);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.chip:hover{border-color:var(--tinta)}
+/* Partidos */
+.partidos{display:grid;gap:6px}
+.pt{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;border-bottom:1px solid var(--linea);padding:6px 0}
+.pt:last-child{border-bottom:0}
+.pt .j{font-family:var(--f-titular);color:var(--gris);font-size:13px}
+.pt .vs{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pt .sc{font-weight:700;font-variant-numeric:tabular-nums;display:flex;gap:6px;align-items:center}
+.pendiente{color:var(--gris);font-weight:400}
+.barra{height:8px;background:var(--fondo);border-radius:2px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--azul)}
+svg text{font-family:var(--f-texto);fill:var(--gris);font-size:11px}
+.graf{width:100%;display:block}
+.btn{background:var(--azul);color:#fff;border:0;border-radius:3px;padding:10px 16px;font-family:var(--f-titular);text-transform:uppercase;font-weight:600;letter-spacing:.4px}
+.btn.sec{background:var(--tinta)}
+table.rank td.pos{width:28px}
+table.rank tr.lider td{font-weight:700}
+.cal-caja{margin-top:16px;padding:14px;border-radius:14px;background:#eef3fc}
+.cromos h2{margin-top:2px}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:14px}
+.album{grid-auto-flow:dense}
+.cromo{aspect-ratio:5/7;border-radius:12px;border:1.5px dashed #b9c9e4;background:repeating-linear-gradient(135deg,#f5f8fd 0 10px,#eef3fb 10px 20px);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:8px;min-width:0;color:var(--tinta);font:inherit;position:relative;transition:transform .15s}
+.cromo:active{transform:scale(.97)}
+.album.casillas{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;grid-auto-flow:row}
+.casilla{position:relative;aspect-ratio:1;border:0;border-radius:12px;background:#eef3fb;color:var(--tinta);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;min-width:0;font:inherit;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .15s}
+.casilla:active{transform:scale(.96)}
+.casilla .cas-num{font-family:var(--f-titular);font-weight:800;font-size:22px;line-height:1;color:var(--azul);letter-spacing:-.02em}
+.casilla .cas-n{font-size:12.5px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.casilla .cromo-ins{top:4px;right:4px;font-size:10px}
+.casilla.sel{background:var(--azul);color:#fff}.casilla.sel .cas-num{color:#fff}
+.ficha-top{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:16px;align-items:end;margin-bottom:6px}
+.ficha-top>div{min-width:0}
+.cromo-recorte{position:relative;overflow:hidden;border-radius:4%/3%;box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:zoom-in;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.cromo-ficha{width:100%;height:auto;display:block;-webkit-user-drag:none;pointer-events:none}
+#visor{position:fixed;inset:0;z-index:50;background:rgba(8,12,20,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#visor.ver{display:flex}
+#visor img{max-width:min(92vw,520px);max-height:80vh;width:auto;height:auto;border-radius:4%/3%;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#visor p{color:#c9d3e3;font-size:13px;margin:0}
+@media (max-width:520px){.ficha-top{grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:12px}}
+.cromo.con-img{padding:0;border:0;background:#dfe6f1;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.cromo.con-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.cromo.con-img .cromo-pos,.cromo.con-img .cromo-n,.cromo.con-img .cromo-st{display:none}
+.cromo.con-img .cromo-ins{z-index:1;top:8%;right:9%}
+.cromo.con-img .cromo-ins:not(:empty){background:rgba(255,255,255,.9);border-radius:999px;padding:3px 5px}
+.cromo.sel.con-img{border:0;padding:0;outline:3px solid var(--azul);outline-offset:2px;box-shadow:0 10px 28px rgba(11,79,174,.28)}
+.cromo.sel{grid-column:span 2;grid-row:span 2;border:2px solid var(--azul);background:linear-gradient(180deg,#eaf1fc,#fff);box-shadow:0 8px 24px rgba(11,79,174,.18);padding:12px}
+.cromo.sel .cromo-n{font-size:24px;letter-spacing:-.02em}
+.cromo.sel .cromo-pos{font-size:13px}
+.cromo-st{font-size:12.5px;color:var(--gris);margin-top:4px}
+.cromo-ins{position:absolute;top:6px;right:6px;font-size:13px;line-height:1;display:flex;gap:2px}
+.cromo.sel .cromo-ins{font-size:20px;top:10px;right:10px}
+.insignias{font-size:.8em;white-space:nowrap}
+.ins{margin-left:2px}
+.cromo-pos{font-size:11px;color:var(--gris)}
+.cromo-n{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:520px){.album{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+.cal-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:14px}
+.cal-links .btn{text-decoration:none;display:inline-block}
+.cal-links a:not(.btn){font-weight:600}
+.btn:hover{background:var(--azul-osc)}
+.datos{margin:12px 0 0;display:grid}
+.datos .fila{display:grid;grid-template-columns:minmax(110px,38%) minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--linea);align-items:baseline}
+.datos .fila:last-child{border-bottom:0}
+.datos dt{font-family:var(--f-titular);text-transform:uppercase;font-size:12px;letter-spacing:.4px;color:var(--gris);margin:0}
+.datos dd{margin:0;font-weight:600}
+.datos dd small{display:block;font-weight:400;color:var(--gris);font-size:13px}
+.clave{font-size:17px;margin:10px 0 0;max-width:60ch}
+.conviene{margin:12px 0 0;padding:10px 12px;background:#e8f0fb;border-left:4px solid var(--azul);font-weight:600}
+.aviso{background:#fff6e0;border:1px solid #f0d48a;padding:10px 12px;font-size:14px;border-radius:3px}
+footer{font-size:12px;color:var(--gris);padding:0 0 30px}
+/* ---------- Capa de app ---------- */
+.marca{display:flex;align-items:center;gap:12px}
+.marca img{width:56px;height:56px;flex:none}
+.tabbar,.instalar,.cab-corta{display:none}
+@media (max-width:860px){
+  html,body{overscroll-behavior-y:none}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .cab{background:#0d1420;border-bottom:0;padding-top:env(safe-area-inset-top)}
+  .cab .wrap{align-items:center;padding-top:10px;padding-bottom:10px;flex-wrap:nowrap;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  .marca{gap:10px}.marca img{width:40px;height:40px}
+  .logo{font-size:26px;color:#fff;white-space:nowrap}
+  .portadas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px}.portadas::-webkit-scrollbar{display:none}.portadas .chip,.portadas .nota{flex:none}.logo span{color:#6fa3ec}
+  .cab-meta{font-size:11px;color:#9aa6b8;text-align:right;line-height:1.3}.cab-meta b{color:#fff}
+  nav.menu{display:none}
+  .cab-larga{display:none}.cab-corta{display:inline}.cab-meta{font-size:12px;white-space:nowrap}.cab-meta>b,.cab-meta>br{display:none}
+  main{padding-top:14px}
+  .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0d1420;border-top:1px solid #1f2a3a;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .tabbar button{background:none;border:0;color:#8f9bb0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;padding:6px 2px;font-family:var(--f-titular);font-size:11px;font-weight:500;letter-spacing:.3px;text-transform:uppercase;-webkit-tap-highlight-color:transparent;position:relative}
+  .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tabbar button[aria-current="page"]{color:#fff}
+  .tabbar button[aria-current="page"]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:repeating-linear-gradient(90deg,#2f7bf0 0 6px,#fff 6px 8px)}
+  .instalar{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:21;background:#fff;color:var(--tinta);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:12px 12px 12px 14px;align-items:center;gap:12px;font-size:14px;line-height:1.35}
+  .instalar.ver{display:flex}
+  .instalar img{width:40px;height:40px;flex:none}
+  .instalar p{margin:0;flex:1}
+  .instalar b{font-family:var(--f-titular);text-transform:uppercase;font-size:15px;letter-spacing:.3px;display:block}
+  .instalar .btn{padding:8px 12px;font-size:14px}
+  .instalar .cerrar{background:none;border:0;color:var(--gris);font-size:22px;line-height:1;padding:4px 6px;min-width:36px;min-height:36px}
+}
+@media (max-width:520px){.logo{font-size:34px}.cab-meta{text-align:left}.marcador .res{font-size:34px;padding:2px 10px}.marcador .eq{font-size:16px}}
+@media (prefers-reduced-motion:no-preference){.vista.activa{animation:entra .18s ease-out}@keyframes entra{from{opacity:.4}to{opacity:1}}}
+
+/* ---------- Acabado estilo Apple (24/11/2026): fuente del sistema, tarjetas redondeadas, sombras suaves, barra translúcida ---------- */
+:root{--fondo:#f2f2f7;--tinta:#1d1d1f;--gris:#6e6e73;--linea:rgba(60,60,67,.13);
+  --f-texto:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Arial,sans-serif;
+  --f-titular:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,Arial,sans-serif}
+html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;line-height:1.47}
+.logo{font-family:"Oswald","Arial Narrow",Arial,sans-serif}
+h1,h2,h3{letter-spacing:-.015em}
+h1.titular{letter-spacing:-.025em;line-height:1.05}
+.grid,.col-izq,.col-der,.portada{gap:14px}
+.caja{border-top:0;border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);padding:18px 18px 18px}
+.caja.roja{border-top:0}
+.caja.puff{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(11,79,174,.08);overflow:hidden;padding-top:24px}
+.caja.puff::before{height:5px}
+.sello{border-radius:6px;font-family:var(--f-texto);font-size:10.5px;font-weight:700;letter-spacing:.05em;padding:3px 8px}
+.antetitulo{font-family:var(--f-texto);font-weight:600;font-size:12.5px;letter-spacing:.04em}
+.sec-tit{border-bottom:0;padding-bottom:0;margin-bottom:10px}
+.sec-tit h2,details.desplegable>summary h2{text-transform:none;font-size:21px}
+details.desplegable>summary{border-bottom:0;padding-bottom:0}
+.entradilla{color:#424245}
+nav.menu{background:rgba(29,29,31,.86);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+nav.menu button{font-family:var(--f-texto);text-transform:none;letter-spacing:0;font-size:15px;font-weight:600}
+.tk{border-radius:9px}
+.marcador .eq{text-transform:none;font-weight:700;letter-spacing:-.01em}
+.marcador .res{border-radius:12px;letter-spacing:-.02em}
+.rc .m{text-transform:none;font-weight:700}
+.rc .m b{border-radius:8px}
+.cita{border-left-width:4px;border-radius:2px}
+.cita p{font-weight:700;font-size:20px;letter-spacing:-.015em}
+.cita footer{text-transform:none;letter-spacing:0;font-size:13.5px}
+th{font-family:var(--f-texto);font-size:11.5px;letter-spacing:.03em;border-bottom:1px solid var(--linea)}
+td{border-bottom:1px solid var(--linea)}
+tr:last-child td{border-bottom:0}
+tr.es-puff td{background:#eaf1fc}
+.f{border-radius:6px;font-family:var(--f-texto)}
+.cifra{border-left:0;padding:0}
+.cifra .v{font-family:var(--f-titular);letter-spacing:-.03em;font-size:32px}
+.chip{background:rgba(118,118,128,.12);border:0;font-weight:600;transition:background .15s}
+.chip:hover{background:rgba(118,118,128,.2)}
+.chip[aria-pressed="true"]{background:var(--tinta);color:#fff}
+.btn{border-radius:980px;text-transform:none;letter-spacing:0;font-family:var(--f-texto);font-weight:600;font-size:15px;padding:10px 20px}
+.conviene,.aviso{border-radius:12px}
+.conviene{border-left:0}
+.datos dt{font-family:var(--f-texto);font-size:12px;letter-spacing:.03em}
+.barra{border-radius:4px}
+@media (max-width:860px){
+  .cab{background:#0d1420}
+  .tabbar{background:rgba(13,20,32,.84);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid rgba(255,255,255,.12)}
+  .tabbar button{font-family:var(--f-texto);text-transform:none;letter-spacing:0;font-size:10.5px;font-weight:500}
+  .instalar{border-radius:16px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background:rgba(255,255,255,.94)}
+  .instalar b{font-family:var(--f-texto);text-transform:none;letter-spacing:0;font-size:15px}
+  .caja{border-radius:16px;padding:16px}
+}
+</style>
+</head>
+<body>
+<header class="cab"><div class="wrap">
+  <div class="marca"><p class="logo">Diario <span>Puff</span></p></div>
+  <div class="cab-meta" id="cab-meta"></div>
+</div></header>
+<div class="franja" aria-hidden="true"></div>
+<nav class="menu" aria-label="Secciones"><div class="wrap" id="menu"></div></nav>
+<div class="ticker" aria-label="Última jornada"><div class="wrap" id="ticker"></div></div>
+<main><div class="wrap">
+  <section class="vista" id="v-portada"></section>
+  <section class="vista" id="v-puff"></section>
+  <section class="vista" id="v-jugadores"></section>
+  <section class="vista" id="v-liga"></section>
+  <section class="vista" id="v-rivales"></section>
+</div></main>
+<footer><div class="wrap" id="pie"></div></footer>
+<nav class="tabbar" id="tabbar" aria-label="Secciones"><button data-v="portada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12v14H6.5A2.5 2.5 0 0 1 4 16.5z"/><path d="M16 9h4v8.5a1.5 1.5 0 0 1-3 0V9"/><path d="M7 9h6M7 12.5h6M7 16h4"/></svg>Portada</button><button data-v="puff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M9.5 7.5v9M14.5 7.5v9"/></svg>Puff FC</button><button data-v="jugadores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5L3 6.5l2 4 2-1V20h10V9.5l2 1 2-4-5.5-3c-.6 1.6-1.9 2.6-3.5 2.6s-2.9-1-3.5-2.6z"/></svg>Jugadores</button><button data-v="liga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3.3 3.4M16.5 6h3a3 3 0 0 1-3.3 3.4M12 13.5V17M8.5 20.5h7M10 17h4v3.5h-4z"/></svg>Liga</button><button data-v="rivales"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>Rivales</button></nav>
+<div class="instalar" id="instalar" role="dialog" aria-label="Instalar la app"><p id="instalar-txt"></p><button class="btn" id="instalar-btn" hidden>Instalar</button><button class="cerrar" id="instalar-x" aria-label="Cerrar">&times;</button></div>
+<div class="instalar" id="avisos" role="dialog" aria-label="Activar avisos"><p><b>Activa los avisos</b>Te avisamos cuando salga la crónica de cada jornada.</p><button class="btn" id="avisos-btn">Activar</button><button class="cerrar" id="avisos-x" aria-label="Cerrar">&times;</button></div>
+<script id="datos" type="application/json">{"actual":{"temporada":"2026/27","plantilla":[{"jugador":"Mikel","posicion":"Portero"},{"jugador":"Juan","posicion":"Portero"},{"jugador":"Alberto","posicion":"Portero"},{"jugador":"César","posicion":"Defensa"},{"jugador":"Claudio","posicion":"Defensa"},{"jugador":"Gabri","posicion":"Medio"},{"jugador":"Travis","posicion":"Medio"},{"jugador":"Cañas","posicion":"Medio"},{"jugador":"Pedro","posicion":"Medio"},{"jugador":"Manu","posicion":"Medio"},{"jugador":"Diego","posicion":"Delantero"},{"jugador":"Tito","posicion":"Delantero"}],"liga":[{"jornada":1,"fecha":"2026-10-18","local":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_local":5,"visitante":"MEJIYOUNS","goles_visitante":1,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":1,"fecha":"2026-10-18","local":"Borrachester United FC","goles_local":2,"visitante":"XYMAHO FC ACADEMY","goles_visitante":1,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":1,"fecha":"2026-10-18","local":"C.Santos FC","goles_local":1,"visitante":"UD Liatrancas","goles_visitante":1,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":1,"fecha":"2026-10-18","local":"Fresquitos FC","goles_local":2,"visitante":"Taifa ABC","goles_visitante":0,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":1,"fecha":"2026-10-18","local":"LA COLONIA HUERTAÑA","goles_local":1,"visitante":"Puff FC","goles_visitante":2,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":1,"fecha":"2026-10-18","local":"A.D. Birras y Rosas","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":2,"fecha":"2026-10-25","local":"A.D. Birras y Rosas","goles_local":2,"visitante":"Borrachester United FC","goles_visitante":5,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":2,"fecha":"2026-10-25","local":"Puff FC","goles_local":6,"visitante":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_visitante":1,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":2,"fecha":"2026-10-25","local":"Taifa ABC","goles_local":5,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":3,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":2,"fecha":"2026-10-25","local":"UD Liatrancas","goles_local":2,"visitante":"Fresquitos FC","goles_visitante":14,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":2,"fecha":"2026-10-25","local":"XYMAHO FC ACADEMY","goles_local":5,"visitante":"C.Santos FC","goles_visitante":0,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":2,"fecha":"2026-10-25","local":"MEJIYOUNS","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":3,"fecha":"2026-11-08","local":"MEJIYOUNS","goles_local":3,"visitante":"Puff FC","goles_visitante":4,"hora":"15:00","pista":"Fútbol sala 5 exterior techada Palomeras","obs":"La web lo publicó al revés (4-3). Pedro lo reclamó y la organización lo corrigió tras confirmarlo con el árbitro (12/11/2026)"},{"jornada":3,"fecha":"2026-11-08","local":"C.Santos FC","goles_local":2,"visitante":"A.D. Birras y Rosas","goles_visitante":2,"hora":"15:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":3,"fecha":"2026-11-08","local":"Fresquitos FC","goles_local":8,"visitante":"XYMAHO FC ACADEMY","goles_visitante":2,"hora":"17:00","pista":"Fútbol sala 5 exterior techada Palomeras","obs":""},{"jornada":3,"fecha":"2026-11-08","local":"LA COLONIA HUERTAÑA","goles_local":6,"visitante":"UD Liatrancas","goles_visitante":1,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":3,"fecha":"2026-11-28","local":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_local":0,"visitante":"Taifa ABC","goles_visitante":2,"hora":"16:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":"Reprogramado (fecha original 08/11/2026), jugado el 28/11/2026"},{"jornada":3,"fecha":"2026-11-08","local":"Borrachester United FC","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":4,"fecha":"2026-11-15","local":"Borrachester United FC","goles_local":2,"visitante":"C.Santos FC","goles_visitante":1,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":4,"fecha":"2026-11-15","local":"Taifa ABC","goles_local":2,"visitante":"MEJIYOUNS","goles_visitante":1,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":4,"fecha":"2026-11-15","local":"UD Liatrancas","goles_local":2,"visitante":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_visitante":5,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":4,"fecha":"2026-11-15","local":"XYMAHO FC ACADEMY","goles_local":2,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":1,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":4,"fecha":"2026-11-15","local":"A.D. Birras y Rosas","goles_local":0,"visitante":"Fresquitos FC","goles_visitante":2,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":4,"fecha":"2026-11-15","local":"Puff FC","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":5,"fecha":"2026-11-22","local":"Puff FC","goles_local":2,"visitante":"Taifa ABC","goles_visitante":2,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":5,"fecha":"2026-11-22","local":"Fresquitos FC","goles_local":7,"visitante":"Borrachester United FC","goles_visitante":2,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":5,"fecha":"2026-11-22","local":"LA COLONIA HUERTAÑA","goles_local":0,"visitante":"A.D. Birras y Rosas","goles_visitante":2,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":5,"fecha":"2026-11-22","local":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_local":1,"visitante":"XYMAHO FC ACADEMY","goles_visitante":4,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":5,"fecha":"2026-11-22","local":"MEJIYOUNS","goles_local":4,"visitante":"UD Liatrancas","goles_visitante":1,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":5,"fecha":"2026-11-22","local":"C.Santos FC","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":6,"fecha":"2026-11-29","local":"C.Santos FC","goles_local":0,"visitante":"Fresquitos FC","goles_visitante":10,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":6,"fecha":"2026-11-29","local":"UD Liatrancas","goles_local":0,"visitante":"Puff FC","goles_visitante":8,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":6,"fecha":"2026-11-29","local":"XYMAHO FC ACADEMY","goles_local":3,"visitante":"MEJIYOUNS","goles_visitante":1,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":6,"fecha":"2026-11-29","local":"A.D. Birras y Rosas","goles_local":0,"visitante":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_visitante":2,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":6,"fecha":"2026-11-29","local":"Borrachester United FC","goles_local":4,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":2,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":6,"fecha":"2026-11-29","local":"Taifa ABC","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":7,"fecha":"2026-12-13","local":"Taifa ABC","goles_local":null,"visitante":"UD Liatrancas","goles_visitante":null,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":7,"fecha":"2026-12-13","local":"LA COLONIA HUERTAÑA","goles_local":null,"visitante":"C.Santos FC","goles_visitante":null,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":7,"fecha":"2026-12-13","local":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_local":null,"visitante":"Borrachester United FC","goles_visitante":null,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":7,"fecha":"2026-12-13","local":"MEJIYOUNS","goles_local":null,"visitante":"A.D. Birras y Rosas","goles_visitante":null,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":7,"fecha":"2026-12-13","local":"Puff FC","goles_local":null,"visitante":"XYMAHO FC ACADEMY","goles_visitante":null,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":7,"fecha":"2026-12-13","local":"Fresquitos FC","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":8,"fecha":"2026-12-20","local":"Fresquitos FC","goles_local":null,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":null,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":8,"fecha":"2026-12-20","local":"XYMAHO FC ACADEMY","goles_local":null,"visitante":"Taifa ABC","goles_visitante":null,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":8,"fecha":"2026-12-20","local":"A.D. Birras y Rosas","goles_local":null,"visitante":"Puff FC","goles_visitante":null,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":8,"fecha":"2026-12-20","local":"Borrachester United FC","goles_local":null,"visitante":"MEJIYOUNS","goles_visitante":null,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":8,"fecha":"2026-12-20","local":"C.Santos FC","goles_local":null,"visitante":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_visitante":null,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":8,"fecha":"2026-12-20","local":"UD Liatrancas","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":9,"fecha":"2027-01-10","local":"UD Liatrancas","goles_local":null,"visitante":"XYMAHO FC ACADEMY","goles_visitante":null,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":9,"fecha":"2027-01-10","local":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_local":null,"visitante":"Fresquitos FC","goles_visitante":null,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":9,"fecha":"2027-01-10","local":"MEJIYOUNS","goles_local":null,"visitante":"C.Santos FC","goles_visitante":null,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":9,"fecha":"2027-01-10","local":"Puff FC","goles_local":null,"visitante":"Borrachester United FC","goles_visitante":null,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":9,"fecha":"2027-01-10","local":"Taifa ABC","goles_local":null,"visitante":"A.D. Birras y Rosas","goles_visitante":null,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":9,"fecha":"2027-01-10","local":"LA COLONIA HUERTAÑA","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":10,"fecha":"2027-01-17","local":"LA COLONIA HUERTAÑA","goles_local":null,"visitante":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_visitante":null,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":10,"fecha":"2027-01-17","local":"A.D. Birras y Rosas","goles_local":null,"visitante":"UD Liatrancas","goles_visitante":null,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":10,"fecha":"2027-01-17","local":"Borrachester United FC","goles_local":null,"visitante":"Taifa ABC","goles_visitante":null,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":10,"fecha":"2027-01-17","local":"C.Santos FC","goles_local":null,"visitante":"Puff FC","goles_visitante":null,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":10,"fecha":"2027-01-17","local":"Fresquitos FC","goles_local":null,"visitante":"MEJIYOUNS","goles_visitante":null,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":10,"fecha":"2027-01-17","local":"XYMAHO FC ACADEMY","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":11,"fecha":"2027-01-24","local":"XYMAHO FC ACADEMY","goles_local":null,"visitante":"A.D. Birras y Rosas","goles_visitante":null,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":11,"fecha":"2027-01-24","local":"MEJIYOUNS","goles_local":null,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":null,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":11,"fecha":"2027-01-24","local":"Puff FC","goles_local":null,"visitante":"Fresquitos FC","goles_visitante":null,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":11,"fecha":"2027-01-24","local":"Taifa ABC","goles_local":null,"visitante":"C.Santos FC","goles_visitante":null,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":11,"fecha":"2027-01-24","local":"UD Liatrancas","goles_local":null,"visitante":"Borrachester United FC","goles_visitante":null,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":11,"fecha":"2027-01-24","local":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":12,"fecha":"2027-01-31","local":"MEJIYOUNS","goles_local":null,"visitante":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_visitante":null,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":12,"fecha":"2027-01-31","local":"XYMAHO FC ACADEMY","goles_local":null,"visitante":"Borrachester United FC","goles_visitante":null,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":12,"fecha":"2027-01-31","local":"UD Liatrancas","goles_local":null,"visitante":"C.Santos FC","goles_visitante":null,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":12,"fecha":"2027-01-31","local":"Taifa ABC","goles_local":null,"visitante":"Fresquitos FC","goles_visitante":null,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":12,"fecha":"2027-01-31","local":"Puff FC","goles_local":null,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":null,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":12,"fecha":"2027-01-31","local":"A.D. Birras y Rosas","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":13,"fecha":"2027-02-07","local":"Borrachester United FC","goles_local":null,"visitante":"A.D. Birras y Rosas","goles_visitante":null,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":13,"fecha":"2027-02-07","local":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_local":null,"visitante":"Puff FC","goles_visitante":null,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":13,"fecha":"2027-02-07","local":"LA COLONIA HUERTAÑA","goles_local":null,"visitante":"Taifa ABC","goles_visitante":null,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":13,"fecha":"2027-02-07","local":"Fresquitos FC","goles_local":null,"visitante":"UD Liatrancas","goles_visitante":null,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":13,"fecha":"2027-02-07","local":"C.Santos FC","goles_local":null,"visitante":"XYMAHO FC ACADEMY","goles_visitante":null,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":13,"fecha":"2027-02-07","local":"MEJIYOUNS","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":14,"fecha":"2027-02-21","local":"Puff FC","goles_local":null,"visitante":"MEJIYOUNS","goles_visitante":null,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":14,"fecha":"2027-02-21","local":"A.D. Birras y Rosas","goles_local":null,"visitante":"C.Santos FC","goles_visitante":null,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":14,"fecha":"2027-02-21","local":"XYMAHO FC ACADEMY","goles_local":null,"visitante":"Fresquitos FC","goles_visitante":null,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":14,"fecha":"2027-02-21","local":"UD Liatrancas","goles_local":null,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":null,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":14,"fecha":"2027-02-21","local":"Taifa ABC","goles_local":null,"visitante":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_visitante":null,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":14,"fecha":"2027-02-21","local":"Borrachester United FC","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":15,"fecha":"2027-02-28","local":"C.Santos FC","goles_local":null,"visitante":"Borrachester United FC","goles_visitante":null,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":15,"fecha":"2027-02-28","local":"MEJIYOUNS","goles_local":null,"visitante":"Taifa ABC","goles_visitante":null,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":15,"fecha":"2027-02-28","local":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_local":null,"visitante":"UD Liatrancas","goles_visitante":null,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":15,"fecha":"2027-02-28","local":"LA COLONIA HUERTAÑA","goles_local":null,"visitante":"XYMAHO FC ACADEMY","goles_visitante":null,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":15,"fecha":"2027-02-28","local":"Fresquitos FC","goles_local":null,"visitante":"A.D. Birras y Rosas","goles_visitante":null,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":15,"fecha":"2027-02-28","local":"Puff FC","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":16,"fecha":"2027-03-07","local":"Taifa ABC","goles_local":null,"visitante":"Puff FC","goles_visitante":null,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":16,"fecha":"2027-03-07","local":"Borrachester United FC","goles_local":null,"visitante":"Fresquitos FC","goles_visitante":null,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":16,"fecha":"2027-03-07","local":"A.D. Birras y Rosas","goles_local":null,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":null,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":16,"fecha":"2027-03-07","local":"XYMAHO FC ACADEMY","goles_local":null,"visitante":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_visitante":null,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":16,"fecha":"2027-03-07","local":"UD Liatrancas","goles_local":null,"visitante":"MEJIYOUNS","goles_visitante":null,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":16,"fecha":"2027-03-07","local":"C.Santos FC","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":17,"fecha":"2027-03-14","local":"Fresquitos FC","goles_local":null,"visitante":"C.Santos FC","goles_visitante":null,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":17,"fecha":"2027-03-14","local":"Puff FC","goles_local":null,"visitante":"UD Liatrancas","goles_visitante":null,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":17,"fecha":"2027-03-14","local":"MEJIYOUNS","goles_local":null,"visitante":"XYMAHO FC ACADEMY","goles_visitante":null,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":17,"fecha":"2027-03-14","local":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_local":null,"visitante":"A.D. Birras y Rosas","goles_visitante":null,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":17,"fecha":"2027-03-14","local":"LA COLONIA HUERTAÑA","goles_local":null,"visitante":"Borrachester United FC","goles_visitante":null,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":17,"fecha":"2027-03-14","local":"Taifa ABC","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":18,"fecha":"2027-04-04","local":"UD Liatrancas","goles_local":null,"visitante":"Taifa ABC","goles_visitante":null,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":18,"fecha":"2027-04-04","local":"C.Santos FC","goles_local":null,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":null,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":18,"fecha":"2027-04-04","local":"Borrachester United FC","goles_local":null,"visitante":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_visitante":null,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":18,"fecha":"2027-04-04","local":"A.D. Birras y Rosas","goles_local":null,"visitante":"MEJIYOUNS","goles_visitante":null,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":18,"fecha":"2027-04-04","local":"XYMAHO FC ACADEMY","goles_local":null,"visitante":"Puff FC","goles_visitante":null,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":18,"fecha":"2027-04-04","local":"Fresquitos FC","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":19,"fecha":"2027-04-11","local":"LA COLONIA HUERTAÑA","goles_local":null,"visitante":"Fresquitos FC","goles_visitante":null,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":19,"fecha":"2027-04-11","local":"Taifa ABC","goles_local":null,"visitante":"XYMAHO FC ACADEMY","goles_visitante":null,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":19,"fecha":"2027-04-11","local":"Puff FC","goles_local":null,"visitante":"A.D. Birras y Rosas","goles_visitante":null,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":19,"fecha":"2027-04-11","local":"MEJIYOUNS","goles_local":null,"visitante":"Borrachester United FC","goles_visitante":null,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":19,"fecha":"2027-04-11","local":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_local":null,"visitante":"C.Santos FC","goles_visitante":null,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":19,"fecha":"2027-04-11","local":"UD Liatrancas","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":20,"fecha":"2027-04-18","local":"XYMAHO FC ACADEMY","goles_local":null,"visitante":"UD Liatrancas","goles_visitante":null,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":20,"fecha":"2027-04-18","local":"Fresquitos FC","goles_local":null,"visitante":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_visitante":null,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":20,"fecha":"2027-04-18","local":"C.Santos FC","goles_local":null,"visitante":"MEJIYOUNS","goles_visitante":null,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":20,"fecha":"2027-04-18","local":"Borrachester United FC","goles_local":null,"visitante":"Puff FC","goles_visitante":null,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":20,"fecha":"2027-04-18","local":"A.D. Birras y Rosas","goles_local":null,"visitante":"Taifa ABC","goles_visitante":null,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":20,"fecha":"2027-04-18","local":"LA COLONIA HUERTAÑA","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":21,"fecha":"2027-04-25","local":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_local":null,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":null,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":21,"fecha":"2027-04-25","local":"UD Liatrancas","goles_local":null,"visitante":"A.D. Birras y Rosas","goles_visitante":null,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":21,"fecha":"2027-04-25","local":"Taifa ABC","goles_local":null,"visitante":"Borrachester United FC","goles_visitante":null,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":21,"fecha":"2027-04-25","local":"Puff FC","goles_local":null,"visitante":"C.Santos FC","goles_visitante":null,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":21,"fecha":"2027-04-25","local":"MEJIYOUNS","goles_local":null,"visitante":"Fresquitos FC","goles_visitante":null,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":21,"fecha":"2027-04-25","local":"XYMAHO FC ACADEMY","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"},{"jornada":22,"fecha":"2027-05-09","local":"A.D. Birras y Rosas","goles_local":null,"visitante":"XYMAHO FC ACADEMY","goles_visitante":null,"hora":"15:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":22,"fecha":"2027-05-09","local":"LA COLONIA HUERTAÑA","goles_local":null,"visitante":"MEJIYOUNS","goles_visitante":null,"hora":"16:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":22,"fecha":"2027-05-09","local":"Fresquitos FC","goles_local":null,"visitante":"Puff FC","goles_visitante":null,"hora":"17:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":22,"fecha":"2027-05-09","local":"C.Santos FC","goles_local":null,"visitante":"Taifa ABC","goles_visitante":null,"hora":"18:00","pista":"CDM La Elipa Pista exterior","obs":""},{"jornada":22,"fecha":"2027-05-09","local":"Borrachester United FC","goles_local":null,"visitante":"UD Liatrancas","goles_visitante":null,"hora":"19:00","pista":"Pista exterior Techada Futbol Sala Moratalaz","obs":""},{"jornada":22,"fecha":"2027-05-09","local":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","goles_local":null,"visitante":"DESCANSA","goles_visitante":null,"hora":"","pista":"","obs":"Descansa"}],"jugadores":[{"jornada":1,"jugador":"Travis","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1,"porteria_a_0":0,"mvp":null},{"jornada":1,"jugador":"Manu","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1,"porteria_a_0":0,"mvp":null},{"jornada":1,"jugador":"Claudio","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1,"porteria_a_0":0,"mvp":null},{"jornada":1,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":1,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1,"porteria_a_0":0,"mvp":null},{"jornada":1,"jugador":"Pedro","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1,"porteria_a_0":0,"mvp":null},{"jornada":1,"jugador":"César","jugado":1,"goles":1,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1,"porteria_a_0":0,"mvp":null},{"jornada":1,"jugador":"Cañas","jugado":1,"goles":1,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1,"porteria_a_0":0,"mvp":null},{"jornada":1,"jugador":"Juan","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":1,"goles_encajados":1,"porteria_a_0":null,"mvp":null},{"jornada":2,"jugador":"Juan","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0.5,"goles_encajados":0,"porteria_a_0":0.5,"mvp":null},{"jornada":2,"jugador":"Mikel","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0.5,"goles_encajados":1,"porteria_a_0":null,"mvp":null},{"jornada":2,"jugador":"Gabri","jugado":1,"goles":1,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1,"porteria_a_0":0,"mvp":null},{"jornada":2,"jugador":"Claudio","jugado":1,"goles":1,"asistencias":2,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1,"porteria_a_0":0,"mvp":null},{"jornada":2,"jugador":"Cañas","jugado":1,"goles":1,"asistencias":1,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1,"porteria_a_0":0,"mvp":null},{"jornada":2,"jugador":"César","jugado":1,"goles":2,"asistencias":1,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1,"porteria_a_0":0,"mvp":null},{"jornada":2,"jugador":"Tito","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1,"porteria_a_0":0,"mvp":null},{"jornada":2,"jugador":"Travis","jugado":1,"goles":1,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1,"porteria_a_0":0,"mvp":null},{"jornada":3,"jugador":"Mikel","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":1,"goles_encajados":3,"porteria_a_0":0,"mvp":null},{"jornada":3,"jugador":"Alberto","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3,"porteria_a_0":0,"mvp":null},{"jornada":3,"jugador":"Cañas","jugado":1,"goles":1,"asistencias":1,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3,"porteria_a_0":0,"mvp":null},{"jornada":3,"jugador":"Claudio","jugado":1,"goles":1,"asistencias":1,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3,"porteria_a_0":0,"mvp":null},{"jornada":3,"jugador":"Travis","jugado":1,"goles":1,"asistencias":1,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3,"porteria_a_0":0,"mvp":null},{"jornada":3,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":1,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3,"porteria_a_0":0,"mvp":null},{"jornada":3,"jugador":"Diego","jugado":1,"goles":1,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3,"porteria_a_0":0,"mvp":null},{"jornada":5,"jugador":"Mikel","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":1,"goles_encajados":2,"porteria_a_0":0,"mvp":null},{"jornada":5,"jugador":"Cañas","jugado":1,"goles":1,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2,"porteria_a_0":0,"mvp":null},{"jornada":5,"jugador":"César","jugado":1,"goles":1,"asistencias":0,"amarillas":2,"rojas":1,"partes_porteria":0,"goles_encajados":2,"porteria_a_0":0,"mvp":null},{"jornada":5,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2,"porteria_a_0":0,"mvp":null},{"jornada":5,"jugador":"Tito","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2,"porteria_a_0":0,"mvp":null},{"jornada":5,"jugador":"Pedro","jugado":1,"goles":0,"asistencias":2,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2,"porteria_a_0":0,"mvp":null},{"jornada":6,"jugador":"Mikel","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":1,"goles_encajados":0,"porteria_a_0":1,"mvp":null},{"jornada":6,"jugador":"Claudio","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":0,"porteria_a_0":1,"mvp":null},{"jornada":6,"jugador":"Pedro","jugado":1,"goles":0,"asistencias":2,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":0,"porteria_a_0":1,"mvp":null},{"jornada":6,"jugador":"Cañas","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":0,"porteria_a_0":1,"mvp":null},{"jornada":6,"jugador":"Travis","jugado":1,"goles":2,"asistencias":3,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":0,"porteria_a_0":1,"mvp":null},{"jornada":6,"jugador":"Tito","jugado":1,"goles":3,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":0,"porteria_a_0":1,"mvp":null},{"jornada":6,"jugador":"Gabri","jugado":1,"goles":2,"asistencias":1,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":0,"porteria_a_0":1,"mvp":null},{"jornada":6,"jugador":"Manu","jugado":1,"goles":1,"asistencias":1,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":0,"porteria_a_0":1,"mvp":null}],"cronicas":[{"jornada":1,"autor":"Juan","rol":"portero","contexto":"Audio de Juan: Puff superior todo el partido. La Colonia jugó de cinco (portero-jugador) casi todo el partido salvo al principio; costó defenderlo pero se defendió bien. Su gol fue un disparo desde la frontal que Juan reconoce que pudo parar. Poco peligro rival. Buen nivel para ser el primer partido. Campo pequeño y suelo que duele al caer.","titular":"Puff arranca ganando al juego de cinco de La Colonia","texto":["Primer partido de la temporada y primera victoria: 2-1 contra La Colonia Huertaña. Puff fue mejor durante todo el partido y lo dejó claro en el marcador con los goles de Cañas, a pase de Gabri, y de César.","La Colonia lo intentó jugando de cinco casi todo el partido, salvo en los primeros minutos. Costó cogerle el punto a defenderlo, pero el equipo lo resolvió bien y apenas pasó apuros. Su único gol llegó de un disparo desde la frontal, de esos que te pueden caer cuando el rival juega con portero-jugador.","Buenas sensaciones para ser el estreno, en un campo pequeño y con un suelo que no perdona cuando te tiras. Tres puntos a la saca y a seguir."],"cita":"Hemos jugado muy bien para ser el primer partido. Buenas sensaciones, más tres y a seguir."},{"jornada":2,"autor":"Juan","rol":"portero","contexto":"Audio de Juan: estreno en La Elipa ('nuestra casa'). Rival nuevo, algo más veterano, ni bueno ni malo. Abrió el partido Gabri con el mejor gol de la historia de Puff (pisadita y caño). Muy cómodos y dominando, 5-0 al descanso (Juan dijo '4-5-0', interpretado como 5-0). En la segunda parte aprietan y marcan; Puff sigue dominando y mete otro. Debut muy bueno de Mikel en portería.","titular":"Gabri firma el golazo de la historia de Puff en un 6-1 sin discusión","texto":["Puff se estrenó en La Elipa, la pista de siempre, la que nos ha visto llorar y reír, y lo hizo a lo grande: 6-1 a La Vida en Rosa. Un equipo nuevo en la liga, algo más veterano que nosotros, que no hizo un mal partido pero tampoco tuvo argumentos para frenar a Puff.","El partido arrancó con el que probablemente sea el mejor gol de la historia del club: Gabri, con una pisadita y un caño de esos que, si hubiera vídeo, no se vería otra cosa en toda la semana. A partir de ahí, dominio total y 5-0 al descanso.","En la segunda parte el rival apretó un poco y marcó su gol, pero Puff no perdió el control. Siguió tocando bien y cerró la goleada con el sexto. Además, debut con nota de Mikel bajo palos, que apunta a quedarse mucho tiempo."],"cita":"Buen debut de Mikel, porterazo. Viene para largo."},{"jornada":3,"autor":"Alberto","rol":"presidente","contexto":"Audio de Alberto: fueron 5 de milagro (Cañas mal del estómago, Travis llegó tarde cargando el coche). Defender bien y pasar fácil. Puff marca primero, empatan con un tiro que se cuela entre todos, 1-1 al descanso sin cambios. Alberto entra en la segunda parte; 2-1 antes de que llegue Travis; Travis entra y marca uno feo (3-1). Empatan 3-3 (mala suerte; Alberto se culpa de uno, no publicado). Diego marca el 3-4 con una jugada increíble y se sufre hasta el final. Nunca fueron por detrás. Confirmado por Pedro: Mikel fue el único portero (encajó los 3) y Alberto, que es portero, jugó en pista por necesidad.","titular":"Puff gana con lo justo, mucho sufrimiento y un golazo final de Diego","texto":["Puff llegó a Palomeras con cinco jugadores y de milagro. Cañas tenía el estómago en pie de guerra y Travis seguía de camino, terminando de cargar el coche. Así que tocó apretar los dientes: defender bien atrás, pasar fácil y no complicarse.","Funcionó. Puff se adelantó, y aunque Mejiyouns empató con un disparo que se coló entre todos, al descanso se llegó 1-1 y sin cambios, porque el banquillo era un concepto teórico. En la segunda parte salió Alberto y Puff volvió a ponerse por delante antes de que apareciera Travis, que entró y metió una de esas que no salen en los resúmenes pero valen igual: 3-1.","Mejiyouns no se rindió y empató 3-3, con algo de mala suerte en los goles. Entonces apareció Diego con una jugada increíble para el 3-4, y los últimos minutos fueron a puro sufrir. Pero nunca fuimos por detrás, y eso también dice mucho."],"cita":"Nunca se nos han puesto por delante. Hemos aguantado los últimos minutos a puro sufrir."},{"jornada":5,"autor":"Juan Sáenz","rol":"delegado de campo","contexto":"Audio de Juan (no jugó, llegó tarde desde Zaragoza): inicio dormido y paradón de Mikel, el mejor del arranque. 1-0 al descanso, gol bonito de Cañas con balones largos, jugando mejor que Taifa. Al empezar la segunda, buena jugada y 2-0 de César. Partido muy caliente, mucha bronca con el árbitro, grada de Taifa de unas 20 personas que según el equipo influyó en el árbitro. Puff se desconecta: buen gol de Taifa y otro de chiripa (rebote tras parada de Mikel que cae en la cabeza de un rival en la línea). 2-2. Muchas ocasiones falladas. Roja a César por perder tiempo (doble amarilla). Última jugada: contra de 3 para 1 pasado medio campo y el árbitro pita el final; el portero rival reconoció que fue una vergüenza cortarla y el árbitro luego dio explicaciones. Cierre: tres victorias y un empate en los cuatro primeros, se firmaba.","titular":"Puff se deja un 2-0 en un derbi caliente y se lleva un punto","texto":["El derbi estuvo a la altura, aunque Puff se fue a casa con la sensación de haber dejado escapar dos puntos. El equipo salió dormido y en esos primeros minutos apareció Mikel con una parada de las que se recuerdan, la que sostuvo a Puff hasta que entró en el partido.","Poco a poco Puff se hizo con el balón. Buscando a Cañas con balones largos llegó el 1-0, un gol bonito que mandó al equipo por delante al descanso y jugando mejor que Taifa. Nada más volver, otra buena jugada acabó en las botas de César, que está muy fino, para el 2-0. Pedro dio los dos pases de gol.","Ahí el partido se calentó. Hubo mucha discusión con el árbitro, y una grada de Taifa de unas veinte personas apretó todo el partido, y en el banquillo de Puff hay quien cree que también se notó en el silbato. Puff se desconectó unos minutos y Taifa lo aprovechó: primero con un buen gol y después con uno de pura fortuna, un rebote tras una parada de Mikel que le cayó en la cabeza a un rival en la línea. 2-2.","Puff volvió a ponerse serio y tuvo ocasiones de sobra, en jugadas individuales y colectivas, pero el balón no quiso entrar. En el tramo final César vio la segunda amarilla por retrasar un saque. Y en la última jugada, con una contra de tres para uno ya pasado el centro del campo, el árbitro pitó el final. Hasta el portero de Taifa admitió después que no era momento de cortar, y el propio árbitro se acercó a dar explicaciones.","Un punto que sabe a poco, pero el balance es bueno: tres victorias y un empate en cuatro partidos."],"cita":"Si a principio de temporada nos dicen tres victorias y un empate en los cuatro primeros, firmamos. A seguir."},{"jornada":6,"autor":"Pedro","rol":"presidente en funciones","contexto":"Audio de Pedro: partido fácil, seguramente el rival más débil de la historia de Puff. Arranque tranquilo, cuesta marcar porque se tira mucho al muñeco y su portero para bastante (abajo, arriba, un pie a Cañas). Primer gol jugada FIFA Street: pase picado de Travis y remate de media volea de Manu. Travis hace el 2-0 antes del descanso. En la segunda cambian de portero, Puff mete presión arriba y caen 4 goles en 6-8 minutos; vuelve el portero inicial y en el último tramo solo entran 2 más. Primer partido de la historia de Puff sin encajar y mayor goleada del club. Hat-trick de Tito, dobletes de Travis y Gabri. Partido muy sólido de todo el equipo. Titular y cita validados por Pedro.","titular":"Puff hace historia en La Elipa con su mayor goleada y su primera portería a cero","texto":["Tarde para enmarcar en La Elipa. Puff le metió un 8-0 a Liatrancas, seguramente el rival más asequible que se ha cruzado en su historia, y se llevó dos récords de una tacada: la mayor goleada del club y el primer partido sin encajar un gol.","Al principio costó. El partido arrancó a ritmo lento y el gol no llegaba, en parte porque tirábamos mucho al muñeco y en parte porque su portero estuvo muy bien: paradas abajo, paradas arriba y hasta un pie para quitarle el gol a Cañas. El primero llegó con una jugada de FIFA Street: Travis la picó y Manu la cazó de media volea. Con eso se abrió la lata, y antes del descanso Travis puso el 2-0.","En la segunda parte Liatrancas cambió de portero y Puff pisó el acelerador con presión arriba. Cayeron cuatro goles en seis u ocho minutos, tantos que el portero del principio tuvo que volver a la portería. Con él otra vez bajo palos, en el último tramo solo entraron dos más.","Tito firmó un hat-trick y Travis y Gabri marcaron dos cada uno. Fue un partido muy sólido de todo el equipo, con Mikel sin encajar en todo el partido. Tres puntos más y seguimos segundos."],"cita":"Para mí el titular más importante es que es el primer partido de la historia de Puff en el que no nos meten gol."}],"noticias":[{"jornada":3,"tema":"Comité de Competición","titular":"El equipo legal de Puff tumba al Comité de Competición y recupera la victoria ante Mejiyouns","texto":["El Comité de Competición de la Liga Municipal de Moratalaz dio por ganador a Mejiyouns en el partido de la jornada 3, con un 4-3 que nadie en Palomeras recordaba haber visto. Puff no se quedó de brazos cruzados: su equipo legal presentó la apelación, el comité lo consultó con el árbitro y acabó rectificando. El 3-4 es oficial y los tres puntos se quedan en casa."],"cita":"Enhorabuena al equipo legal, que ha hecho un trabajazo. Han conseguido darle la vuelta a una situación que casi dábamos por perdida.","autor":"Pedro","rol":"presidente en funciones"},{"jornada":4,"tema":"Derbi","titular":"La afición de Puff no descansa: el derbi se calienta una semana antes","texto":["Puff tuvo el domingo libre, pero la grada no paró. Mientras el equipo veía la jornada desde el sofá, Taifa le ganaba 2-1 a Mejiyouns y se quedaba a tres puntos. Con eso bastó para que el grupo del equipo echara humo: ya circulan bocetos de pancarta, el departamento de seguridad del club ha rechazado las bengalas y se habla de un tifo azul y negro que nadie sabe quién va a pagar. La temporada pasada cada uno ganó un partido: 3-1 para Puff en la ida y 4-2 para ellos en la vuelta. El desempate se juega el domingo 22 a las 15:00 en Moratalaz."],"cita":"Que nadie se relaje por el descanso. Es el derbi y el domingo hay que salir a morder.","autor":"Jefe del grupo de animación","rol":""},{"jornada":4,"tema":"Directiva","titular":"Nadie le hace Bizum al presidente y vuelve a San Francisco sin pagar el alquiler","texto":["La comida de la directiva ha dejado un agujero en las cuentas del club. Alberto, presidente de Puff, pagó la comida confiando en que el resto le haría Bizum. Su móvil sigue sin vibrar. El presidente vuelve a San Francisco, donde vive de forma temporal, sin saber cómo va a pagar el alquiler este mes. Los cafés los pagó Cañas, que tampoco ha visto un euro y ya ha anunciado medidas."],"cita":"Es la última vez que pago los cafés. Lo del Bizum es una vergüenza.","autor":"Cañas","rol":"directivo"},{"jornada":5,"tema":"Comité de Competición","titular":"El Comité de Competición sanciona a César Cañadas con un partido y se perderá la visita a Liatrancas","texto":["La doble amarilla del derbi ya tiene consecuencias. El Comité de Competición de la Liga Municipal de Moratalaz ha sancionado con un partido a César Cañadas, que vio la segunda amarilla en el tramo final contra Taifa por retrasar un saque. El defensa se perderá el partido contra Liatrancas del domingo 29.","El equipo legal de Puff, que ya le ganó un pulso al Comité con el resultado de Mejiyouns, estudia el expediente. Fuentes del club reconocen que esta vez el recurso lo tienen más difícil. Lo que sí está asegurado es el relevo familiar: en el vestuario ya se da por hecho que Cañas tendrá que marcar por los dos hermanos."],"cita":"Solo estaba colocando el balón. Se ve que en Moratalaz eso ya es delito.","autor":"César Cañadas","rol":"defensa"}],"recaps":[{"jornada":4,"titular":"Puff descansa y sigue segundo: así fue la jornada 4","entradilla":"Sin Puff en pista, la jornada dejó cinco partidos y tres se decidieron por un gol. Fresquitos sigue con pleno y Borrachester se nos iguala a puntos.","partidos":[{"local":"Borrachester United FC","visitante":"C.Santos FC","frase":"Borrachester gana por la mínima y se nos pega a la chepa: mismos puntos que Puff y solo nos separa la diferencia de goles."},{"local":"Taifa ABC","visitante":"MEJIYOUNS","frase":"El rival del derbi cumple sin brillo y llega al domingo con 6 puntos. Mejiyouns sigue sin estrenar el casillero."},{"local":"UD Liatrancas","visitante":"LA VIDA EN ROSA FLORISTERIA NVMC F.S.","frase":"La Vida en Rosa se quita el mal sabor del 6-1 que le metimos con una manita a Liatrancas, que ya lleva 26 goles encajados."},{"local":"XYMAHO FC ACADEMY","visitante":"LA COLONIA HUERTAÑA","frase":"Xymaho gana lo justo y La Colonia vuelve a caer por la mínima, como contra nosotros en la jornada 1."},{"local":"A.D. Birras y Rosas","visitante":"Fresquitos FC","frase":"Fresquitos gana sin hacer ruido y sigue siendo el único con pleno: 4 de 4 y 26 goles a favor."}]}]},"anterior":{"temporada":"2025/26","liga":[{"jornada":1,"fecha":"2025-10-19","local":"Puff FC","goles_local":3.0,"visitante":"Taifa ABC","goles_visitante":1.0,"obs":""},{"jornada":1,"fecha":"2025-10-19","local":"ILEGALES","goles_local":3.0,"visitante":"VENTAS KINGS FC","goles_visitante":5.0,"obs":""},{"jornada":1,"fecha":"2025-10-19","local":"A.D.C. FILIPENSES","goles_local":0.0,"visitante":"M&M ASOCIADOS","goles_visitante":3.0,"obs":""},{"jornada":1,"fecha":"2025-10-19","local":"Fresquitos FC","goles_local":5.0,"visitante":"TRIL. AUPA PASOS GIGANTES","goles_visitante":3.0,"obs":""},{"jornada":1,"fecha":"2025-10-19","local":"La Quinta","goles_local":3.0,"visitante":"Pibes FC","goles_visitante":2.0,"obs":""},{"jornada":2,"fecha":"2025-10-26","local":"LA COLONIA HUERTAÑA","goles_local":1.0,"visitante":"ILEGALES","goles_visitante":5.0,"obs":""},{"jornada":2,"fecha":"2025-12-07","local":"Pibes FC","goles_local":3.0,"visitante":"Puff FC","goles_visitante":3.0,"obs":"Partido aplazado de la Jornada 2"},{"jornada":2,"fecha":"2025-10-26","local":"TRIL. AUPA PASOS GIGANTES","goles_local":0.0,"visitante":"La Quinta","goles_visitante":3.0,"obs":""},{"jornada":2,"fecha":"2025-10-26","local":"M&M ASOCIADOS","goles_local":0.0,"visitante":"Fresquitos FC","goles_visitante":4.0,"obs":""},{"jornada":2,"fecha":"2025-10-26","local":"VENTAS KINGS FC","goles_local":4.0,"visitante":"A.D.C. FILIPENSES","goles_visitante":1.0,"obs":""},{"jornada":3,"fecha":"2025-11-02","local":"Taifa ABC","goles_local":1.0,"visitante":"Pibes FC","goles_visitante":2.0,"obs":""},{"jornada":3,"fecha":"2025-11-02","local":"A.D.C. FILIPENSES","goles_local":2.0,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":1.0,"obs":""},{"jornada":3,"fecha":"2025-11-02","local":"Fresquitos FC","goles_local":3.0,"visitante":"VENTAS KINGS FC","goles_visitante":3.0,"obs":""},{"jornada":3,"fecha":"2025-11-02","local":"La Quinta","goles_local":5.0,"visitante":"M&M ASOCIADOS","goles_visitante":0.0,"obs":""},{"jornada":3,"fecha":"2025-11-02","local":"Puff FC","goles_local":3.0,"visitante":"TRIL. AUPA PASOS GIGANTES","goles_visitante":5.0,"obs":""},{"jornada":4,"fecha":"2025-11-16","local":"ILEGALES","goles_local":3.0,"visitante":"A.D.C. FILIPENSES","goles_visitante":1.0,"obs":""},{"jornada":4,"fecha":"2025-11-16","local":"TRIL. AUPA PASOS GIGANTES","goles_local":3.0,"visitante":"Taifa ABC","goles_visitante":1.0,"obs":""},{"jornada":4,"fecha":"2025-11-16","local":"M&M ASOCIADOS","goles_local":8.0,"visitante":"Puff FC","goles_visitante":2.0,"obs":""},{"jornada":4,"fecha":"2025-11-16","local":"VENTAS KINGS FC","goles_local":4.0,"visitante":"La Quinta","goles_visitante":2.0,"obs":""},{"jornada":4,"fecha":"2025-11-16","local":"LA COLONIA HUERTAÑA","goles_local":1.0,"visitante":"Fresquitos FC","goles_visitante":3.0,"obs":""},{"jornada":5,"fecha":"2025-11-23","local":"Pibes FC","goles_local":5.0,"visitante":"TRIL. AUPA PASOS GIGANTES","goles_visitante":3.0,"obs":""},{"jornada":5,"fecha":"2025-11-23","local":"Fresquitos FC","goles_local":4.0,"visitante":"ILEGALES","goles_visitante":1.0,"obs":""},{"jornada":5,"fecha":"2025-11-23","local":"La Quinta","goles_local":9.0,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":1.0,"obs":""},{"jornada":5,"fecha":"2025-11-23","local":"Puff FC","goles_local":3.0,"visitante":"VENTAS KINGS FC","goles_visitante":3.0,"obs":""},{"jornada":5,"fecha":"2025-11-23","local":"Taifa ABC","goles_local":5.0,"visitante":"M&M ASOCIADOS","goles_visitante":3.0,"obs":""},{"jornada":6,"fecha":"2025-11-30","local":"A.D.C. FILIPENSES","goles_local":1.0,"visitante":"Fresquitos FC","goles_visitante":11.0,"obs":""},{"jornada":6,"fecha":"2025-11-30","local":"M&M ASOCIADOS","goles_local":4.0,"visitante":"Pibes FC","goles_visitante":5.0,"obs":""},{"jornada":6,"fecha":"2025-11-30","local":"VENTAS KINGS FC","goles_local":4.0,"visitante":"Taifa ABC","goles_visitante":2.0,"obs":""},{"jornada":6,"fecha":"2025-11-30","local":"LA COLONIA HUERTAÑA","goles_local":1.0,"visitante":"Puff FC","goles_visitante":4.0,"obs":""},{"jornada":6,"fecha":"2025-11-30","local":"ILEGALES","goles_local":1.0,"visitante":"La Quinta","goles_visitante":5.0,"obs":""},{"jornada":7,"fecha":"2025-12-14","local":"TRIL. AUPA PASOS GIGANTES","goles_local":2.0,"visitante":"M&M ASOCIADOS","goles_visitante":3.0,"obs":""},{"jornada":7,"fecha":"2025-12-14","local":"La Quinta","goles_local":2.0,"visitante":"A.D.C. FILIPENSES","goles_visitante":0.0,"obs":""},{"jornada":7,"fecha":"2025-12-14","local":"Puff FC","goles_local":1.0,"visitante":"ILEGALES","goles_visitante":4.0,"obs":""},{"jornada":7,"fecha":"2025-12-14","local":"Taifa ABC","goles_local":4.0,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":5.0,"obs":""},{"jornada":7,"fecha":"2025-12-14","local":"Pibes FC","goles_local":7.0,"visitante":"VENTAS KINGS FC","goles_visitante":5.0,"obs":""},{"jornada":8,"fecha":"2025-12-21","local":"Fresquitos FC","goles_local":5.0,"visitante":"La Quinta","goles_visitante":1.0,"obs":""},{"jornada":8,"fecha":"2025-12-21","local":"VENTAS KINGS FC","goles_local":4.0,"visitante":"TRIL. AUPA PASOS GIGANTES","goles_visitante":2.0,"obs":""},{"jornada":8,"fecha":"2025-12-21","local":"LA COLONIA HUERTAÑA","goles_local":1.0,"visitante":"Pibes FC","goles_visitante":7.0,"obs":""},{"jornada":8,"fecha":"2025-12-21","local":"ILEGALES","goles_local":2.0,"visitante":"Taifa ABC","goles_visitante":3.0,"obs":""},{"jornada":8,"fecha":"2025-12-21","local":"A.D.C. FILIPENSES","goles_local":2.0,"visitante":"Puff FC","goles_visitante":0.0,"obs":""},{"jornada":9,"fecha":"2026-01-11","local":"M&M ASOCIADOS","goles_local":2.0,"visitante":"VENTAS KINGS FC","goles_visitante":2.0,"obs":""},{"jornada":9,"fecha":"2026-01-11","local":"Puff FC","goles_local":3.0,"visitante":"Fresquitos FC","goles_visitante":13.0,"obs":""},{"jornada":9,"fecha":"2026-01-11","local":"Taifa ABC","goles_local":9.0,"visitante":"A.D.C. FILIPENSES","goles_visitante":1.0,"obs":""},{"jornada":9,"fecha":"2026-01-11","local":"Pibes FC","goles_local":2.0,"visitante":"ILEGALES","goles_visitante":1.0,"obs":""},{"jornada":9,"fecha":"2026-01-11","local":"TRIL. AUPA PASOS GIGANTES","goles_local":2.0,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":5.0,"obs":""},{"jornada":10,"fecha":"2026-01-18","local":"La Quinta","goles_local":2.0,"visitante":"Puff FC","goles_visitante":1.0,"obs":""},{"jornada":10,"fecha":"2026-01-18","local":"LA COLONIA HUERTAÑA","goles_local":0.0,"visitante":"M&M ASOCIADOS","goles_visitante":6.0,"obs":""},{"jornada":10,"fecha":"2026-01-18","local":"ILEGALES","goles_local":2.0,"visitante":"TRIL. AUPA PASOS GIGANTES","goles_visitante":1.0,"obs":""},{"jornada":10,"fecha":"2026-01-18","local":"A.D.C. FILIPENSES","goles_local":3.0,"visitante":"Pibes FC","goles_visitante":5.0,"obs":""},{"jornada":10,"fecha":"2026-01-18","local":"Fresquitos FC","goles_local":3.0,"visitante":"Taifa ABC","goles_visitante":1.0,"obs":""},{"jornada":11,"fecha":"2026-01-25","local":"VENTAS KINGS FC","goles_local":0.0,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":6.0,"obs":"Incomparecencia"},{"jornada":11,"fecha":"2026-01-25","local":"Taifa ABC","goles_local":3.0,"visitante":"La Quinta","goles_visitante":2.0,"obs":""},{"jornada":11,"fecha":"2026-01-25","local":"Pibes FC","goles_local":5.0,"visitante":"Fresquitos FC","goles_visitante":3.0,"obs":""},{"jornada":11,"fecha":"2026-01-25","local":"TRIL. AUPA PASOS GIGANTES","goles_local":3.0,"visitante":"A.D.C. FILIPENSES","goles_visitante":3.0,"obs":""},{"jornada":11,"fecha":"2026-01-25","local":"M&M ASOCIADOS","goles_local":6.0,"visitante":"ILEGALES","goles_visitante":3.0,"obs":""},{"jornada":12,"fecha":"2026-02-01","local":"Taifa ABC","goles_local":4.0,"visitante":"Puff FC","goles_visitante":2.0,"obs":""},{"jornada":12,"fecha":"2026-02-01","local":"VENTAS KINGS FC","goles_local":3.0,"visitante":"ILEGALES","goles_visitante":3.0,"obs":""},{"jornada":12,"fecha":"2026-02-01","local":"M&M ASOCIADOS","goles_local":7.0,"visitante":"A.D.C. FILIPENSES","goles_visitante":0.0,"obs":""},{"jornada":12,"fecha":"2026-02-01","local":"TRIL. AUPA PASOS GIGANTES","goles_local":3.0,"visitante":"Fresquitos FC","goles_visitante":6.0,"obs":""},{"jornada":12,"fecha":"2026-02-01","local":"Pibes FC","goles_local":2.0,"visitante":"La Quinta","goles_visitante":4.0,"obs":""},{"jornada":13,"fecha":"2026-02-08","local":"ILEGALES","goles_local":3.0,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":2.0,"obs":""},{"jornada":13,"fecha":"2026-02-08","local":"Puff FC","goles_local":1.0,"visitante":"Pibes FC","goles_visitante":6.0,"obs":""},{"jornada":13,"fecha":"2026-02-08","local":"La Quinta","goles_local":3.0,"visitante":"TRIL. AUPA PASOS GIGANTES","goles_visitante":3.0,"obs":""},{"jornada":13,"fecha":"2026-02-08","local":"Fresquitos FC","goles_local":1.0,"visitante":"M&M ASOCIADOS","goles_visitante":2.0,"obs":""},{"jornada":13,"fecha":"2026-02-08","local":"A.D.C. FILIPENSES","goles_local":4.0,"visitante":"VENTAS KINGS FC","goles_visitante":6.0,"obs":""},{"jornada":14,"fecha":"2026-02-22","local":"Pibes FC","goles_local":4.0,"visitante":"Taifa ABC","goles_visitante":5.0,"obs":""},{"jornada":14,"fecha":"2026-02-22","local":"LA COLONIA HUERTAÑA","goles_local":3.0,"visitante":"A.D.C. FILIPENSES","goles_visitante":6.0,"obs":""},{"jornada":14,"fecha":"2026-02-22","local":"VENTAS KINGS FC","goles_local":3.0,"visitante":"Fresquitos FC","goles_visitante":4.0,"obs":""},{"jornada":14,"fecha":"2026-02-22","local":"M&M ASOCIADOS","goles_local":2.0,"visitante":"La Quinta","goles_visitante":0.0,"obs":""},{"jornada":14,"fecha":"2026-02-22","local":"TRIL. AUPA PASOS GIGANTES","goles_local":4.0,"visitante":"Puff FC","goles_visitante":4.0,"obs":""},{"jornada":15,"fecha":"2026-03-01","local":"A.D.C. FILIPENSES","goles_local":0.0,"visitante":"ILEGALES","goles_visitante":2.0,"obs":""},{"jornada":15,"fecha":"2026-03-01","local":"Taifa ABC","goles_local":2.0,"visitante":"TRIL. AUPA PASOS GIGANTES","goles_visitante":3.0,"obs":""},{"jornada":15,"fecha":"2026-03-01","local":"Puff FC","goles_local":1.0,"visitante":"M&M ASOCIADOS","goles_visitante":3.0,"obs":""},{"jornada":15,"fecha":"2026-03-01","local":"La Quinta","goles_local":3.0,"visitante":"VENTAS KINGS FC","goles_visitante":4.0,"obs":""},{"jornada":15,"fecha":"2026-03-01","local":"Fresquitos FC","goles_local":13.0,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":4.0,"obs":""},{"jornada":16,"fecha":"2026-03-08","local":"TRIL. AUPA PASOS GIGANTES","goles_local":4.0,"visitante":"Pibes FC","goles_visitante":4.0,"obs":""},{"jornada":16,"fecha":"2026-03-08","local":"ILEGALES","goles_local":1.0,"visitante":"Fresquitos FC","goles_visitante":3.0,"obs":""},{"jornada":16,"fecha":"2026-03-08","local":"LA COLONIA HUERTAÑA","goles_local":1.0,"visitante":"La Quinta","goles_visitante":2.0,"obs":""},{"jornada":16,"fecha":"2026-03-08","local":"VENTAS KINGS FC","goles_local":7.0,"visitante":"Puff FC","goles_visitante":1.0,"obs":""},{"jornada":16,"fecha":"2026-03-08","local":"M&M ASOCIADOS","goles_local":4.0,"visitante":"Taifa ABC","goles_visitante":1.0,"obs":""},{"jornada":17,"fecha":"2026-03-15","local":"Fresquitos FC","goles_local":6.0,"visitante":"A.D.C. FILIPENSES","goles_visitante":2.0,"obs":""},{"jornada":17,"fecha":"2026-03-15","local":"Pibes FC","goles_local":2.0,"visitante":"M&M ASOCIADOS","goles_visitante":4.0,"obs":""},{"jornada":17,"fecha":"2026-03-15","local":"Taifa ABC","goles_local":1.0,"visitante":"VENTAS KINGS FC","goles_visitante":7.0,"obs":""},{"jornada":17,"fecha":"2026-03-15","local":"Puff FC","goles_local":3.0,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":2.0,"obs":""},{"jornada":17,"fecha":"2026-03-15","local":"La Quinta","goles_local":1.0,"visitante":"ILEGALES","goles_visitante":0.0,"obs":""},{"jornada":18,"fecha":"2026-03-22","local":"M&M ASOCIADOS","goles_local":3.0,"visitante":"TRIL. AUPA PASOS GIGANTES","goles_visitante":0.0,"obs":""},{"jornada":18,"fecha":"2026-03-22","local":"A.D.C. FILIPENSES","goles_local":1.0,"visitante":"La Quinta","goles_visitante":3.0,"obs":""},{"jornada":18,"fecha":"2026-03-22","local":"ILEGALES","goles_local":4.0,"visitante":"Puff FC","goles_visitante":4.0,"obs":""},{"jornada":18,"fecha":"2026-03-22","local":"LA COLONIA HUERTAÑA","goles_local":1.0,"visitante":"Taifa ABC","goles_visitante":3.0,"obs":""},{"jornada":18,"fecha":"2026-03-22","local":"VENTAS KINGS FC","goles_local":7.0,"visitante":"Pibes FC","goles_visitante":4.0,"obs":""},{"jornada":19,"fecha":"2026-04-12","local":"La Quinta","goles_local":4.0,"visitante":"Fresquitos FC","goles_visitante":6.0,"obs":""},{"jornada":19,"fecha":"2026-04-12","local":"TRIL. AUPA PASOS GIGANTES","goles_local":2.0,"visitante":"VENTAS KINGS FC","goles_visitante":11.0,"obs":""},{"jornada":19,"fecha":"2026-04-12","local":"Pibes FC","goles_local":7.0,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":5.0,"obs":""},{"jornada":19,"fecha":"2026-04-12","local":"Taifa ABC","goles_local":5.0,"visitante":"ILEGALES","goles_visitante":0.0,"obs":""},{"jornada":19,"fecha":"2026-04-12","local":"Puff FC","goles_local":7.0,"visitante":"A.D.C. FILIPENSES","goles_visitante":3.0,"obs":""},{"jornada":20,"fecha":"2026-04-19","local":"VENTAS KINGS FC","goles_local":2.0,"visitante":"M&M ASOCIADOS","goles_visitante":5.0,"obs":""},{"jornada":20,"fecha":"2026-04-19","local":"Fresquitos FC","goles_local":4.0,"visitante":"Puff FC","goles_visitante":2.0,"obs":""},{"jornada":20,"fecha":"2026-04-19","local":"A.D.C. FILIPENSES","goles_local":4.0,"visitante":"Taifa ABC","goles_visitante":4.0,"obs":""},{"jornada":20,"fecha":"2026-04-19","local":"ILEGALES","goles_local":6.0,"visitante":"Pibes FC","goles_visitante":4.0,"obs":""},{"jornada":20,"fecha":"2026-04-19","local":"LA COLONIA HUERTAÑA","goles_local":1.0,"visitante":"TRIL. AUPA PASOS GIGANTES","goles_visitante":11.0,"obs":""},{"jornada":21,"fecha":"2026-04-26","local":"Puff FC","goles_local":0.0,"visitante":"La Quinta","goles_visitante":6.0,"obs":""},{"jornada":21,"fecha":"2026-04-26","local":"M&M ASOCIADOS","goles_local":8.0,"visitante":"LA COLONIA HUERTAÑA","goles_visitante":1.0,"obs":""},{"jornada":21,"fecha":"2026-04-26","local":"TRIL. AUPA PASOS GIGANTES","goles_local":2.0,"visitante":"ILEGALES","goles_visitante":5.0,"obs":""},{"jornada":21,"fecha":"2026-04-26","local":"Pibes FC","goles_local":6.0,"visitante":"A.D.C. FILIPENSES","goles_visitante":0.0,"obs":""},{"jornada":21,"fecha":"2026-04-26","local":"Taifa ABC","goles_local":6.0,"visitante":"Fresquitos FC","goles_visitante":4.0,"obs":""}],"jugadores":[{"jornada":1,"jugador":"Tito","jugado":1,"goles":0,"asistencias":1.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1.0,"porteria_a_0":0,"mvp":0},{"jornada":1,"jugador":"César","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1.0,"porteria_a_0":0,"mvp":0},{"jornada":1,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1.0,"porteria_a_0":0,"mvp":0},{"jornada":1,"jugador":"Diego","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1.0,"porteria_a_0":0,"mvp":0},{"jornada":1,"jugador":"Juan","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0.5,"goles_encajados":0,"porteria_a_0":0.5,"mvp":0},{"jornada":1,"jugador":"Claudio","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1.0,"porteria_a_0":0,"mvp":0},{"jornada":1,"jugador":"Alberto","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0.5,"goles_encajados":1.0,"porteria_a_0":0,"mvp":0},{"jornada":1,"jugador":"Cañas","jugado":1,"goles":2.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1.0,"porteria_a_0":0,"mvp":1.0},{"jornada":1,"jugador":"Pedro","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1.0,"porteria_a_0":0,"mvp":0},{"jornada":2,"jugador":"César","jugado":1,"goles":1.0,"asistencias":1.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":2,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":2,"jugador":"Juan","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":1.0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":2,"jugador":"Claudio","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":2,"jugador":"Cañas","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":2,"jugador":"Pedro","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":2,"jugador":"Travis","jugado":1,"goles":0,"asistencias":2.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":3,"jugador":"Tito","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":3,"jugador":"César","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":3,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":1.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":3,"jugador":"Diego","jugado":1,"goles":0,"asistencias":0,"amarillas":1.0,"rojas":0,"partes_porteria":0,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":3,"jugador":"Juan","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0.5,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":3,"jugador":"Fran","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":3,"jugador":"Claudio","jugado":1,"goles":0,"asistencias":1.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":3,"jugador":"Alberto","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0.5,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":3,"jugador":"Cañas","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":3,"jugador":"Pedro","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":4,"jugador":"Gabri","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":8.0,"porteria_a_0":0,"mvp":0},{"jornada":4,"jugador":"Juan","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0.5,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":4,"jugador":"Claudio","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":8.0,"porteria_a_0":0,"mvp":0},{"jornada":4,"jugador":"Alberto","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0.5,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":4,"jugador":"Cañas","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":8.0,"porteria_a_0":0,"mvp":0},{"jornada":4,"jugador":"Pedro","jugado":1,"goles":0,"asistencias":1.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":8.0,"porteria_a_0":0,"mvp":0},{"jornada":4,"jugador":"Revenga","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":8.0,"porteria_a_0":0,"mvp":0},{"jornada":5,"jugador":"Tito","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":5,"jugador":"César","jugado":1,"goles":0,"asistencias":0,"amarillas":1.0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":5,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":1.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":5,"jugador":"Alberto","jugado":1,"goles":0,"asistencias":0,"amarillas":1.0,"rojas":0,"partes_porteria":1.0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":5,"jugador":"Cañas","jugado":1,"goles":2.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":5,"jugador":"Pedro","jugado":1,"goles":1.0,"asistencias":1.0,"amarillas":1.0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":5,"jugador":"Revenga","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":6,"jugador":"Tito","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1.0,"porteria_a_0":0,"mvp":0},{"jornada":6,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1.0,"porteria_a_0":0,"mvp":0},{"jornada":6,"jugador":"Diego","jugado":1,"goles":1.0,"asistencias":0,"amarillas":1.0,"rojas":0,"partes_porteria":0,"goles_encajados":1.0,"porteria_a_0":0,"mvp":0},{"jornada":6,"jugador":"Juan","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":1.0,"goles_encajados":1.0,"porteria_a_0":0,"mvp":0},{"jornada":6,"jugador":"Claudio","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1.0,"porteria_a_0":0,"mvp":0},{"jornada":6,"jugador":"Pedro","jugado":1,"goles":1.0,"asistencias":2.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1.0,"porteria_a_0":0,"mvp":1.0},{"jornada":6,"jugador":"Pablo","jugado":1,"goles":2.0,"asistencias":1.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":1.0,"porteria_a_0":0,"mvp":0},{"jornada":7,"jugador":"César","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":7,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":7,"jugador":"Diego","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":7,"jugador":"Claudio","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":7,"jugador":"Alberto","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":1.0,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":7,"jugador":"Pedro","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":7,"jugador":"Revenga","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":7,"jugador":"Travis","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":5.0,"porteria_a_0":0,"mvp":0},{"jornada":8,"jugador":"César","jugado":1,"goles":0,"asistencias":0,"amarillas":1.0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":8,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":8,"jugador":"Diego","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":8,"jugador":"Juan","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":1.0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":8,"jugador":"Claudio","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":8,"jugador":"Cañas","jugado":1,"goles":0,"asistencias":0,"amarillas":1.0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":8,"jugador":"Pedro","jugado":1,"goles":0,"asistencias":0,"amarillas":1.0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":9,"jugador":"Tito","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":13.0,"porteria_a_0":0,"mvp":0},{"jornada":9,"jugador":"César","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":13.0,"porteria_a_0":0,"mvp":0},{"jornada":9,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":2.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":13.0,"porteria_a_0":0,"mvp":0},{"jornada":9,"jugador":"Diego","jugado":1,"goles":0,"asistencias":1.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":13.0,"porteria_a_0":0,"mvp":0},{"jornada":9,"jugador":"Fran","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":13.0,"porteria_a_0":0,"mvp":0},{"jornada":9,"jugador":"Alberto","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":1.0,"goles_encajados":13.0,"porteria_a_0":0,"mvp":0},{"jornada":9,"jugador":"Cañas","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":13.0,"porteria_a_0":0,"mvp":0},{"jornada":9,"jugador":"Pedro","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":13.0,"porteria_a_0":0,"mvp":0},{"jornada":10,"jugador":"Tito","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":10,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":10,"jugador":"Diego","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":10,"jugador":"Juan","jugado":1,"goles":0,"asistencias":0,"amarillas":1.0,"rojas":0,"partes_porteria":1.0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":10,"jugador":"Claudio","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":10,"jugador":"Cañas","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":10,"jugador":"Pedro","jugado":1,"goles":0,"asistencias":1.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":12,"jugador":"Tito","jugado":1,"goles":0,"asistencias":1.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":12,"jugador":"César","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":12,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":1.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":12,"jugador":"Claudio","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":12,"jugador":"Alberto","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":1.0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":12,"jugador":"Pedro","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":12,"jugador":"Pablo","jugado":1,"goles":1.0,"asistencias":0,"amarillas":1.0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":13,"jugador":"Tito","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":6.0,"porteria_a_0":0,"mvp":0},{"jornada":13,"jugador":"César","jugado":1,"goles":0,"asistencias":0,"amarillas":1.0,"rojas":0,"partes_porteria":0,"goles_encajados":6.0,"porteria_a_0":0,"mvp":0},{"jornada":13,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":6.0,"porteria_a_0":0,"mvp":0},{"jornada":13,"jugador":"Diego","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":6.0,"porteria_a_0":0,"mvp":0},{"jornada":13,"jugador":"Fran","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":6.0,"porteria_a_0":0,"mvp":0},{"jornada":13,"jugador":"Claudio","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":6.0,"porteria_a_0":0,"mvp":0},{"jornada":13,"jugador":"Pedro","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":6.0,"porteria_a_0":0,"mvp":0},{"jornada":14,"jugador":"Tito","jugado":1,"goles":3.0,"asistencias":0,"amarillas":0,"rojas":1.0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":14,"jugador":"Diego","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":14,"jugador":"Juan","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0.5,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":14,"jugador":"Fran","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":14,"jugador":"Claudio","jugado":1,"goles":0,"asistencias":1.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":14,"jugador":"Alberto","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0.5,"goles_encajados":1.0,"porteria_a_0":0,"mvp":0},{"jornada":14,"jugador":"Revenga","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":14,"jugador":"Travis","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":14,"jugador":"Pablo","jugado":1,"goles":0,"asistencias":1.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":15,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":15,"jugador":"Diego","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":15,"jugador":"Juan","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":15,"jugador":"Claudio","jugado":1,"goles":0,"asistencias":1.0,"amarillas":1.0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":15,"jugador":"Alberto","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":1.0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":15,"jugador":"Pedro","jugado":1,"goles":0,"asistencias":0,"amarillas":1.0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":15,"jugador":"Travis","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":16,"jugador":"César","jugado":1,"goles":0,"asistencias":1.0,"amarillas":1.0,"rojas":0,"partes_porteria":0,"goles_encajados":6.0,"porteria_a_0":0,"mvp":0},{"jornada":16,"jugador":"Gabri","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":6.0,"porteria_a_0":0,"mvp":0},{"jornada":16,"jugador":"Diego","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":6.0,"porteria_a_0":0,"mvp":0},{"jornada":16,"jugador":"Juan","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":6.0,"porteria_a_0":0,"mvp":0},{"jornada":16,"jugador":"Alberto","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":1.0,"goles_encajados":6.0,"porteria_a_0":0,"mvp":0},{"jornada":16,"jugador":"Cañas","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":6.0,"porteria_a_0":0,"mvp":0},{"jornada":16,"jugador":"Revenga","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":6.0,"porteria_a_0":0,"mvp":0},{"jornada":16,"jugador":"Pablo","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":6.0,"porteria_a_0":0,"mvp":0},{"jornada":17,"jugador":"Tito","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":17,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":3.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":17,"jugador":"Diego","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":17,"jugador":"Juan","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":1.0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":1.0},{"jornada":17,"jugador":"Claudio","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":17,"jugador":"Cañas","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":17,"jugador":"Revenga","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":17,"jugador":"Pablo","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":2.0,"porteria_a_0":0,"mvp":0},{"jornada":18,"jugador":"Tito","jugado":1,"goles":2.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":18,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":1.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":18,"jugador":"Diego","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":18,"jugador":"Fran","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":18,"jugador":"Alberto","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":1.0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":18,"jugador":"Cañas","jugado":1,"goles":2.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":18,"jugador":"Pablo","jugado":1,"goles":0,"asistencias":1.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":19,"jugador":"Tito","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":19,"jugador":"César","jugado":1,"goles":1.0,"asistencias":0,"amarillas":2.0,"rojas":1.0,"partes_porteria":0,"goles_encajados":1.0,"porteria_a_0":0,"mvp":0},{"jornada":19,"jugador":"Gabri","jugado":1,"goles":1.0,"asistencias":3.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":19,"jugador":"Juan","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0.5,"goles_encajados":0,"porteria_a_0":0,"mvp":0},{"jornada":19,"jugador":"Claudio","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":1.0},{"jornada":19,"jugador":"Alberto","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0.5,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":19,"jugador":"Cañas","jugado":1,"goles":2.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":19,"jugador":"Pedro","jugado":1,"goles":1.0,"asistencias":2.0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":19,"jugador":"Revenga","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":3.0,"porteria_a_0":0,"mvp":0},{"jornada":20,"jugador":"César","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":20,"jugador":"Gabri","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":20,"jugador":"Juan","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":1.0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":20,"jugador":"Claudio","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":20,"jugador":"Cañas","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":20,"jugador":"Revenga","jugado":1,"goles":0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0},{"jornada":20,"jugador":"Travis","jugado":1,"goles":1.0,"asistencias":0,"amarillas":0,"rojas":0,"partes_porteria":0,"goles_encajados":4.0,"porteria_a_0":0,"mvp":0}]},"cortos":{"LA VIDA EN ROSA FLORISTERIA NVMC F.S.":"La Vida en Rosa","MEJIYOUNS":"Mejiyouns","Borrachester United FC":"Borrachester","XYMAHO FC ACADEMY":"Xymaho","C.Santos FC":"C. Santos","UD Liatrancas":"Liatrancas","Fresquitos FC":"Fresquitos","Taifa ABC":"Taifa ABC","LA COLONIA HUERTAÑA":"La Colonia Huertaña","Puff FC":"Puff FC","A.D. Birras y Rosas":"Birras y Rosas","A.D.C. FILIPENSES":"Filipenses","ILEGALES":"Ilegales","La Quinta":"La Quinta","M&M ASOCIADOS":"M&M Asociados","Pibes FC":"Pibes FC","TRIL. AUPA PASOS GIGANTES":"Aupa Pasos Gigantes","VENTAS KINGS FC":"Ventas Kings"},"generado":"30 de noviembre de 2026"}</script>
+<script>
+(function(){
+"use strict";
+const D=JSON.parse(document.getElementById("datos").textContent);
+const A=D.actual, P=D.anterior, PUFF="Puff FC";
+const CORTO=D.cortos;
+const corto=t=>CORTO[t]||t;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(x,d=1)=>{if(x==null||isNaN(x))return "-";const r=Math.round(x*Math.pow(10,d))/Math.pow(10,d);return String(r).replace(".",",")};
+const fecha=s=>{if(!s)return "";const [y,m,d]=s.split("-");return d+"/"+m};
+const DIAS=["dom","lun","mar","mié","jue","vie","sáb"];
+const fechaLarga=s=>{const d=new Date(s+"T12:00:00");return DIAS[d.getDay()]+" "+fecha(s)};
+const plural=(n,a,b)=>n===1?a:b;
+
+const FULL=D.actual;
+/* Recorte de los datos "tal como estaban" tras la jornada J */
+function recorte(A0,J){
+  return Object.assign({},A0,{
+    liga:A0.liga.map(m=>m.jornada>J?Object.assign({},m,{goles_local:null,goles_visitante:null}):m),
+    jugadores:A0.jugadores.filter(r=>r.jornada<=J),
+    cronicas:(A0.cronicas||[]).filter(c=>c.jornada<=J),
+    noticias:(A0.noticias||[]).filter(c=>c.jornada<=J),
+    recaps:(A0.recaps||[]).filter(c=>c.jornada<=J)});
+}
+function crearMotor(A){
+/* ---------- Motor de liga ---------- */
+const jugado=m=>m.visitante!=="DESCANSA"&&m.goles_local!=null&&m.goles_visitante!=null;
+function equiposDe(liga){const s=new Set();liga.forEach(m=>{s.add(m.local);if(m.visitante!=="DESCANSA")s.add(m.visitante)});return [...s]}
+function tabla(liga,hastaJ){
+  const T={};equiposDe(liga).forEach(t=>T[t]={eq:t,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0});
+  liga.filter(jugado).filter(m=>hastaJ==null||m.jornada<=hastaJ).forEach(m=>{
+    [[m.local,m.goles_local,m.goles_visitante],[m.visitante,m.goles_visitante,m.goles_local]].forEach(([t,a,b])=>{
+      const x=T[t];x.pj++;x.gf+=a;x.gc+=b;if(a>b)x.pg++;else if(a===b)x.pe++;else x.pp++;});
+  });
+  const L=Object.values(T);L.forEach(x=>{x.pts=3*x.pg+x.pe;x.dg=x.gf-x.gc});
+  L.sort((a,b)=>b.pts-a.pts||b.dg-a.dg||b.gf-a.gf||a.eq.localeCompare(b.eq));
+  L.forEach((x,i)=>x.pos=i+1);return L;
+}
+function partidosDe(liga,eq){
+  return liga.filter(m=>jugado(m)&&(m.local===eq||m.visitante===eq)).map(m=>{
+    const casa=m.local===eq;const gf=casa?m.goles_local:m.goles_visitante, gc=casa?m.goles_visitante:m.goles_local;
+    return {j:m.jornada,fecha:m.fecha,rival:casa?m.visitante:m.local,casa,gf,gc,res:gf>gc?"V":gf===gc?"E":"D",obs:m.obs};
+  }).sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.j-b.j);
+}
+function balance(ps){const r={pj:ps.length,v:0,e:0,d:0,gf:0,gc:0};ps.forEach(p=>{r[p.res.toLowerCase()]++;r.gf+=p.gf;r.gc+=p.gc});r.pts=3*r.v+r.e;r.ppp=r.pj?r.pts/r.pj:0;return r}
+const txtBal=b=>{if(!b.pj)return "sin partidos";const p=[];if(b.v)p.push(b.v+" "+(b.v===1?"victoria":"victorias"));if(b.e)p.push(b.e+" "+(b.e===1?"empate":"empates"));if(b.d)p.push(b.d+" "+(b.d===1?"derrota":"derrotas"));return (p.length<2?p.join(""):p.slice(0,-1).join(", ")+" y "+p[p.length-1])+` (${b.gf}-${b.gc} en goles)`};
+const fila=(l,v,sub,adv)=>`<div class="fila"${adv?` data-adv="${adv}"`:""}><dt>${l}</dt><dd>${v}${sub?`<small>${sub}</small>`:""}</dd></div>`;
+function ultimoTxt(ps){const u=ps[ps.length-1];if(!u)return "";const r=corto(u.rival);return u.res==="V"?`Llega de ganar ${u.gf}-${u.gc} a ${r}.`:u.res==="E"?`Llega de empatar ${u.gf}-${u.gc} con ${r}.`:`Llega de perder ${u.gf}-${u.gc} contra ${r}.`}
+function racha(ps){if(!ps.length)return null;const u=ps[ps.length-1].res;let n=0;for(let i=ps.length-1;i>=0&&ps[i].res===u;i--)n++;return {res:u,n}}
+function sinPerder(ps){let n=0;for(let i=ps.length-1;i>=0&&ps[i].res!=="D";i--)n++;return n}
+function proximos(liga,eq){return liga.filter(m=>!jugado(m)&&(m.local===eq||m.visitante===eq)).sort((a,b)=>a.fecha<b.fecha?-1:1)}
+
+const TAB=tabla(A.liga);
+const posDe=eq=>(TAB.find(x=>x.eq===eq)||{}).pos;
+const TOP5=TAB.slice(0,5).map(x=>x.eq);
+const jornadasJugadas=[...new Set(A.liga.filter(jugado).map(m=>m.jornada))].sort((a,b)=>a-b);
+const ULT_J=Math.max(...jornadasJugadas);
+const PUFF_PS=partidosDe(A.liga,PUFF);
+const PUFF_PREV=partidosDe(P.liga,PUFF);
+const TAB_PREV=tabla(P.liga);
+const proxPuff=A.liga.filter(m=>(m.local===PUFF||m.visitante===PUFF)&&!jugado(m)).sort((a,b)=>a.fecha<b.fecha?-1:1);
+const PROX=proxPuff.find(m=>m.visitante!=="DESCANSA");
+const DESCANSO_PROX=proxPuff[0]&&proxPuff[0].visitante==="DESCANSA"?proxPuff[0]:null;
+function vsTop5(eq){const t5=TOP5.filter(t=>t!==eq);return balance(partidosDe(A.liga,eq).filter(p=>t5.includes(p.rival)))}
+function vsResto(eq){const t5=TOP5;return balance(partidosDe(A.liga,eq).filter(p=>!t5.includes(p.rival)))}
+function historial(rival){
+  const act=partidosDe(A.liga,PUFF).filter(p=>p.rival===rival).map(p=>Object.assign({temp:"26/27"},p));
+  const ant=partidosDe(P.liga,PUFF).filter(p=>p.rival===rival).map(p=>Object.assign({temp:"25/26"},p));
+  return ant.concat(act);
+}
+
+/* ---------- Jugadores ---------- */
+const POS={};A.plantilla.forEach(p=>POS[p.jugador]=p.posicion);
+function agg(rows){
+  const r={pj:0,g:0,a:0,ta:0,tr:0,partes:0,ge:0,p0:0,mvp:0};
+  rows.forEach(x=>{r.pj+=x.jugado||0;r.g+=x.goles||0;r.a+=x.asistencias||0;r.ta+=x.amarillas||0;r.tr+=x.rojas||0;r.partes+=x.partes_porteria||0;r.ge+=x.goles_encajados||0;r.p0+=x.porteria_a_0||0;r.mvp+=x.mvp||0});
+  r.ga=r.g+r.a;r.gpp=r.pj?r.g/r.pj:0;r.app=r.pj?r.a/r.pj:0;r.gapp=r.pj?r.ga/r.pj:0;
+  r.gepp=r.partes>0?r.ge/r.partes:(r.pj?r.ge/r.pj:null);return r;
+}
+const JUG=A.plantilla.map(p=>{const rows=A.jugadores.filter(x=>x.jugador===p.jugador);const prev=P.jugadores.filter(x=>x.jugador===p.jugador);
+  return {n:p.jugador,pos:p.posicion,rows,s:agg(rows),prev:prev.length?agg(prev):null,prevRows:prev}});
+const esPortero=j=>j.pos==="Portero";
+function conSin(nombre,liga,jugs){
+  const ps=partidosDe(liga,PUFF);const js=new Set(jugs.filter(x=>x.jugador===nombre).map(x=>x.jornada));
+  const conJ=new Set(jugs.map(x=>x.jornada));
+  return {con:balance(ps.filter(p=>js.has(p.j))),sin:balance(ps.filter(p=>!js.has(p.j)&&conJ.has(p.j)))};
+}
+const lider=(k,filtro)=>{const L=JUG.filter(filtro||(()=>true)).filter(j=>j.s[k]>0).sort((a,b)=>b.s[k]-a.s[k]);if(!L.length)return null;const top=L[0].s[k];return {v:top,quien:L.filter(j=>j.s[k]===top).map(j=>j.n)}};
+const yJoin=arr=>arr.length<2?arr.join(""):arr.slice(0,-1).join(", ")+" y "+arr[arr.length-1];
+
+/* ---------- Helpers de UI ---------- */
+const chipsForma=ps=>`<span class="forma">${ps.map(p=>`<span class="f ${p.res}" title="J${p.j} ${esc(corto(p.rival))} ${p.gf}-${p.gc}">${p.res}</span>`).join("")}</span>`;
+function filaPartido(p,conRival=true){
+  const lado="vs";
+  return `<div class="pt"><span class="j">J${p.j}</span><span class="vs">${conRival?`${lado} <b>${esc(corto(p.rival))}</b>`:""} <span class="nota">${fecha(p.fecha)}${p.temp?" · "+p.temp:""}</span></span><span class="sc">${p.gf}-${p.gc} <span class="f ${p.res}">${p.res}</span></span></div>`;
+}
+function cifra(v,l,delta,adv){return `<div class="cifra"${adv?` data-adv="${adv}"`:""}><div class="v">${v}</div><div class="l">${l}</div>${delta||""}</div>`}
+function deltaTxt(act,ant,dec=2,invert=false,etq="vs 25/26"){
+  if(ant==null||act==null)return "";const d=act-ant;const cls=Math.abs(d)<1e-9?"igual":((d>0)!==invert?"sube":"baja");
+  const s=(d>0?"+":"")+fmt(d,dec);return `<div class="d ${cls}">${s} ${etq}</div>`;
+}
+function tablaLiga(T,opts={}){
+  const filas=T.map(x=>`<tr class="${x.eq===PUFF?"es-puff":""}"><td class="pos"><span class="zona ${x.pos<=5?"top":""}"></span>${x.pos}</td><td class="izq">${opts.links?`<button class="chip" data-rival="${esc(x.eq)}" style="padding:2px 8px">${esc(corto(x.eq))}</button>`:esc(corto(x.eq))}</td><td><b>${x.pts}</b></td><td>${x.pj}</td>${opts.mini?"":`<td>${x.pg}</td><td>${x.pe}</td><td>${x.pp}</td><td>${x.gf}</td><td>${x.gc}</td>`}<td>${x.dg>0?"+":""}${x.dg}</td>${opts.forma?`<td>${chipsForma(partidosDe(A.liga,x.eq).slice(-5))}</td>`:""}</tr>`).join("");
+  return `<div class="tabla-wrap"><table><thead><tr><th>#</th><th class="izq">Equipo</th><th>Pts</th><th>PJ</th>${opts.mini?"":"<th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th>"}<th>DG</th>${opts.forma?"<th>Últimos 5</th>":""}</tr></thead><tbody>${filas}</tbody></table></div>`;
+}
+function grafPosicion(){
+  const js=jornadasJugadas;const pts=js.map(j=>({j,pos:tabla(A.liga,j).find(x=>x.eq===PUFF).pos}));
+  const prev=[...new Set(P.liga.filter(jugado).map(m=>m.jornada))].sort((a,b)=>a-b).map(j=>({j,pos:tabla(P.liga,j).find(x=>x.eq===PUFF).pos}));
+  const W=560,H=200,ml=28,mr=12,mt=12,mb=26,maxJ=22,n=11;
+  const x=j=>ml+(j-1)*(W-ml-mr)/(maxJ-1), y=p=>mt+(p-1)*(H-mt-mb)/(n-1);
+  let g="";[1,5,11].forEach(p=>{g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(p)}" y2="${y(p)}" stroke="#e2e2e4"/><text x="${ml-6}" y="${y(p)+4}" text-anchor="end">${p}º</text>`});
+  [1,6,11,16,22].forEach(j=>g+=`<text x="${x(j)}" y="${H-8}" text-anchor="middle">J${j}</text>`);
+  const linea=(arr,col,w,dash)=>arr.length?`<polyline fill="none" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="4 4"':""} points="${arr.map(p=>x(p.j)+","+y(p.pos)).join(" ")}"/>`:"";
+  g+=linea(prev,"#9a9a9f",2,true)+linea(pts,"#0b4fae",3);
+  pts.forEach((p,i)=>{g+=`<circle cx="${x(p.j)}" cy="${y(p.pos)}" r="${i===pts.length-1?5:3.5}" fill="#0b4fae"><title>J${p.j}: ${p.pos}º</title></circle>`});
+  const u=pts[pts.length-1];if(u)g+=`<text x="${x(u.j)+8}" y="${y(u.pos)+4}" style="fill:#141414;font-weight:700">${u.pos}º</text>`;
+  const pu=prev[prev.length-1];if(pu)g+=`<text x="${Math.min(x(pu.j)+6,W-30)}" y="${y(pu.pos)-6}">${pu.pos}º</text>`;
+  return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Puesto de Puff por jornada">${g}</svg><p class="nota">Azul: 26/27. Gris discontinuo: 25/26 (acabó ${TAB_PREV.find(x=>x.eq===PUFF).pos}º de ${TAB_PREV.length}).</p>`;
+}
+function grafGoles(ps){
+  if(!ps.length)return "";const W=560,H=170,ml=10,mt=14,mb=30,maxG=Math.max(4,...ps.map(p=>Math.max(p.gf,p.gc)));
+  const bw=Math.min(40,(W-2*ml)/ps.length);const half=bw/2-2;const y0=H-mb;const sc=v=>v*(H-mt-mb)/maxG;
+  let g=`<line x1="${ml}" x2="${W-ml}" y1="${y0}" y2="${y0}" stroke="#c9c9cc"/>`;
+  ps.forEach((p,i)=>{const cx=ml+i*bw+bw/2;
+    g+=`<rect x="${cx-half}" y="${y0-sc(p.gf)}" width="${half}" height="${sc(p.gf)}" fill="#0b4fae"/><text x="${cx-half/2}" y="${y0-sc(p.gf)-3}" text-anchor="middle" style="fill:#141414">${p.gf}</text>`;
+    g+=`<rect x="${cx+1}" y="${y0-sc(p.gc)}" width="${half}" height="${sc(p.gc)}" fill="#141414"/><text x="${cx+1+half/2}" y="${y0-sc(p.gc)-3}" text-anchor="middle">${p.gc}</text>`;
+    g+=`<text x="${cx}" y="${H-16}" text-anchor="middle">J${p.j}</text><text x="${cx}" y="${H-4}" text-anchor="middle" style="font-size:9px">${esc(corto(p.rival)).slice(0,10)}</text>`;});
+  return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Goles a favor y en contra por partido">${g}</svg><p class="nota">Azul: goles a favor. Negro: en contra.</p>`;
+}
+
+/* ---------- Titulares con guasa ---------- */
+function titularPuff(){
+  const u=PUFF_PS[PUFF_PS.length-1];if(!u)return {ante:"Puff FC",t:"Arranca la temporada",e:""};
+  const dif=u.gf-u.gc, r=corto(u.rival), pos=posDe(PUFF), b=balance(PUFF_PS), rs=racha(PUFF_PS);
+  let t;
+  if(dif>=4)t=`Puff le pasa por encima a ${r}: ${u.gf}-${u.gc} y a otra cosa`;
+  else if(dif>=2)t=`Puff despacha a ${r} sin despeinarse (${u.gf}-${u.gc})`;
+  else if(dif===1)t=`Puff sufre lo justo y gana a ${r} (${u.gf}-${u.gc})`;
+  else if(dif===0)t=`Reparto de puntos con ${r} (${u.gf}-${u.gc}) y aquí paz y después gloria`;
+  else if(dif>=-2)t=`Puff tropieza con ${r} (${u.gf}-${u.gc}) y toca levantarse`;
+  else t=`${r} le da un repaso a Puff (${u.gc}-${u.gf}). Mejor no ver el vídeo`;
+  const cr=(A.cronicas||[]).find(c=>c.jornada===u.j);
+  if(cr&&cr.titular)t=cr.titular;
+  let e=`Puff es ${pos}º con ${b.pts} ${plural(b.pts,"punto","puntos")} en ${b.pj} ${plural(b.pj,"partido","partidos")}: ${txtBal(b).replace(/ \(.*\)$/,"")}.`;
+  if(rs&&rs.res==="V"&&rs.n>=3)e+=` Lleva ${rs.n} victorias seguidas y ya hay quien pregunta por el precio de las bufandas.`;
+  else if(rs&&rs.res==="D"&&rs.n>=2)e+=` Son ${rs.n} derrotas seguidas: el vestuario pide calma y alguna caña.`;
+  if(pos===1)e+=" Líder. Que alguien haga una captura.";
+  else if(pos<=3)e+=" En la pomada, mirando al líder de reojo.";
+  return {ante:`Jornada ${u.j} · ${fechaLarga(u.fecha)}`,t,e,u};
+}
+function noticiasLiga(){
+  const N=[];const lid=TAB[0];
+  const ultimos=A.liga.filter(m=>jugado(m)&&m.jornada===ULT_J);
+  if(lid.eq!==PUFF)N.push({a:"Liderato",t:`${corto(lid.eq)} manda con ${lid.pts} puntos`,p:`${txtBal({pj:lid.pj,v:lid.pg,e:lid.pe,d:lid.pp,gf:lid.gf,gc:lid.gc}).replace(/ \(.*\)$/,"")} y ${lid.gf} goles a favor, ${fmt(lid.gf/Math.max(1,lid.pj))} por partido. Ritmo de apisonadora.`});
+  else N.push({a:"Liderato",t:`Puff, líder con ${lid.pts} puntos`,p:"No es un sueño. Bueno, puede que sí, pero la tabla dice lo que dice."});
+  const gole=ultimos.filter(m=>m.local!==PUFF&&m.visitante!==PUFF).sort((a,b)=>Math.abs(b.goles_local-b.goles_visitante)-Math.abs(a.goles_local-a.goles_visitante)||(b.goles_local+b.goles_visitante)-(a.goles_local+a.goles_visitante))[0];
+  if(gole){const dif=Math.abs(gole.goles_local-gole.goles_visitante);
+    if(dif===0)N.push({a:"El partido de la jornada",t:`${corto(gole.local)} y ${corto(gole.visitante)} empatan a ${gole.goles_local}`,p:"Nadie se llevó el gato al agua."});
+    else{const gl=gole.goles_local>gole.goles_visitante;N.push({a:dif>=4?"Goleada de la jornada":"El resultado más amplio de la jornada",t:`${corto(gl?gole.local:gole.visitante)} ${Math.max(gole.goles_local,gole.goles_visitante)}-${Math.min(gole.goles_local,gole.goles_visitante)} a ${corto(gl?gole.visitante:gole.local)}`,p:dif>=4?"Hay marcadores que se cuentan solos.":"Sin goleadas esta vez, pero alguien se fue a casa contento."});}}
+  const emp=ultimos.filter(m=>m.goles_local===m.goles_visitante&&m!==gole);
+  if(emp.length)N.push({a:"Reparto de puntos",t:emp.map(m=>`${corto(m.local)} ${m.goles_local}-${m.goles_visitante} ${corto(m.visitante)}`).join(" · "),p:`${emp.length===1?"Un empate":emp.length+" empates"} en la jornada ${ULT_J}.`});
+  const rachas=TAB.map(x=>({eq:x.eq,r:racha(partidosDe(A.liga,x.eq))})).filter(x=>x.r&&x.r.res==="V"&&x.eq!==PUFF).sort((a,b)=>b.r.n-a.r.n);
+  if(rachas[0]&&rachas[0].r.n>=2)N.push({a:"En racha",t:`${corto(rachas[0].eq)} encadena ${rachas[0].r.n} victorias`,p:`Ojo con ellos: ${posDe(rachas[0].eq)}º en la tabla.`});
+  const ult=TAB[TAB.length-1];N.push({a:"Farolillo rojo",t:`${corto(ult.eq)} cierra la tabla con ${ult.pts} ${plural(ult.pts,"punto","puntos")}`,p:`${ult.gc} ${plural(ult.gc,"gol encajado","goles encajados")} en ${ult.pj} ${plural(ult.pj,"partido","partidos")}. Ánimo, que la liga es larga.`});
+  const def=[...TAB].filter(x=>x.pj).sort((a,b)=>a.gc/a.pj-b.gc/b.pj)[0];
+  if(def)N.push({a:"El muro",t:`${corto(def.eq)} es la defensa menos goleada`,p:`${fmt(def.gc/def.pj)} goles encajados por partido.`});
+  return N;
+}
+
+/* ---------- Vistas ---------- */
+function cabecera(){
+document.getElementById("cab-meta").innerHTML=`<b>Temporada ${esc(A.temporada)}</b><br><span class="cab-larga">Actualizado tras la jornada ${ULT_J} · ${esc(D.generado)}</span><span class="cab-corta">${esc(A.temporada)}<br>Tras la J${ULT_J}</span>`;
+}
+function ticker(){
+  const ms=A.liga.filter(m=>m.jornada===ULT_J&&m.visitante!=="DESCANSA");
+  document.getElementById("ticker").innerHTML=`<span class="tk-lab">J${ULT_J}</span>`+ms.map(m=>{const ok=jugado(m);const pf=m.local===PUFF||m.visitante===PUFF;
+    return `<div class="tk ${pf?"puff":""}"><div class="r"><span class="n">${esc(corto(m.local))}</span><b>${ok?m.goles_local:"-"}</b></div><div class="r"><span class="n">${esc(corto(m.visitante))}</span><b>${ok?m.goles_visitante:"-"}</b></div>${ok?"":`<div class="nota" style="color:#bbb">${fecha(m.fecha)}</div>`}</div>`}).join("");
+}
+
+function previaHTML(m,compacta){
+  if(!m)return `<p>No quedan partidos por jugar.</p>`;
+  const casa=m.local===PUFF, riv=casa?m.visitante:m.local, ps=partidosDe(A.liga,riv), b=balance(ps), t5=vsTop5(riv), h=historial(riv), tp=TAB.find(x=>x.eq===riv);
+  const soloPrev=h.length&&h.every(p=>p.temp==="25/26");
+  const filas=[
+    tp?fila("En la tabla",`${tp.pos}º con ${tp.pts} ${plural(tp.pts,"punto","puntos")}`):"",
+    b.pj?fila("Goles por partido",`${fmt(b.gf/b.pj)} a favor, ${fmt(b.gc/b.pj)} en contra`):"",
+    t5.pj?fila("Contra el top 5",esc(txtBal(t5))):"",
+    fila("Puff contra ellos",h.length?esc(txtBal(balance(h))):"Nunca nos hemos cruzado",soloPrev?"Todo de la temporada pasada":"","z3 z4"),
+    ps.length?fila("Últimos partidos",chipsForma(ps.slice(-5))):""
+  ].join("");
+  return `<p class="antetitulo">Próximo partido · Jornada ${m.jornada}</p>
+  <h2>Puff se mide a ${esc(corto(riv))}</h2>
+  <p class="nota">${fechaLarga(m.fecha)} · ${esc(m.hora)} · ${esc(m.pista)}</p>
+  ${ps.length?`<p class="clave">${esc(ultimoTxt(ps))}</p>`:""}
+  <dl class="datos">${filas}</dl>
+  ${compacta?`<p style="margin:12px 0 0"><button class="btn sec" data-rival="${esc(riv)}">Ver informe del rival</button></p>`:""}`;
+}
+
+/* ---------- El ojo de la jornada: el partido ajeno que más nos afecta ---------- */
+function ojoJornada(){
+  const pend=A.liga.filter(m=>!jugado(m)&&m.visitante!=="DESCANSA").sort((a,b)=>a.fecha<b.fecha?-1:1);
+  if(!pend.length)return null;
+  const j=pend[0].jornada;
+  const cands=A.liga.filter(m=>m.jornada===j&&!jugado(m)&&m.visitante!=="DESCANSA"&&m.local!==PUFF&&m.visitante!==PUFF);
+  if(!cands.length)return null;
+  const yo=TAB.find(x=>x.eq===PUFF);
+  const cerca=t=>{const x=TAB.find(y=>y.eq===t);return Math.max(0,6-Math.abs(x.pts-yo.pts))};
+  const sc=m=>cerca(m.local)+cerca(m.visitante)+(TOP5.includes(m.local)&&TOP5.includes(m.visitante)?2:0);
+  const m=cands.slice().sort((a,b)=>sc(b)-sc(a))[0];
+  return {m,j};
+}
+function ojoHTML(){
+  const o=ojoJornada();if(!o)return "";
+  const m=o.m, yo=TAB.find(x=>x.eq===PUFF), L=TAB.find(x=>x.eq===m.local), V=TAB.find(x=>x.eq===m.visitante);
+  const rel=x=>{const d=x.pts-yo.pts;return d===0?"empatado a puntos con Puff":d>0?`${d} ${plural(d,"punto","puntos")} por encima de Puff`:`${-d} ${plural(-d,"punto","puntos")} por debajo de Puff`};
+  const dist=x=>Math.abs(x.pts-yo.pts);
+  let conviene;
+  if(dist(L)===dist(V))conviene="Nos viene bien un empate: los dos se quedan donde están.";
+  else{const peligro=dist(L)<dist(V)?L:V, otro=peligro===L?V:L;conviene=`Nos conviene que pinche ${corto(peligro.eq)}. Ese día, todos con ${corto(otro.eq)}.`;}
+  const puffJuega=A.liga.some(x=>x.jornada===o.j&&(x.local===PUFF||x.visitante===PUFF)&&x.visitante!=="DESCANSA");
+  const porque=`${corto(L.eq)} es ${L.pos}º, ${rel(L)}. ${corto(V.eq)} es ${V.pos}º, ${rel(V)}.`+(puffJuega?"":" Puff descansa esa jornada, así que toca mirar desde la grada.");
+  return `<div class="caja"><p class="antetitulo">El ojo de la jornada ${o.j}</p>
+   <h2>${esc(corto(m.local))} - ${esc(corto(m.visitante))}</h2>
+   <p class="nota">${fechaLarga(m.fecha)} · ${esc(m.hora)} · ${esc(m.pista)}</p>
+   <p class="clave">${esc(porque)}</p>
+   <dl class="datos">${fila(esc(corto(L.eq)),`${L.pos}º · ${L.pts} ${plural(L.pts,"punto","puntos")}`,"")}${fila("Forma",chipsForma(partidosDe(A.liga,L.eq).slice(-5)))}${fila(esc(corto(V.eq)),`${V.pos}º · ${V.pts} ${plural(V.pts,"punto","puntos")}`,"")}${fila("Forma",chipsForma(partidosDe(A.liga,V.eq).slice(-5)))}</dl>
+   <p class="conviene">${esc(conviene)}</p></div>`;
+}
+
+/* ---------- Crónicas ---------- */
+const CRON=(A.cronicas||[]).slice().sort((a,b)=>a.jornada-b.jornada);
+const citaHTML=c=>c&&c.cita?`<blockquote class="cita"><p>"${esc(c.cita)}"</p><footer>${esc(c.autor)}${c.rol?", "+esc(c.rol)+" de Puff":""}</footer></blockquote>`:"";
+function cronicaHTML(c,portada){
+  const p=PUFF_PS.find(x=>x.j===c.jornada);
+  const marc=p?`${p.casa?"Puff FC":corto(p.rival)} ${p.casa?p.gf:p.gc}-${p.casa?p.gc:p.gf} ${p.casa?corto(p.rival):"Puff FC"}`:"";
+  return `<article class="caja puff cronica"><span class="sello">Puff FC</span><p class="antetitulo">${portada?"La crónica":"Crónica · Jornada "+c.jornada+(marc?" · "+esc(marc):"")}</p>
+   ${portada?"":`<h2>${esc(c.titular)}</h2>`}
+   ${(c.texto||[]).map(t=>`<p>${esc(t)}</p>`).join("")}
+   ${citaHTML(c)}
+  </article>`;
+}
+/* ---------- Resumen de la jornada cuando Puff descansa (frases en recaps del JSON) ---------- */
+function recapHTML(){
+  const RC=(A.recaps||[]).find(x=>x.jornada===ULT_J)||{};
+  const ms=A.liga.filter(m=>m.jornada===ULT_J&&jugado(m));
+  const f=ms[0]?ms[0].fecha:"";
+  const frase=m=>{const x=(RC.partidos||[]).find(p=>p.local===m.local&&p.visitante===m.visitante);if(x)return x.frase;
+    const d=m.goles_local-m.goles_visitante;if(d===0)return `Reparto de puntos entre ${corto(m.local)} y ${corto(m.visitante)}.`;
+    const g=d>0?m.local:m.visitante,p=d>0?m.visitante:m.local;return Math.abs(d)>=3?`${corto(g)} pasa por encima de ${corto(p)}.`:`${corto(g)} se lleva los tres puntos ante ${corto(p)}.`};
+  return `<article class="caja puff o1"><span class="sello">Puff FC</span><p class="antetitulo">Jornada ${ULT_J}${f?" · "+fechaLarga(f):""} · Puff descansa</p>
+   <h1 class="titular">${esc(RC.titular||`Puff descansa y la liga sigue: así fue la jornada ${ULT_J}`)}</h1>
+   ${RC.entradilla?`<p class="entradilla">${esc(RC.entradilla)}</p>`:""}
+   <div class="recap">${ms.map(m=>`<div class="rc"><div class="m"><span>${esc(corto(m.local))}</span><b>${m.goles_local}-${m.goles_visitante}</b><span>${esc(corto(m.visitante))}</span></div><p>${esc(frase(m))}</p></div>`).join("")}</div>
+  </article>`;
+}
+function vPortada(){
+  const T=titularPuff();const N=noticiasLiga();
+  const gol=lider("g"),asi=lider("a");
+  const porteros=JUG.filter(esPortero).filter(j=>j.s.partes>0).sort((a,b)=>a.s.gepp-b.s.gepp);
+  const muro=porteros[0];
+  const bA=balance(PUFF_PS), n=bA.pj, bP=balance(PUFF_PREV.slice(0,n));
+  const CR_U=T.u?CRON.find(x=>x.jornada===T.u.j):null;
+  const NOT_J=(A.noticias||[]).filter(x=>x.jornada===ULT_J);
+  const DESC=A.liga.some(m=>m.jornada===ULT_J&&m.local===PUFF&&m.visitante==="DESCANSA");
+  const ASI=`<div class="asi-va" ${DESC?'style="margin-top:0;padding-top:0;border-top:0"':""}><p class="antetitulo">Así va Puff</p>
+    <p class="entradilla" style="margin-top:2px">${esc(T.e)}</p>
+    <div class="cifras" style="margin-top:16px">
+      ${cifra(bA.pts,"puntos")}
+      ${cifra(fmt(bA.gf/Math.max(1,n)),"goles a favor por partido",deltaTxt(bA.gf/Math.max(1,n),bP.pj?bP.gf/bP.pj:null,1,false,`vs mismos partidos 25/26`))}
+      ${cifra(fmt(bA.gc/Math.max(1,n)),"goles en contra por partido",deltaTxt(bA.gc/Math.max(1,n),bP.pj?bP.gc/bP.pj:null,1,true,`vs mismos partidos 25/26`))}
+      ${cifra(bA.pts+" / "+bP.pts,"puntos tras "+n+" "+plural(n,"partido","partidos")+": 26/27 frente a 25/26")}
+    </div></div>`;
+  return `<div class="portada">
+  <div class="col-izq">
+  ${DESC?recapHTML():`<article class="caja puff o1">
+    <span class="sello">Puff FC</span><p class="antetitulo">${esc(T.ante)}</p>
+    <h1 class="titular">${esc(T.t)}</h1>
+    ${T.u?`<div class="marcador"><span class="eq">${esc(T.u.casa?"Puff FC":corto(T.u.rival))}</span><span class="res">${T.u.casa?T.u.gf:T.u.gc}-${T.u.casa?T.u.gc:T.u.gf}</span><span class="eq">${esc(T.u.casa?corto(T.u.rival):"Puff FC")}</span></div>`:""}
+    ${CR_U?`<div class="cronica en-portada">${(CR_U.texto||[]).map(t=>`<p>${esc(t)}</p>`).join("")}${citaHTML(CR_U)}</div>`:""}
+    ${ASI}
+  </article>`}
+  ${NOT_J.map(x=>`<article class="caja puff o2 noticia-extra"><span class="sello">Puff FC</span><p class="antetitulo">Noticias de la semana${x.tema?" · "+esc(x.tema):""}</p>
+    <h2>${esc(x.titular)}</h2>${(x.texto||[]).map(t=>`<p>${esc(t)}</p>`).join("")}${citaHTML(x)}</article>`).join("")}
+  ${DESC?`<article class="caja puff o3"><span class="sello">Puff FC</span>${ASI}</article>`:""}
+  <div class="grid g3 o4">
+    <div class="caja puff" data-adv="z1"><span class="sello">Puff FC</span><p class="antetitulo">Pichichi</p><h3>${gol?esc(yJoin(gol.quien))+", "+gol.v+" "+plural(gol.v,"gol","goles"):"Sin goles todavía"}</h3><p class="nota">${gol&&gol.quien.length>1?"Empate en lo más alto. Habrá que desempatar en el bar.":"El que más la mete del equipo."}</p></div>
+    <div class="caja puff"><span class="sello">Puff FC</span><p class="antetitulo">El asistente</p><h3>${asi?esc(yJoin(asi.quien))+", "+asi.v+" "+plural(asi.v,"asistencia","asistencias"):"Sin asistencias todavía"}</h3><p class="nota">Pases de gol que alguien tendrá que agradecer.</p></div>
+    <div class="caja puff" data-adv="z6"><span class="sello">Puff FC</span><p class="antetitulo">Bajo palos</p><h3>${muro?esc(muro.n)+": "+fmt(muro.s.gepp)+" goles encajados por partido":"Sin datos de portería"}</h3><p class="nota">${muro?`${fmt(muro.s.partes)} ${plural(muro.s.partes,"partido","partidos")} en portería (las partes cuentan como medio partido).`:""}</p></div>
+  </div>
+  <div class="caja o7"><div class="sec-tit"><h2>La liga tras la jornada ${ULT_J}</h2></div>
+    <div class="grid g2">${N.map(x=>`<div class="noticia"><p class="antetitulo">${esc(x.a)}</p><h3>${esc(x.t)}</h3><p>${esc(x.p)}</p></div>`).join("")}</div>
+  </div>
+  </div>
+  <div class="col-der">
+    <div class="caja puff o3"><span class="sello">Puff FC</span>${DESCANSO_PROX?`<p class="nota" style="margin:0 0 8px">Jornada ${DESCANSO_PROX.jornada} (${fecha(DESCANSO_PROX.fecha)}): Puff descansa. Toca sofá.</p>`:""}${previaHTML(PROX,true)}</div>
+    <div class="o5">${ojoHTML()}</div>
+    <div class="caja o6"><div class="sec-tit"><h2>Clasificación</h2><button class="chip" data-ir="liga">Completa</button></div>
+      ${tablaLiga(TAB.slice(0,6),{mini:true})}</div>
+  </div>
+  </div>`;
+}
+
+function rankingHTML(){
+  const rank=(L,cols,vacio)=>L.length?`<div class="tabla-wrap"><table class="rank"><thead><tr><th>#</th><th class="izq">Jugador</th>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${L.map((j,i)=>`<tr class="${cols[0][1](j)===cols[0][1](L[0])?"lider":""}"><td class="pos">${i>0&&cols[0][1](j)===cols[0][1](L[i-1])?"":i+1}</td><td class="izq"><button class="chip" data-jug="${esc(j.n)}" style="padding:2px 9px">${esc(j.n)}</button></td>${cols.map(c=>`<td>${c[1](j)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:`<p class="nota">${vacio}</p>`;
+  const top=(k,f)=>JUG.filter(j=>j.s[k]>0&&(!f||f(j))).sort((a,b)=>b.s[k]-a.s[k]||a.s.pj-b.s.pj||a.n.localeCompare(b.n)).slice(0,5);
+  const gol=top("g"),asi=top("a");
+  const MINPJ=2;
+  const por=JUG.filter(j=>j.s.pj>=MINPJ&&j.s.gepp!=null).sort((a,b)=>a.s.gepp-b.s.gepp||b.s.pj-a.s.pj||a.n.localeCompare(b.n)).slice(0,5);
+  const ranking=`<div class="grid g3" style="margin-bottom:16px">
+   <div class="caja puff" data-adv="z1"><span class="sello">Puff FC</span><p class="antetitulo">Máximos goleadores</p>${rank(gol,[["Goles",j=>j.s.g],["PJ",j=>j.s.pj],["G/PJ",j=>fmt(j.s.gpp,2)]],"Sin goles todavía.")}</div>
+   <div class="caja puff"><span class="sello">Puff FC</span><p class="antetitulo">Máximos asistentes</p>${rank(asi,[["Asist.",j=>j.s.a],["PJ",j=>j.s.pj],["A/PJ",j=>fmt(j.s.app,2)]],"Sin asistencias todavía.")}</div>
+   <div class="caja puff" data-adv="z6"><span class="sello">Puff FC</span><p class="antetitulo">Menos goles encajados por partido</p>${rank(por,[["GE/PJ",j=>fmt(j.s.gepp,2)],["PJ",j=>j.s.pj],["GE",j=>fmt(j.s.ge)]],"Sin datos todavía.")}<p class="nota" style="margin:8px 0 0">Goles que entran con el jugador en pista, menos es mejor. Mínimo ${MINPJ} partidos. A los porteros solo se les cuentan los de sus partes y el ratio va por partido completo en portería.</p></div>
+  </div>`;
+  return ranking;
+}
+function vPuff(){
+  const b=balance(PUFF_PS), casa=balance(PUFF_PS.filter(p=>p.casa)), fuera=balance(PUFF_PS.filter(p=>!p.casa)), t5=vsTop5(PUFF), resto=vsResto(PUFF);
+  const prevB=balance(PUFF_PREV);
+  const fil=(l,x)=>`<tr><td class="izq">${l}</td><td>${x.pj}</td><td>${x.v}</td><td>${x.e}</td><td>${x.d}</td><td>${x.gf}</td><td>${x.gc}</td><td><b>${x.pj?fmt(x.ppp,2):"-"}</b></td></tr>`;
+  return `<div class="grid g2">
+   <div class="caja roja"><p class="antetitulo">Puff FC · ${esc(A.temporada)}</p><h2>${posDe(PUFF)}º con ${b.pts} puntos y ${b.gf} goles a favor</h2>
+     <div class="cifras" style="margin-top:14px">
+      ${cifra(b.pj,"partidos jugados")}${cifra(b.v+"-"+b.e+"-"+b.d,"victorias, empates, derrotas")}
+      ${cifra(fmt(b.ppp,2),"puntos por partido",deltaTxt(b.ppp,prevB.ppp,2,false,"vs 25/26 entera"),"z3")}
+      ${cifra(sinPerder(PUFF_PS),"partidos seguidos sin perder")}
+     </div>
+     <h3 style="margin-top:18px">Forma</h3><p style="margin:6px 0 0">${chipsForma(PUFF_PS)}</p>
+   </div>
+   <div class="caja" data-adv="z3"><div class="sec-tit"><h2>Contra quién</h2></div>
+    <div class="tabla-wrap"><table><thead><tr><th class="izq">Split</th><th>PJ</th><th>V</th><th>E</th><th>D</th><th>GF</th><th>GC</th><th>Pts/PJ</th></tr></thead><tbody>
+    ${fil("Contra el top 5",t5)}${fil("Contra el resto",resto)}${fil("Temporada 25/26 entera",prevB)}</tbody></table></div>
+    <p class="nota">Top 5 según la clasificación actual: ${esc(TOP5.filter(t=>t!==PUFF).map(corto).join(", "))}.</p>
+   </div>
+  </div>
+  <div style="margin-top:16px">${rankingHTML()}</div>
+  <div class="grid g2">
+   <div class="caja"><div class="sec-tit"><h2>Puesto jornada a jornada</h2></div>${grafPosicion()}</div>
+   <div class="caja"><div class="sec-tit"><h2>Goles por partido</h2></div>${grafGoles(PUFF_PS)}</div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+   <div class="caja"><div class="sec-tit"><h2>Resultados</h2></div><div class="partidos">${PUFF_PS.slice().reverse().map(p=>filaPartido(p)).join("")}</div></div>
+  </div>`;
+}
+
+let ordenJug={k:"ga",dir:-1}, jugSel=null;
+function vJugadores(){
+  const cols=[["n","Jugador"],["pos","Pos."],["pj","PJ"],["g","Goles"],["a","Asist."],["ga","G+A"],["gapp","G+A/PJ"],["ge","GE"],["gepp","GE/PJ"],["p0","Port. a 0"],["mvp","MVP"],["ta","Amar."],["tr","Rojas"]];
+  const L=JUG.slice().sort((x,y)=>{const k=ordenJug.k;const a=k==="n"||k==="pos"?x[k]:x.s[k],b=k==="n"||k==="pos"?y[k]:y.s[k];
+    if(typeof a==="string")return ordenJug.dir*a.localeCompare(b);return ordenJug.dir*(((a==null?-1:a))-((b==null?-1:b)))||x.n.localeCompare(y.n)});
+  const val=(j,k)=>{const v=k==="n"?j.n:k==="pos"?j.pos:j.s[k];if(k==="gapp"||k==="gepp")return j.s.pj?fmt(v,2):"-";if(k==="p0"||k==="ge")return fmt(v,1);return v};
+  if(!jugSel){const g=lider("ga");jugSel=g?g.quien[0]:JUG[0].n;}
+  const cromos=`<div class="caja puff cromos"><span class="sello">Puff FC</span><p class="antetitulo">Puff FC ${esc(A.temporada)}</p>
+   <h2>La plantilla</h2><p class="nota" style="margin:6px 0 0">Toca un jugador para ver su ficha.</p>
+   <div class="album casillas" role="group" aria-label="Elegir jugador">${JUG.map(x=>`<button class="casilla${x.n===jugSel?" sel":""}" data-jug="${esc(x.n)}" aria-pressed="${x.n===jugSel}"><span class="cromo-ins">${insHTML(x.n)}</span><span class="cas-num">${esc(DORSAL[x.n]||"")}</span><span class="cas-n">${esc(x.n)}</span></button>`).join("")}</div><div data-adv="z7"><p class="nota" style="margin:10px 0 0">⚽ Máximo goleador · 🎯 Máximo asistente · 🧤 Menos goles encajados por partido · 🟨 Más tarjetas</p></div></div>`;
+  return `${cromos}<div id="ficha-jug" style="margin-top:14px">${fichaJugador(jugSel)}</div>
+   <details class="caja roja desplegable" id="det-tabla" style="margin-top:16px"><summary><h2>La plantilla en números</h2><span class="nota">Toca para ver la tabla de todos</span></summary>
+   <p class="nota" style="margin:0 0 8px">Toca una columna para ordenar.</p>
+   <div class="tabla-wrap" data-adv="z1 z6"><table id="tabla-jug"><thead><tr>${cols.map(([k,l])=>`<th class="${k==="n"?"izq":""}"><button data-orden="${k}" ${ordenJug.k===k?`aria-sort="${ordenJug.dir<0?"descending":"ascending"}"`:""}>${l}${ordenJug.k===k?(ordenJug.dir<0?" ▼":" ▲"):""}</button></th>`).join("")}</tr></thead>
+   <tbody>${L.map(j=>`<tr>${cols.map(([k])=>`<td class="${k==="n"?"izq":""}">${k==="n"?`<button class="chip" data-jug="${esc(j.n)}" aria-pressed="${j.n===jugSel}" style="padding:2px 9px">${esc(j.n)}</button>`:esc(val(j,k))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+   <p class="nota">GE: goles encajados con el jugador en pista. A los porteros solo se les cuentan los de sus partes, y GE/PJ es por partido completo en portería.</p></details>`;
+}
+/* Insignias del jugador: líderes del equipo (empates incluidos) */
+function insignias(n){
+  const L=[];const top=(f,menor)=>{const v=JUG.map(f).filter(x=>x!=null&&(menor||x>0));if(!v.length)return null;return menor?Math.min(...v):Math.max(...v)};
+  const j=JUG.find(x=>x.n===n);if(!j)return L;
+  const g=top(x=>x.s.g),a=top(x=>x.s.a),t=top(x=>x.s.ta+x.s.tr),ge=top(x=>x.s.pj>=2?x.s.gepp:null,true);
+  if(g!=null&&j.s.g===g)L.push(["⚽","Máximo goleador"]);
+  if(a!=null&&j.s.a===a)L.push(["🎯","Máximo asistente"]);
+  if(ge!=null&&j.s.pj>=2&&j.s.gepp===ge)L.push(["🧤","Menos goles encajados por partido"]);
+  if(t!=null&&j.s.ta+j.s.tr===t)L.push(["🟨","Más tarjetas"]);
+  return L;
+}
+const DORSAL={Alberto:"00",Juan:"1",Gabri:"3","César":"5",Travis:"7",Manu:"8","Cañas":"10",Mikel:"12",Claudio:"13",Diego:"19",Pedro:"38",Tito:"44"};
+const cromoArchivo=n=>String(n).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"");
+const insHTML=n=>insignias(n).map(([e,l])=>`<span class="ins" role="img" aria-label="${l}" title="${l}">${e}</span>`).join("");
+function fichaJugador(n){
+  const j=JUG.find(x=>x.n===n);if(!j)return "";
+  const s=j.s,p=j.prev,cs=conSin(n,A.liga,A.jugadores);
+  const nuevo=!p;
+  const comp=p?`<h3 style="margin-top:18px">Frente a su temporada 25/26</h3>
+    <div class="tabla-wrap"><table><thead><tr><th class="izq">Por partido</th><th>26/27</th><th>25/26</th><th>Cambio</th></tr></thead><tbody>
+    ${[["Goles","gpp",false],["Asistencias","app",false],["G+A","gapp",false],["Goles encajados","gepp",true]].map(([l,k,inv])=>{const a=s.pj?s[k]:null,b=p[k];const d=a==null||b==null?null:a-b;
+      const cls=d==null||Math.abs(d)<1e-9?"igual":((d>0)!==inv?"sube":"baja");return `<tr><td class="izq">${l}</td><td>${a==null?"-":fmt(a,2)}</td><td>${fmt(b,2)}</td><td class="${cls}"><b>${d==null?"-":(d>0?"+":"")+fmt(d,2)}</b></td></tr>`}).join("")}
+    </tbody></table></div><p class="nota">25/26 completa: ${p.pj} partidos, ${p.g} goles, ${p.a} asistencias${p.mvp?", "+p.mvp+" MVP":""}.</p>`
+    :`<p class="aviso" style="margin-top:16px">Fichaje de esta temporada: no hay datos suyos de la 25/26.</p>`;
+  const log=j.rows.slice().sort((a,b)=>a.jornada-b.jornada).map(r=>{const pt=PUFF_PS.find(x=>x.j===r.jornada);
+    return `<div class="pt"><span class="j">J${r.jornada}</span><span class="vs">${pt?"vs "+"<b>"+esc(corto(pt.rival))+"</b> "+pt.gf+"-"+pt.gc:""}</span><span class="sc" style="font-weight:400">${[r.goles?r.goles+" "+plural(r.goles,"gol","goles"):"",r.asistencias?r.asistencias+" "+plural(r.asistencias,"asist.","asist."):"",r.partes_porteria?"portería "+fmt(r.partes_porteria)+(r.partes_porteria<1?" (una parte)":""):""].filter(Boolean).join(" · ")||"<span class='nota'>en pista</span>"}</span></div>`}).join("");
+  return `<div class="grid g2"><div class="caja roja">
+   <div class="ficha-top"><div class="cromo-recorte" data-src="../cromos/web/${esc(cromoArchivo(n))}.jpg" data-alt="Cromo de ${esc(n)}" role="button" tabindex="0" aria-label="Ver el cromo de ${esc(n)} en grande"><img class="cromo-ficha" src="../cromos/web/${esc(cromoArchivo(n))}.jpg" alt="Cromo de ${esc(n)}" decoding="async"></div><div>
+   <p class="antetitulo">${esc(j.pos)}${nuevo?" · Fichaje":""}</p><h2>${esc(n)}${insignias(n).length?` <span class="insignias">${insHTML(n)}</span>`:""}</h2>
+   <p class="nota" style="margin:6px 0 0">Dorsal ${esc(DORSAL[n]||"-")}</p></div></div>
+   <div class="cifras" data-adv="z1 z6" style="margin-top:14px">
+     ${esPortero(j)?cifra(fmt(s.gepp==null?null:s.gepp,2),"goles encajados por partido",p&&s.pj?deltaTxt(s.gepp,p.gepp,2,true):"")+cifra(fmt(s.p0,1),"porterías a cero"):cifra(s.g,"goles",p&&s.pj?deltaTxt(s.gpp,p.gpp,2,false,"por partido vs 25/26"):"")+cifra(s.a,"asistencias",p&&s.pj?deltaTxt(s.app,p.app,2,false,"por partido vs 25/26"):"")}
+     ${cifra(s.pj+" / "+PUFF_PS.length,"partidos jugados")}${cifra(s.mvp,"MVP")}
+   </div><div data-adv="z1 z2 z6">${comp}</div></div>
+   <div class="caja"><div class="sec-tit"><h2>Con y sin ${esc(n)}</h2></div>
+   <div class="tabla-wrap" data-adv="z6"><table><thead><tr><th class="izq"></th><th>PJ</th><th>V-E-D</th><th>GF</th><th>GC</th><th>Pts/PJ</th></tr></thead><tbody>
+    <tr><td class="izq">Con ${esc(n)}</td><td>${cs.con.pj}</td><td>${cs.con.v}-${cs.con.e}-${cs.con.d}</td><td>${cs.con.gf}</td><td>${cs.con.gc}</td><td><b>${cs.con.pj?fmt(cs.con.ppp,2):"-"}</b></td></tr>
+    <tr><td class="izq">Sin ${esc(n)}</td><td>${cs.sin.pj}</td><td>${cs.sin.v}-${cs.sin.e}-${cs.sin.d}</td><td>${cs.sin.gf}</td><td>${cs.sin.gc}</td><td><b>${cs.sin.pj?fmt(cs.sin.ppp,2):"-"}</b></td></tr>
+   </tbody></table></div>
+   <p class="nota">Con pocos partidos esto es más anécdota que ciencia. Pero da para discutir.</p>
+   <h3 style="margin-top:16px">Partido a partido</h3><div class="partidos" data-adv="z1 z5">${log||"<p class='nota'>Todavía sin partidos.</p>"}</div></div></div>`;
+}
+
+function vLiga(){
+  const js=[...new Set(A.liga.map(m=>m.jornada))].sort((a,b)=>a-b);
+  return `<div class="grid g-port"><div class="caja roja"><div class="sec-tit"><h2>Clasificación</h2><span class="nota">Azul: top 5</span></div>${tablaLiga(TAB,{forma:true,links:true})}
+   <p class="nota">Desempate por puntos, diferencia de goles y goles a favor. La web oficial desempata por otros criterios, así que en empates a puntos el orden puede variar.</p></div>
+   <div class="caja"><div class="sec-tit"><h2>Jornadas</h2></div>
+    <div class="chips" role="group" aria-label="Elegir jornada">${js.map(j=>`<button class="chip" data-jornada="${j}" aria-pressed="${j===ULT_J}" style="padding:3px 9px">${j}</button>`).join("")}</div>
+    <div id="jornada-det">${jornadaHTML(ULT_J)}</div>
+    <div class="cal-caja"><h3>Los partidos de Puff, en tu calendario</h3>
+     <p class="nota" style="margin:4px 0 0">Solo se añaden los partidos de Puff FC, no los de toda la liga. Si cambia una fecha o una hora, se actualiza solo.</p>
+     <div class="cal-links"><a class="btn" href="webcal://puff-fc.github.io/puff.ics" target="_blank" rel="noopener">Añadir al calendario</a><a href="https://puff-fc.github.io/puff.ics" target="_blank" rel="noopener">o descárgalo</a></div></div>
+    </div></div>`;
+}
+function jornadaHTML(j){
+  const ms=A.liga.filter(m=>m.jornada===j);
+  return `<h3 style="margin-bottom:8px">Jornada ${j}</h3><div class="partidos">${ms.map(m=>{if(m.visitante==="DESCANSA")return `<div class="pt"><span class="j"></span><span class="vs nota">Descansa: ${esc(corto(m.local))}</span><span></span></div>`;
+    const ok=jugado(m),pf=m.local===PUFF||m.visitante===PUFF;
+    return `<div class="pt" ${pf?'style="background:#e8f0fb"':""}><span class="j">${fecha(m.fecha)}</span><span class="vs">${esc(corto(m.local))} <span class="nota">vs</span> ${esc(corto(m.visitante))}</span><span class="sc ${ok?"":"pendiente"}">${ok?m.goles_local+"-"+m.goles_visitante:esc(m.hora)}</span></div>`}).join("")}</div>
+    ${ms.filter(m=>m.obs&&m.obs!=="Descansa").map(m=>`<p class="nota">${esc(corto(m.local))} - ${esc(corto(m.visitante))}: ${esc(m.obs)}</p>`).join("")}`;
+}
+
+let rivalSel=null;
+function vRivales(){
+  if(!rivalSel)rivalSel=PROX?(PROX.local===PUFF?PROX.visitante:PROX.local):TAB.find(x=>x.eq!==PUFF).eq;
+  const eqs=TAB.map(x=>x.eq).filter(e=>e!==PUFF);
+  return `<div class="chips" role="group" aria-label="Elegir rival">${eqs.map(e=>`<button class="chip" data-rival="${esc(e)}" aria-pressed="${e===rivalSel}">${esc(corto(e))}</button>`).join("")}</div><div id="ficha-rival">${fichaRival(rivalSel)}</div>`;
+}
+function fichaRival(eq){
+  const tp=TAB.find(x=>x.eq===eq),ps=partidosDe(A.liga,eq),b=balance(ps),casa=balance(ps.filter(p=>p.casa)),fuera=balance(ps.filter(p=>!p.casa)),t5=vsTop5(eq),resto=vsResto(eq),h=historial(eq),rs=racha(ps);
+  const prevT=TAB_PREV.find(x=>x.eq===eq);
+  const prox=proximos(A.liga,eq).filter(m=>m.visitante!=="DESCANSA").slice(0,3);
+  const vsPuff=A.liga.filter(m=>(m.local===eq&&m.visitante===PUFF)||(m.visitante===eq&&m.local===PUFF));
+  let titulo;
+  if(!b.pj)titulo=`${corto(eq)} aún no ha jugado`;
+  else if(tp.pos===1)titulo=`${corto(eq)} es el líder y no parece que esté de paso`;
+  else if(rs.res==="V"&&rs.n>=2)titulo=`${corto(eq)} llega lanzado: ${rs.n} victorias seguidas`;
+  else if(rs.res==="D"&&rs.n>=2)titulo=`${corto(eq)} anda de capa caída: ${rs.n} derrotas seguidas`;
+  else if(tp.pos>=9)titulo=`${corto(eq)} vive en la zona baja, ${tp.pos}º con ${tp.pts} ${plural(tp.pts,"punto","puntos")}`;
+  else titulo=`${corto(eq)}, ${tp.pos}º con ${tp.pts} ${plural(tp.pts,"punto","puntos")}: ni fu ni fa`;
+  const filasR=[
+    b.pj?fila("Goles por partido",`${fmt(b.gf/b.pj)} a favor, ${fmt(b.gc/b.pj)} en contra`):"",
+    fila("Contra el top 5",t5.pj?esc(txtBal(t5)):"Todavía no se ha medido con ninguno",t5.pj?(t5.v===0?"De momento, con los gordos no puede":t5.d===0?"A los grandes les planta cara":""):""),
+    fila("Temporada pasada",prevT?`${prevT.pos}º con ${prevT.pts} puntos`:"No estaba en nuestra liga")
+  ].join("");
+  const fil=(l,x)=>`<tr><td class="izq">${l}</td><td>${x.pj}</td><td>${x.v}-${x.e}-${x.d}</td><td>${x.gf}</td><td>${x.gc}</td><td><b>${x.pj?fmt(x.ppp,2):"-"}</b></td></tr>`;
+  return `<div class="grid g2"><div class="caja roja"><p class="antetitulo">Informe del rival${tp?" · "+tp.pos+"º":""}</p><h2>${esc(titulo)}</h2>
+    ${ps.length?`<p class="clave">${esc(ultimoTxt(ps))}</p>`:""}<dl class="datos">${filasR}</dl>
+    <div class="cifras" style="margin-top:14px">${cifra(tp?tp.pts:0,"puntos")}${cifra(b.v+"-"+b.e+"-"+b.d,"V-E-D")}${cifra(b.gf+"-"+b.gc,"goles a favor y en contra")}</div>
+    <div class="tabla-wrap" style="margin-top:14px"><table><thead><tr><th class="izq">Split</th><th>PJ</th><th>V-E-D</th><th>GF</th><th>GC</th><th>Pts/PJ</th></tr></thead><tbody>
+      ${fil("Contra el top 5",t5)}${fil("Contra el resto",resto)}</tbody></table></div>
+    <div data-adv="z3 z4"><h3 style="margin-top:16px">Contra Puff</h3>
+    ${h.length?`<div class="partidos">${h.map(p=>{const q={j:p.j,fecha:p.fecha,temp:p.temp,rival:eq,casa:p.casa,gf:p.gf,gc:p.gc,res:p.res};return filaPartido(q,false)}).join("")}</div><p class="nota">Marcador desde el lado de Puff. Balance: ${txtBal(balance(h))}.</p>`:"<p class='nota'>Sin precedentes todavía.</p>"}
+    </div>${vsPuff.filter(m=>!jugado(m)).map(m=>`<p class="nota">Pendiente: jornada ${m.jornada}, ${fechaLarga(m.fecha)} ${esc(m.hora)}.</p>`).join("")}
+   </div>
+   <div class="caja"><div class="sec-tit"><h2>Sus resultados</h2></div>
+    ${ps.length?`<p style="margin:0 0 8px">${chipsForma(ps)}</p><div class="partidos">${ps.slice().reverse().map(p=>`<div class="pt"><span class="j">J${p.j}</span><span class="vs">vs <b>${esc(corto(p.rival))}</b> <span class="nota">${posDe(p.rival)}º${TOP5.includes(p.rival)?" · top 5":""}</span></span><span class="sc">${p.gf}-${p.gc} <span class="f ${p.res}">${p.res}</span></span></div>`).join("")}</div>`:"<p class='nota'>Sin partidos.</p>"}
+    ${prox.length?`<h3 style="margin-top:16px">Próximos</h3><div class="partidos">${prox.map(m=>{const c=m.local===eq,r=c?m.visitante:m.local;return `<div class="pt"><span class="j">J${m.jornada}</span><span class="vs">vs <b>${esc(corto(r))}</b></span><span class="sc pendiente">${fecha(m.fecha)}</span></div>`}).join("")}</div>`:""}
+   </div></div>`;
+}
+
+return {ULT_J,cabecera,ticker,vPortada,vPuff,vJugadores,vLiga,vRivales,jornadaHTML,
+  setRival:e=>{rivalSel=e},setJug:n=>{jugSel=n},
+  orden:k=>{ordenJug=ordenJug.k===k?{k,dir:-ordenJug.dir}:{k,dir:(k==="n"||k==="pos"||k==="gepp"||k==="ge")?1:-1}}};
+}
+/* ---------- Montaje y navegación ---------- */
+const VISTAS=[["portada","Portada"],["puff","Puff FC"],["jugadores","Jugadores"],["liga","Liga"],["rivales","Rivales"]];
+document.getElementById("menu").innerHTML=VISTAS.map(([k,l])=>`<button data-v="${k}">${l}</button>`).join("");
+const M=crearMotor(FULL);M.cabecera();M.ticker();let portadaJ=M.ULT_J;
+const FULL_J=[...new Set(FULL.liga.filter(m=>m.visitante!=="DESCANSA"&&m.goles_local!=null).map(m=>m.jornada))].sort((a,b)=>a-b);
+const MOTORES={};MOTORES[M.ULT_J]=M;
+const motorJ=J=>MOTORES[J]||(MOTORES[J]=crearMotor(recorte(FULL,J)));
+function selectorPortadas(J){return `<div class="chips portadas" role="group" aria-label="Portadas de cada jornada"><span class="nota" style="align-self:center">Portadas:</span>${FULL_J.map(j=>`<button class="chip" data-portada="${j}" aria-pressed="${j===J}">Jornada ${j}</button>`).join("")}</div>`}
+function pintarPortada(J){portadaJ=J;document.getElementById("v-portada").innerHTML=selectorPortadas(J)+motorJ(J).vPortada();motorJ(J).ticker();}
+const RENDER={portada:()=>selectorPortadas(M.ULT_J)+M.vPortada(),puff:M.vPuff,jugadores:M.vJugadores,liga:M.vLiga,rivales:M.vRivales};
+const hechas={};
+function mostrar(v){
+  if(!RENDER[v])v="portada";
+  if(!hechas[v]){document.getElementById("v-"+v).innerHTML=RENDER[v]();hechas[v]=1;}
+  (v==="portada"?motorJ(portadaJ):M).ticker();
+  document.querySelectorAll(".vista").forEach(s=>s.classList.toggle("activa",s.id==="v-"+v));
+  document.querySelectorAll("#menu button,#tabbar button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));
+}
+function ir(v){if(location.hash!=="#"+v){try{location.hash=v}catch(e){mostrar(v)}}else mostrar(v);window.scrollTo(0,0)}
+window.addEventListener("hashchange",()=>mostrar(location.hash.slice(1)));
+/* Repinta Jugadores sin cerrar la tabla desplegable si estaba abierta */
+function rehacerJug(){const d=document.getElementById("det-tabla");const ab=!!(d&&d.open);document.getElementById("v-jugadores").innerHTML=M.vJugadores();if(ab)document.getElementById("det-tabla").open=true;}
+document.addEventListener("error",e=>{const im=e.target;if(im&&im.tagName==="IMG"&&im.parentNode&&im.parentNode.classList.contains("cromo")){im.parentNode.classList.remove("con-img");im.remove()}if(im&&im.classList&&im.classList.contains("cromo-ficha")){const r=im.closest(".cromo-recorte");(r||im).remove()}},true);
+/* Visor del cromo en grande: tocar o mantener la foto de la ficha */
+function verCromo(src,alt){let v=document.getElementById("visor");if(!v){v=document.createElement("div");v.id="visor";v.setAttribute("role","dialog");v.setAttribute("aria-label","Cromo en grande");v.addEventListener("click",()=>v.classList.remove("ver"));document.body.appendChild(v)}
+  v.innerHTML=`<img src="${src}" alt="${alt}"><p>Toca para cerrar</p>`;v.classList.add("ver")}
+document.addEventListener("keydown",e=>{const v=document.getElementById("visor");if(e.key==="Escape"&&v)v.classList.remove("ver");const r=e.target.closest&&e.target.closest(".cromo-recorte");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();verCromo(r.dataset.src,r.dataset.alt)}});
+let pulsa=null;
+document.addEventListener("pointerdown",e=>{const r=e.target.closest&&e.target.closest(".cromo-recorte");if(!r)return;pulsa=setTimeout(()=>{pulsa=null;verCromo(r.dataset.src,r.dataset.alt)},420)});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>document.addEventListener(ev,()=>{if(pulsa){clearTimeout(pulsa);pulsa=null}}));
+document.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest(".cromo-recorte");if(r){verCromo(r.dataset.src,r.dataset.alt)}});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.v){ir(b.dataset.v);return}
+  if(b.dataset.ir){ir(b.dataset.ir);return}
+  if(b.dataset.portada){pintarPortada(+b.dataset.portada);return}
+  if(b.dataset.rival){M.setRival(b.dataset.rival);if(hechas.rivales){document.getElementById("v-rivales").innerHTML=M.vRivales()}ir("rivales");return}
+  if(b.dataset.jug&&b.closest("#v-puff")){M.setJug(b.dataset.jug);delete hechas.jugadores;ir("jugadores");return}
+  if(b.dataset.jug){const enAlbum=false;M.setJug(b.dataset.jug);rehacerJug();const s=document.querySelector(enAlbum?".cromo.sel":"#ficha-jug");if(s)s.scrollIntoView({block:enAlbum?"nearest":"start",behavior:"smooth"});return}
+  if(b.dataset.orden){M.orden(b.dataset.orden);rehacerJug();return}
+  if(b.dataset.jornada){document.querySelectorAll("[data-jornada]").forEach(x=>x.setAttribute("aria-pressed",x===b));document.getElementById("jornada-det").innerHTML=M.jornadaHTML(+b.dataset.jornada);return}
+});
+document.getElementById("pie").textContent=`Diario Puff · Datos de la web de la liga y de las actas de Puff, apuntadas a mano. Si ves un error, avisa a Pedro. Generado el ${D.generado}.`;
+mostrar(location.hash.slice(1)||"portada");
+/* ---------- App: modo sin conexión e instalación ---------- */
+const enMarco=window.PUFF_BETA||(()=>{try{return window.self!==window.top}catch(e){return true}})();
+if(!enMarco&&"serviceWorker" in navigator&&location.protocol==="https:"){
+  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+}
+(function(){
+  if(enMarco)return;
+  const inst=window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  if(inst)return;
+  let visto=false;try{visto=localStorage.getItem("puff-instalar-no")==="1"}catch(e){}
+  if(visto)return;
+  const caja=document.getElementById("instalar"),txt=document.getElementById("instalar-txt"),btn=document.getElementById("instalar-btn");
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  let evento=null;
+  const ver=t=>{txt.innerHTML=t;caja.classList.add("ver")};
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();evento=e;btn.hidden=false;ver("<b>Instala Puff FC</b>Tenla en tu pantalla de inicio, como una app.")});
+  if(ios)setTimeout(()=>ver("<b>Instala Puff FC</b>Toca el botón Compartir y luego \u00abAñadir a pantalla de inicio\u00bb."),1500);
+  else setTimeout(()=>{if(!evento)ver("<b>Instala Puff FC</b>Abre el menú del navegador y elige \u00abInstalar aplicación\u00bb o \u00abAñadir a pantalla de inicio\u00bb.")},4000);
+  btn.addEventListener("click",async()=>{if(!evento)return;evento.prompt();try{await evento.userChoice}catch(e){}evento=null;caja.classList.remove("ver")});
+  document.getElementById("instalar-x").addEventListener("click",()=>{caja.classList.remove("ver");try{localStorage.setItem("puff-instalar-no","1")}catch(e){}});
+  window.addEventListener("appinstalled",()=>caja.classList.remove("ver"));
+})();
+/* ---------- Avisos (OneSignal) ---------- */
+(function(){
+  if(enMarco)return;
+  const APP="75b396da-67e2-4355-bea9-851fb3a59902";
+  window.OneSignalDeferred=window.OneSignalDeferred||[];
+  const sc=document.createElement("script");sc.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";sc.defer=true;document.head.appendChild(sc);
+  const caja=document.getElementById("avisos"),btn=document.getElementById("avisos-btn");
+  const pie=document.getElementById("pie");
+  OneSignalDeferred.push(async OS=>{
+    const estado=t=>{let el=document.getElementById("avisos-estado");if(!el){el=document.createElement("p");el.id="avisos-estado";el.className="nota";pie.appendChild(el)}el.textContent=t};
+    try{await OS.init({appId:APP,safari_web_id:"web.onesignal.auto.3145fc89-5d6b-4727-99ef-e9ab80472582",serviceWorkerPath:"sw.js",serviceWorkerParam:{scope:"/"},notifyButton:{enable:false},promptOptions:{autoPrompt:false},welcomeNotification:{disable:true,title:"Bienvenido al Diario Puff FC",message:"A partir de ahora te llegarán todas las noticias del mejor club del mundo.",url:"https://puff-fc.github.io"}})}catch(e){estado("Avisos: error al arrancar ("+(e&&e.message||e)+")");return}
+    if(!OS.Notifications.isPushSupported()){const st=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;estado(st?"Avisos: este móvil no los admite (en iPhone hace falta iOS 16.4 o más)":"Avisos: abre la app desde el icono de la pantalla de inicio para activarlos");return}
+    const idc=()=>{const i=OS.User.PushSubscription.id;return i?" (ref. "+i.slice(0,8)+")":" (sin registrar en el servidor)"};
+    /* Si el móvil ya dio permiso pero la suscripción no llegó al servidor, se reintenta sola al abrir */
+    try{if(window.Notification&&Notification.permission==="granted"&&!OS.User.PushSubscription.id){await OS.User.PushSubscription.optIn()}}catch(e){estado("Avisos: error al registrar ("+(e&&e.message||e)+")")}
+    setTimeout(()=>{if(OS.User.PushSubscription.optedIn)estado("Avisos activados en este móvil"+idc()+".")},3000);
+    const dentro=()=>OS.User.PushSubscription.optedIn;
+    let enlace=null;
+    /* El permiso se pide con la API del propio móvil, dentro del toque (iPhone lo exige), y luego se suscribe en OneSignal */
+    const pedir=async()=>{
+      let p="";try{p=await Notification.requestPermission()}catch(e){estado("Avisos: el móvil no deja pedir permiso ("+e.message+")");return}
+      if(p!=="granted"){estado("Avisos: permiso "+(p==="denied"?"denegado. Actívalo en Ajustes > Notificaciones > Puff FC":"no concedido"));pintar();return}
+      try{await OS.User.PushSubscription.optIn()}catch(e){estado("Avisos: error al suscribirse ("+e.message+")");return}
+      setTimeout(()=>{estado(dentro()?"Avisos activados"+idc()+". Ya te llegarán las notificaciones.":"Avisos: permiso dado, pero falta completar la suscripción. Cierra y abre la app.");pintar()},3000);
+    };
+    function pintar(){
+      const on=dentro(),neg=OS.Notifications.permissionNative==="denied";
+      if(on||neg){caja.classList.remove("ver");if(enlace)enlace.remove();enlace=null;return}
+      if(!enlace){enlace=document.createElement("button");enlace.className="chip";enlace.style.marginTop="10px";enlace.textContent="Activar avisos de Puff FC";enlace.addEventListener("click",pedir);pie.appendChild(document.createElement("br"));pie.appendChild(enlace)}
+      let no=false;try{no=localStorage.getItem("puff-avisos-no")==="1"}catch(e){}
+      if(!no&&!document.getElementById("instalar").classList.contains("ver"))caja.classList.add("ver");
+    }
+    btn.addEventListener("click",async()=>{caja.classList.remove("ver");await pedir()});
+    document.getElementById("avisos-x").addEventListener("click",()=>{caja.classList.remove("ver");try{localStorage.setItem("puff-avisos-no","1")}catch(e){}});
+    OS.User.PushSubscription.addEventListener("change",pintar);
+    setTimeout(pintar,2000);
+  });
+})();
+})();
+</script>
+<!-- ADVIENTO PUFF 2026 (1-31 dic; seguimiento en #seguimiento) -->
+<style>
+
+/* Adviento: tapa el dato de la casilla del día, de 8:00 a 8:00 */
+[data-adv]{position:relative}
+body.adv-z1 [data-adv~="z1"]>*,body.adv-z2 [data-adv~="z2"]>*,body.adv-z3 [data-adv~="z3"]>*,body.adv-z4 [data-adv~="z4"]>*,body.adv-z5 [data-adv~="z5"]>*,body.adv-z6 [data-adv~="z6"]>*,body.adv-z7 [data-adv~="z7"]>*{filter:blur(7px);pointer-events:none;-webkit-user-select:none;user-select:none}
+body.adv-z1 [data-adv~="z1"]::after,body.adv-z2 [data-adv~="z2"]::after,body.adv-z3 [data-adv~="z3"]::after,body.adv-z4 [data-adv~="z4"]::after,body.adv-z5 [data-adv~="z5"]::after,body.adv-z6 [data-adv~="z6"]::after,body.adv-z7 [data-adv~="z7"]::after{content:var(--adv-txt,"🎄 Oculto por el Adviento");position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:max-content;max-width:88%;text-align:center;background:rgba(13,20,32,.9);color:#fff;font:600 12.5px/1.3 var(--f-texto);padding:7px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+body.adv-z1 .cromo-ins,body.adv-z1 .insignias,body.adv-z6 .cromo-ins,body.adv-z6 .insignias,body.adv-z7 .cromo-ins,body.adv-z7 .insignias{filter:blur(5px)}
+.adv-card{position:relative;overflow:hidden;border-radius:18px;padding:18px 18px 16px;background:linear-gradient(135deg,#0b4fae 0%,#083b82 55%,#0d1420 100%);color:#fff;box-shadow:0 6px 20px rgba(11,79,174,.25);margin-bottom:14px}
+.adv-card::after{content:"";position:absolute;inset:auto -30px -40px auto;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
+.adv-card .k{font-size:12.5px;font-weight:600;letter-spacing:.04em;opacity:.8;margin:0 0 4px}
+.adv-card h2{margin:0 0 6px;font-size:22px;line-height:1.15;color:#fff}
+.adv-card p{margin:0 0 14px;opacity:.9;font-size:15px}
+.adv-card .fila{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.adv-card .num{font-family:"Oswald","Arial Narrow",sans-serif;font-size:44px;line-height:1;font-weight:700}
+.adv-btn{background:#fff;color:#0b4fae;border:0;border-radius:980px;padding:11px 20px;font:600 15px/1 var(--f-texto);min-height:44px;cursor:pointer}
+.adv-btn.sec{background:rgba(118,118,128,.12);color:var(--tinta)}
+.adv-btn.azul{background:#0b4fae;color:#fff}
+.adv-luces{height:10px;background:radial-gradient(circle at 50% 60%,#ffd166 0 2.6px,transparent 3.2px) 0 0/28px 10px,radial-gradient(circle at 50% 60%,#ff6b6b 0 2.6px,transparent 3.2px) 9px 0/28px 10px,radial-gradient(circle at 50% 60%,#7bdcb5 0 2.6px,transparent 3.2px) 18px 0/28px 10px;opacity:.95}
+.adv-card .adv-luces{position:absolute;left:0;right:0;top:0}
+.adv-card{padding-top:24px;background-image:radial-gradient(rgba(255,255,255,.22) 1px,transparent 1.6px),radial-gradient(rgba(255,255,255,.14) 1px,transparent 1.6px),linear-gradient(135deg,#0b4fae 0%,#083b82 55%,#0d1420 100%);background-size:34px 34px,22px 22px,auto;background-position:0 0,11px 13px,0 0}
+.adv-card .num{position:relative}
+.adv-estrella{position:absolute;top:-14px;right:-14px;width:18px;height:18px;fill:#ffd166}
+.adv-top{flex-wrap:wrap}.adv-top .adv-luces{flex-basis:100%;margin:10px -16px -12px;width:calc(100% + 32px)}
+.adv-c{position:relative}.adv-c.hoy::after{content:"";position:absolute;top:-6px;right:-6px;width:16px;height:16px;background:#ffd166;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.adv-c.d24:not(.cerr){background:linear-gradient(160deg,#fff 60%,#fff5d6)}
+.adv-sheet{position:fixed;inset:0;z-index:60;background:var(--fondo,#f2f2f7);overflow-y:auto;display:none;padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom))}
+.adv-sheet.on{display:block}
+.adv-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(13,20,32,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff}
+.adv-top b{font-size:16px}
+.adv-x{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:36px;height:36px;font-size:20px;line-height:1;cursor:pointer}
+.adv-in{max-width:640px;margin:0 auto;padding:16px}
+.adv-box{background:#fff;border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);margin-bottom:14px}
+.adv-box h3{margin:0 0 12px;font-size:20px;line-height:1.25}
+.adv-box .k{font-size:12.5px;font-weight:600;color:#0b4fae;letter-spacing:.04em;margin:0 0 6px}
+.adv-op{display:block;width:100%;text-align:left;background:rgba(118,118,128,.1);border:2px solid transparent;border-radius:14px;padding:13px 14px;margin:0 0 8px;font:500 16px/1.3 var(--f-texto);color:var(--tinta);min-height:48px;cursor:pointer}
+.adv-op:disabled{cursor:default}
+.adv-op.ok{background:#e3f4e8;border-color:#1f9d4c}
+.adv-op.mal{background:#fde8e8;border-color:#d64545}
+.adv-res{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#eaf1fc}
+.adv-res b{display:block;margin-bottom:3px}
+.adv-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.adv-c{aspect-ratio:1;border-radius:12px;border:0;font:700 17px/1 var(--f-titular);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;background:#fff;color:#0b4fae;box-shadow:inset 0 0 0 1.5px rgba(11,79,174,.25)}
+.adv-c small{font-size:11px;font-weight:700}
+.adv-c.cerr{background:rgba(118,118,128,.1);color:#aeaeb2;box-shadow:none;cursor:default}
+.adv-c.ok{background:#1f9d4c;color:#fff;box-shadow:none}
+.adv-c.mal{background:#d64545;color:#fff;box-shadow:none}
+.adv-c.fuera{background:rgba(118,118,128,.2);color:#6e6e73;box-shadow:none}
+.adv-c.hoy{box-shadow:inset 0 0 0 3px #0b4fae}
+.adv-c.act{outline:3px solid #0d1420;outline-offset:2px}
+.adv-nota{font-size:13px;color:#6e6e73;margin:10px 0 0}
+.adv-leyenda{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:#6e6e73;margin-top:10px}
+.adv-leyenda i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.adv-nombres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.adv-nombres button{min-height:48px;border-radius:12px;border:0;background:rgba(118,118,128,.1);font:600 15px/1 var(--f-texto);color:var(--tinta);cursor:pointer}
+.adv-tabla{width:100%;border-collapse:collapse;font-size:15px}
+.adv-tabla td{padding:9px 4px;border-bottom:1px solid rgba(60,60,67,.13)}
+.adv-tabla td{text-align:center}.adv-tabla td:first-child{text-align:left}.adv-tabla td:last-child{font-weight:700}
+@media (min-width:861px){</style>
+<div class="adv-sheet" id="adv-sheet" role="dialog" aria-modal="true" aria-label="Adviento Puff">
+  <div class="adv-top"><b>🎄 Adviento Puff</b><button class="adv-x" id="adv-x" aria-label="Cerrar">×</button><div class="adv-luces" aria-hidden="true"></div></div>
+  <div class="adv-in" id="adv-in"></div>
+</div>
+<script>
+(function(){
+const on=true;
+const SEG=location.hash==="#seguimiento";
+if(!on&&!SEG){const e=document.getElementById("adv-sheet");if(e)e.remove();return}
+
+const P=[
+["¿Qué resultado publicó la web de la liga en el Mejiyouns-Puff?",["3-4","4-3 para Mejiyouns","3-3","No lo publicó"],1,"El equipo legal de Puff lo reclamó y el Comité acabó dándonos el 3-4."],
+["¿Quién de estos tuvo un MVP de partido en la temporada 25/26?",["Travis","Claudio","Pablo","Tito"],1,"Claudio fue el MVP del 7-3 a Filipenses. Travis, Pablo y Tito no tuvieron ninguno esa temporada."],
+["¿Cómo acabó el primer derbi contra Taifa de la temporada pasada?",["3-1 para Puff","2-2","1-3 para Taifa","4-2 para Taifa"],0,"La vuelta la ganaron ellos 4-2."],
+["¿Cuántos jugadores distintos de Puff han marcado esta temporada?",["5","6","7","8"],3,"Travis, César, Cañas, Gabri, Tito, Claudio, Manu y Diego."],
+["¿Cuántos partidos jugó Diego la temporada pasada?",["7","10","13","16"],2,"Trece partidos, con 2 goles y una asistencia."],
+["¿Cuántos partidos ganó Puff en toda la temporada 25/26?",["2","4","6","8"],1,"Cuatro en todo el año. Esta temporada ya llevamos cuatro en cinco partidos."],
+["¿En cuántos campos distintos ha jugado Puff esta temporada?",["2","3","4","5"],1,"La Elipa, Moratalaz y Palomeras."],
+["El único día que Fran vino a tomarse algo, ¿qué se pidió?",["Zumo de piña","Colacao","Poleo menta","Mojito"],2,"Poleo menta. Su única aparición en el bar y la dejó para el recuerdo."],
+["¿Qué equipo le metió 13 goles a Puff la temporada pasada?",["La Quinta","Ventas Kings","Fresquitos","M&M Asociados"],2,"3-13 en enero de 2026. Mejor no recordarlo mucho."],
+["Tras la jornada 6, ¿cuántos jugadores comparten el primer puesto de goleadores de Puff?",["1","2","3","4"],2,"Tres: Cañas, César y Travis, con 4 goles cada uno. Tito y Gabri les siguen con 3."],
+["¿Quién ha metido más goles: Manu esta temporada o Fran la temporada pasada?",["Manu","Fran","Empatados","Ninguno de los dos ha marcado"],0,"Manu lleva 1 gol en 2 partidos. Fran jugó 5 partidos la temporada pasada y no marcó ninguno."],
+["¿En cuántos de los 8 goles contra Liatrancas participó Travis?",["3","4","5","6"],2,"Marcó 2 y dio 3 asistencias."],
+["¿Quién fue el máximo goleador de Puff en la 25/26?",["Tito","Pedro","Cañas","César"],2,"13 goles. Tito se quedó en 9 y Pedro en 8."],
+["¿Qué portero ha jugado más partidos en portería en la historia de Puff? (temporadas 25/26 y 26/27)",["Juan","Alberto","Mikel","Están empatados"],0,"Contando las partes, Juan lleva 10 partidos, Alberto 9,5 y Mikel 3,5. Muy ajustado."],
+["¿Cuántos puntos sacó Puff en toda la temporada 25/26 (sin la sanción que nos dejó en menos 1)?",["10","16","22","28"],1,"Esta temporada llevamos 13 en solo cinco partidos."],
+["¿Cuántos goles ha encajado Mikel esta temporada?",["3","6","9","12"],1,"Seis en tres partidos y medio, incluida la primera portería a cero de la historia del club."],
+["En la ficha de un jugador, ¿qué emoticono indica que es el máximo asistente del equipo?",["⚽","🎯","🧤","🟨"],1,"⚽ es el máximo goleador, 🧤 el que menos encaja y 🟨 el que más tarjetas ve."],
+["¿Quién es el jugador con más tarjetas de la historia de Puff? (temporadas 25/26 y 26/27)",["Pedro","Diego","Tito","César"],3,"8 amarillas y 2 rojas, las dos por doble amarilla. Pedro, el segundo, tiene 3."],
+["¿A quién se le recuerda como el regreso del hijo pródigo?",["Manu","Travis","Diego","Revenga"],0,"(Explicación pendiente)"],
+["¿Quién es el jugador con más partidos de la historia de Puff? (temporadas 25/26 y 26/27)",["Pedro","Claudio","Cañas","Gabri"],3,"23 partidos. Claudio le sigue con 19."],
+["¿A qué hora llega el aviso de la previa los domingos que juega Puff?",["10:00","12:00","14:00","Una hora antes del partido"],1,"Con la hora, el campo y el rival."],
+["¿Cuántos jugadores distintos han jugado con Puff en toda su historia?",["13","15","17","19"],2,"Los 13 de la 25/26, Mikel y Manu esta temporada, y Fedra y Eber. Esta cuenta a todos los que han jugado alguna vez, también antes de 25/26."],
+["¿Quién es el único jugador de Puff con dos hat-tricks? (temporadas 25/26 y 26/27)",["Cañas","Tito","César","Travis"],1,"Uno contra Pasos Gigantes en la 25/26 y otro contra Liatrancas este año."],
+["¿Cuántos goles marcó Puff en toda la liga 25/26?",["38","48","58","68"],1,"48 a favor y 85 en contra. Esta temporada llevamos 22 en solo cinco partidos."]
+];
+/* Repesca solo para quien eligió "Diego" (se unió el 4/12): preguntas propias en las casillas 1 a 3, con la correcta en la misma posición que la original, hasta el lunes 7/12 a las 8:00 (Madrid). Supabase solo le acepta esas casillas a "Diego" hasta esa hora. */
+const REPESCA={"Diego":{hasta:Date.UTC(2026,11,7,7,0),P:{
+1:["¿Cómo acabó el Puff-La Vida en Rosa de la jornada 2?",["5-1","6-1","6-2","7-1"],1,"Gabri abrió la lata con el golazo de la pisadita y el caño, y al descanso ya íbamos 5-0."],
+2:["¿Quién tuvo más MVPs en la temporada 25/26?",["Cañas","Empatados, nadie tuvo más que otro","Pedro","Juan"],1,"Ese año hubo cuatro MVPs y cada uno fue para un jugador distinto: Cañas, Pedro, Juan y Claudio."],
+3:["¿Quién ha ganado más derbis contra Taifa? (temporadas 25/26 y 26/27)",["Iguales","Puff","Taifa","El Comité de Competición"],0,"Uno cada uno y un empate. Ganamos 3-1 en la ida de la temporada pasada, ellos 4-2 en la vuelta, y este año fue 2-2."]}}};
+const rep=()=>REPESCA[st.nombre]||null;
+const enRepesca=d=>{const x=rep();return !!(x&&x.P[d]&&Date.now()<x.hasta)};
+function ajustarP(){const x=rep();if(x)for(const d in x.P)P[d-1]=x.P[d];}
+const NOMBRES=["Alberto","Cañas","César","Claudio","Diego","Gabri","Juan","Manu","Mikel","Pedro","Tito","Travis"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const K="adv-2026-v2";
+let st={nombre:null,resp:{},pend:[]};
+const SB="https://bdqjyzqnjrfaijxvsjcg.supabase.co",SBK="sb_publishable_evKdYzUmQz6ydWE1pCgYeA_2FEol1sE";
+const sbH={apikey:SBK,"Content-Type":"application/json"};
+try{const g=JSON.parse(localStorage.getItem(K)||"null");if(g)st=Object.assign(st,g)}catch(e){}
+ajustarP();
+const hoyMad=()=>{const p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Madrid",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>p[x.type]=+x.value);return [p.year,p.month,p.day,p.hour]};
+const HORA=8;
+/* Visible del 1 al 31 de diciembre de 2026: casilla del día hasta el 24, luego todas abiertas */
+/* Cada casilla se abre a las 8:00 (Madrid) */
+const calcReal=()=>{const [y,m,d,H]=hoyMad();if(y!==2026||m!==12)return 0;return H>=HORA?d:d-1};
+const calcDia=()=>Math.min(calcReal(),24);
+const sigTxt=()=>st.dia<24?`La casilla ${st.dia+1} se abre mañana a las 8:00.`:"";
+st.dia=calcDia();
+st.real=calcReal();
+/* Tapa en la app el dato que pregunta la casilla del día, de 8:00 a 8:00 (hora de Madrid). Quien ya la ha respondido en este móvil lo ve destapado. */
+const ZONAS={3:"z4",4:"z1",5:"z2",6:"z3",9:"z4",10:"z1",11:"z1",12:"z5",13:"z2",15:"z3",16:"z6",17:"z7",24:"z3"};
+function tapar(){const r=calcReal(),z=r>=1&&r<=24&&st.resp[r]===undefined?ZONAS[r]:null,H=hoyMad()[3];
+  for(let i=1;i<=7;i++)document.body.classList.toggle("adv-z"+i,z==="z"+i);
+  document.documentElement.style.setProperty("--adv-txt",JSON.stringify("🎄 Oculto por el Adviento hasta "+(H<HORA?"hoy":"mañana")+" a las 8:00"));}
+tapar();setInterval(tapar,60000);
+/* Desde el 3/12 a las 8:00 solo se puede responder la casilla del día (hasta que se abre la siguiente). Antes, todas las abiertas. */
+const puede=d=>d===st.real||(st.real<3&&d<=st.real)||enRepesca(d);
+if(!st.pend)st.pend=[];
+if(!st.env)st.env=[];
+Object.keys(st.resp).map(Number).forEach(d=>{if(!st.env.includes(d)&&!st.pend.includes(d))st.pend.push(d)});
+if(!st.dia&&!SEG)return;
+const guardar=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+let actual=null;
+const sheet=document.getElementById("adv-sheet"),cont=document.getElementById("adv-in");
+const aciertos=()=>Object.entries(st.resp).filter(([d,r])=>P[d-1][2]===r).length;
+const respondidas=()=>Object.keys(st.resp).length;
+
+function tarjeta(){
+  const d=st.dia,fin=st.real>24,hecha=fin||st.resp[d]!==undefined;
+  return `<div class="adv-card" id="adv-card"><div class="adv-luces" aria-hidden="true"></div><p class="k">Calendario de Adviento</p>
+  <div class="fila"><div><h2>${fin?"El Adviento ha terminado":(hecha?"Casilla de hoy resuelta":"Ya puedes abrir la casilla de hoy")}</h2>
+  <p>${st.nombre?`${esc(st.nombre)}: ${aciertos()} de ${respondidas()} acertadas`:"24 preguntas sobre Puff, una cada día"}${hecha&&sigTxt()?`<br><small style="opacity:.85">${sigTxt()}</small>`:""}</p></div>
+  <span class="num" aria-hidden="true">${d}<svg class="adv-estrella" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg></span></div>
+  <button class="adv-btn" id="adv-abrir">${hecha?"Ver calendario":"Abrir casilla "+d}</button></div>`;
+}
+function ponerTarjeta(){
+  const v=document.getElementById("v-portada");if(!v)return;
+  const old=document.getElementById("adv-card");
+  if(old&&v.contains(old)){old.outerHTML=tarjeta();}else{v.insertAdjacentHTML("afterbegin",tarjeta());}
+  document.getElementById("adv-abrir").onclick=()=>abrir((st.real>24||st.resp[st.dia]!==undefined)?null:st.dia);
+}
+function vistaNombre(){
+  cont.innerHTML=`<div class="adv-box"><p class="k">Antes de empezar</p><h3>¿Quién eres?</h3>
+  <div class="adv-nombres">${NOMBRES.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join("")}<button data-afi style="grid-column:1/-1;background:rgba(11,79,174,.1);color:#0b4fae">Soy aficionado</button></div>
+  <form id="adv-afi" hidden style="margin-top:12px"><label for="adv-afi-n" style="display:block;font-weight:600;margin-bottom:6px">¿Cómo te llamas?</label>
+  <input id="adv-afi-n" maxlength="30" autocomplete="given-name" style="width:100%;font:16px var(--f-texto);padding:12px;border-radius:12px;border:1px solid rgba(60,60,67,.2);margin-bottom:10px">
+  <button class="adv-btn azul" type="submit">Empezar</button></form>
+  <p class="adv-nota">Solo se elige una vez.</p></div>`;
+  const elegir=n=>{st.nombre=n;ajustarP();guardar();etiquetar();pintar();ponerTarjeta();};
+  cont.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>elegir(b.dataset.n));
+  const f=document.getElementById("adv-afi");
+  cont.querySelector("[data-afi]").onclick=()=>{f.hidden=false;document.getElementById("adv-afi-n").focus();};
+  f.onsubmit=e=>{e.preventDefault();const n=document.getElementById("adv-afi-n").value.trim().replace(/\s+/g," ").slice(0,30);if(!n)return;elegir(n+" (aficionado)");};
+}
+/* Apunta en OneSignal quién es este móvil (etiquetas jugador y tipo). Reintenta hasta que el SDK esté listo. */
+function etiquetar(intento=0){
+  if(!st.nombre)return;
+  const afi=/ \(aficionado\)$/.test(st.nombre);
+  const tags={jugador:st.nombre.replace(/ \(aficionado\)$/,""),tipo:afi?"aficionado":"jugador"};
+  const otra=()=>{if(intento<10)setTimeout(()=>etiquetar(intento+1),3000)};
+  if(!window.OneSignal||!window.OneSignal.User){otra();return}
+  try{const p=window.OneSignal.User.addTags(tags);if(p&&p.catch)p.catch(otra)}catch(e){otra()}
+}
+function vistaPregunta(d){
+  const [q,ops,ok,exp]=P[d-1],r=st.resp[d],hecha=r!==undefined,fuera=!hecha&&!puede(d),ver=hecha||fuera;
+  return `<div class="adv-box"><p class="k">Casilla ${d} · ${d} de diciembre</p><h3>${esc(q)}</h3>
+  ${ops.map((o,i)=>`<button class="adv-op${ver?(i===ok?" ok":(i===r?" mal":"")):""}" data-i="${i}"${ver?" disabled":""}>${esc(o)}</button>`).join("")}
+  ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>${d===st.dia&&sigTxt()?`<p class="adv-nota">Hasta mañana. ${sigTxt()}</p>`:""}`:(fuera?`<div class="adv-res"><b>Fuera de plazo. Era: ${esc(ops[ok])}</b>${esc(exp)}</div>`:(enRepesca(d)&&d!==st.real?`<p class="adv-nota">Pregunta de repesca, solo para ti. Tienes hasta el lunes 7 a las 8:00.</p>`:`<p class="adv-nota">Solo vale hoy: mañana a las 8:00 se cierra.</p>`))}</div>`;
+}
+function vistaCalendario(){
+  let h=`<div class="adv-box"><p class="k">${esc(st.nombre||"")} · ${aciertos()} de ${respondidas()} acertadas</p><h3>Calendario</h3><div class="adv-grid">`;
+  for(let d=1;d<=24;d++){
+    const r=st.resp[d],ab=d<=st.dia;
+    let c="adv-c",t="";
+    if(d===24)c+=" d24";if(!ab){c+=" cerr";t="🎁"}else if(r!==undefined){const b=r===P[d-1][2];c+=b?" ok":" mal";t=b?"✓":"✗"}else if(!puede(d)){c+=" fuera";t="–"}
+    if(d===st.real)c+=" hoy";if(d===actual)c+=" act";
+    h+=`<button class="${c}" data-d="${d}"${ab?"":" disabled"} aria-label="Casilla ${d}">${d}<small>${t}</small></button>`;
+  }
+  h+=`</div><div class="adv-leyenda"><span><i style="background:#1f9d4c"></i>Acertada</span><span><i style="background:#d64545"></i>Fallada</span><span><i style="background:rgba(118,118,128,.35)"></i>Fuera de plazo</span><span><i style="box-shadow:inset 0 0 0 2px #0b4fae"></i>Hoy</span></div>
+  <p class="adv-nota">Cada día a las 8:00 se abre una casilla nueva y solo se puede responder hasta que se abre la siguiente. Las preguntas de datos cuentan solo las temporadas registradas: 25/26 y 26/27.</p></div>`;
+  return h;
+}
+function pintar(){
+  if(!st.nombre){vistaNombre();return}
+  cont.innerHTML=(actual?vistaPregunta(actual):"")+vistaCalendario();
+  cont.querySelectorAll(".adv-op:not([disabled])").forEach(b=>b.onclick=()=>{st.resp[actual]=+b.dataset.i;if(!st.pend.includes(actual))st.pend.push(actual);guardar();pintar();ponerTarjeta();enviar();tapar();});
+  cont.querySelectorAll(".adv-c:not([disabled])").forEach(b=>b.onclick=()=>{actual=+b.dataset.d;pintar();sheet.scrollTo({top:0,behavior:"smooth"});});
+}
+let enviando=false;
+async function enviar(){
+  if(enviando||!st.nombre||!st.pend.length)return;enviando=true;
+  for(const d of [...st.pend]){
+    try{const r=await fetch(SB+"/rest/v1/respuestas",{method:"POST",headers:Object.assign({Prefer:"return=minimal"},sbH),body:JSON.stringify({nombre:st.nombre,casilla:d,opcion:st.resp[d]})});
+      if(r.ok||r.status===409){st.pend=st.pend.filter(x=>x!==d);if(!st.env.includes(d))st.env.push(d);guardar();}else if(r.status===401||r.status===403){st.pend=st.pend.filter(x=>x!==d);guardar();console.warn("adviento: fuera de plazo",d)}else{console.warn("adviento",r.status,await r.text())}}catch(e){break}
+  }
+  enviando=false;
+}
+function vistaSeguimiento(){
+  let clave="";try{clave=localStorage.getItem("adv-clave")||""}catch(e){}
+  cont.innerHTML=`<div class="adv-box"><p class="k">Solo para la directiva</p><h3>Seguimiento del Adviento</h3>
+  <form id="seg-f"><input id="seg-c" type="password" placeholder="Clave" value="${esc(clave)}" style="width:100%;font:16px var(--f-texto);padding:12px;border-radius:12px;border:1px solid rgba(60,60,67,.2);margin-bottom:10px" autocomplete="current-password">
+  <button class="adv-btn azul" type="submit">Ver cómo va</button></form><div id="seg-r"></div></div>`;
+  const f=document.getElementById("seg-f"),out=document.getElementById("seg-r");
+  const cargar=async()=>{
+    const c=document.getElementById("seg-c").value;out.innerHTML='<p class="adv-nota">Cargando…</p>';
+    try{const r=await fetch(SB+"/rest/v1/rpc/seguimiento",{method:"POST",headers:sbH,body:JSON.stringify({p_clave:c})});
+      if(!r.ok)throw new Error(r.status);const filas=await r.json();
+      if(!filas.length){out.innerHTML='<p class="adv-nota">Nada que mostrar: o la clave no es correcta o todavía no ha respondido nadie.</p>';return}
+      try{localStorage.setItem("adv-clave",c)}catch(e){}
+      const hecho=new Set(filas.map(x=>x.nombre)),falta=NOMBRES.filter(n=>!hecho.has(n));
+      const hora=t=>t?new Date(t).toLocaleString("es-ES",{timeZone:"Europe/Madrid",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+      out.innerHTML=`<p class="adv-nota">Casillas abiertas hoy: ${st.dia||0}</p><table class="adv-tabla" style="margin-top:8px"><tr><td><b>Jugador</b></td><td><b>Resp.</b></td><td><b>Aciertos</b></td></tr>
+      ${filas.map(x=>`<tr><td>${esc(x.nombre)}<br><small style="color:#6e6e73">Última: ${esc(hora(x.ultima))}</small></td><td>${esc(x.respondidas)}</td><td>${esc(x.aciertos)}</td></tr>`).join("")}</table>
+      ${falta.length?`<p class="adv-nota">Sin participar todavía: ${falta.map(esc).join(", ")}</p>`:""}`;
+    }catch(e){out.innerHTML='<p class="adv-nota">No se ha podido conectar. Prueba otra vez.</p>'}
+  };
+  f.onsubmit=e=>{e.preventDefault();cargar()};
+  if(clave)cargar();
+}
+function abrir(d){actual=d;pintar();sheet.classList.add("on");document.body.style.overflow="hidden";sheet.scrollTop=0;}
+function cerrar(){sheet.classList.remove("on");document.body.style.overflow="";}
+document.getElementById("adv-x").onclick=cerrar;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
+const vp=document.getElementById("v-portada");
+const obs=new MutationObserver(()=>{if(!document.getElementById("adv-card"))ponerTarjeta()});
+if(SEG){vistaSeguimiento();sheet.classList.add("on");document.body.style.overflow="hidden";}
+if(vp&&on&&st.dia){obs.observe(vp,{childList:true});ponerTarjeta();enviar();setTimeout(etiquetar,4000);}
+})();
+</script>
+</body>
+</html>
