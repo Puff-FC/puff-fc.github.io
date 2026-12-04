@@ -993,6 +993,14 @@ const P=[
 ["¿Quién es el único jugador de Puff con dos hat-tricks? (temporadas 25/26 y 26/27)",["Cañas","Tito","César","Travis"],1,"Uno contra Pasos Gigantes en la 25/26 y otro contra Liatrancas este año."],
 ["¿Cuántos goles marcó Puff en toda la liga 25/26?",["38","48","58","68"],1,"48 a favor y 85 en contra. Esta temporada llevamos 22 en solo cinco partidos."]
 ];
+/* Repesca solo para quien eligió "Diego" (se unió el 4/12): preguntas propias en las casillas 1 a 3, con la correcta en la misma posición que la original, hasta el lunes 7/12 a las 8:00 (Madrid). Supabase solo le acepta esas casillas a "Diego" hasta esa hora. */
+const REPESCA={"Diego":{hasta:Date.UTC(2026,11,7,7,0),P:{
+1:["¿Cómo acabó el Puff-La Vida en Rosa de la jornada 2?",["5-1","6-1","6-2","7-1"],1,"Gabri abrió la lata con el golazo de la pisadita y el caño, y al descanso ya íbamos 5-0."],
+2:["¿Quién tuvo más MVPs en la temporada 25/26?",["Cañas","Empatados, nadie tuvo más que otro","Pedro","Juan"],1,"Ese año hubo cuatro MVPs y cada uno fue para un jugador distinto: Cañas, Pedro, Juan y Claudio."],
+3:["¿Quién ha ganado más derbis contra Taifa? (temporadas 25/26 y 26/27)",["Iguales","Puff","Taifa","El Comité de Competición"],0,"Uno cada uno y un empate. Ganamos 3-1 en la ida de la temporada pasada, ellos 4-2 en la vuelta, y este año fue 2-2."]}}};
+const rep=()=>REPESCA[st.nombre]||null;
+const enRepesca=d=>{const x=rep();return !!(x&&x.P[d]&&Date.now()<x.hasta)};
+function ajustarP(){const x=rep();if(x)for(const d in x.P)P[d-1]=x.P[d];}
 const NOMBRES=["Alberto","Cañas","César","Claudio","Diego","Gabri","Juan","Manu","Mikel","Pedro","Tito","Travis"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const K="adv-2026-v2";
@@ -1000,6 +1008,7 @@ let st={nombre:null,resp:{},pend:[]};
 const SB="https://bdqjyzqnjrfaijxvsjcg.supabase.co",SBK="sb_publishable_evKdYzUmQz6ydWE1pCgYeA_2FEol1sE";
 const sbH={apikey:SBK,"Content-Type":"application/json"};
 try{const g=JSON.parse(localStorage.getItem(K)||"null");if(g)st=Object.assign(st,g)}catch(e){}
+ajustarP();
 const hoyMad=()=>{const p={};new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Madrid",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>p[x.type]=+x.value);return [p.year,p.month,p.day,p.hour]};
 const HORA=8;
 /* Visible del 1 al 31 de diciembre de 2026: casilla del día hasta el 24, luego todas abiertas */
@@ -1016,7 +1025,7 @@ function tapar(){const r=calcReal(),z=r>=1&&r<=24&&st.resp[r]===undefined?ZONAS[
   document.documentElement.style.setProperty("--adv-txt",JSON.stringify("🎄 Oculto por el Adviento hasta "+(H<HORA?"hoy":"mañana")+" a las 8:00"));}
 tapar();setInterval(tapar,60000);
 /* Desde el 3/12 a las 8:00 solo se puede responder la casilla del día (hasta que se abre la siguiente). Antes, todas las abiertas. */
-const puede=d=>d===st.real||(st.real<3&&d<=st.real);
+const puede=d=>d===st.real||(st.real<3&&d<=st.real)||enRepesca(d);
 if(!st.pend)st.pend=[];
 if(!st.env)st.env=[];
 Object.keys(st.resp).map(Number).forEach(d=>{if(!st.env.includes(d)&&!st.pend.includes(d))st.pend.push(d)});
@@ -1048,7 +1057,7 @@ function vistaNombre(){
   <input id="adv-afi-n" maxlength="30" autocomplete="given-name" style="width:100%;font:16px var(--f-texto);padding:12px;border-radius:12px;border:1px solid rgba(60,60,67,.2);margin-bottom:10px">
   <button class="adv-btn azul" type="submit">Empezar</button></form>
   <p class="adv-nota">Solo se elige una vez.</p></div>`;
-  const elegir=n=>{st.nombre=n;guardar();etiquetar();pintar();ponerTarjeta();};
+  const elegir=n=>{st.nombre=n;ajustarP();guardar();etiquetar();pintar();ponerTarjeta();};
   cont.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>elegir(b.dataset.n));
   const f=document.getElementById("adv-afi");
   cont.querySelector("[data-afi]").onclick=()=>{f.hidden=false;document.getElementById("adv-afi-n").focus();};
@@ -1067,7 +1076,7 @@ function vistaPregunta(d){
   const [q,ops,ok,exp]=P[d-1],r=st.resp[d],hecha=r!==undefined,fuera=!hecha&&!puede(d),ver=hecha||fuera;
   return `<div class="adv-box"><p class="k">Casilla ${d} · ${d} de diciembre</p><h3>${esc(q)}</h3>
   ${ops.map((o,i)=>`<button class="adv-op${ver?(i===ok?" ok":(i===r?" mal":"")):""}" data-i="${i}"${ver?" disabled":""}>${esc(o)}</button>`).join("")}
-  ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>${d===st.dia&&sigTxt()?`<p class="adv-nota">Hasta mañana. ${sigTxt()}</p>`:""}`:(fuera?`<div class="adv-res"><b>Fuera de plazo. Era: ${esc(ops[ok])}</b>${esc(exp)}</div>`:`<p class="adv-nota">Solo vale hoy: mañana a las 8:00 se cierra.</p>`)}</div>`;
+  ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>${d===st.dia&&sigTxt()?`<p class="adv-nota">Hasta mañana. ${sigTxt()}</p>`:""}`:(fuera?`<div class="adv-res"><b>Fuera de plazo. Era: ${esc(ops[ok])}</b>${esc(exp)}</div>`:(enRepesca(d)&&d!==st.real?`<p class="adv-nota">Pregunta de repesca, solo para ti. Tienes hasta el lunes 7 a las 8:00.</p>`:`<p class="adv-nota">Solo vale hoy: mañana a las 8:00 se cierra.</p>`))}</div>`;
 }
 function vistaCalendario(){
   let h=`<div class="adv-box"><p class="k">${esc(st.nombre||"")} · ${aciertos()} de ${respondidas()} acertadas</p><h3>Calendario</h3><div class="adv-grid">`;
