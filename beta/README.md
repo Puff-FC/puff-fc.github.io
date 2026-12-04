@@ -2,7 +2,7 @@
 
 Espacio de pruebas en https://puff-fc.github.io/beta/. Es la misma app, pero:
 
-- Lleva una franja naranja "BETA" abajo.
+- Lleva una franja naranja "BETA" abajo y su propio icono naranja, con el nombre "Puff Beta".
 - No hay avisos, ni modo sin conexión, ni aviso de instalar.
 - Guarda sus datos aparte en el móvil y no envía respuestas del Adviento.
 - No sale en buscadores ni está enlazada desde la app. Ojo: el repo es público, así que no es secreta.

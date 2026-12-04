@@ -7,7 +7,8 @@ La beta es la misma app con estos cambios, que el script pone y quita solo:
   - Bloque BETA al principio de <head>: franja "BETA", sin indexar en buscadores,
     memoria del móvil separada (prefijo "beta:") y respuestas del Adviento sin enviar.
   - Sin avisos, sin modo sin conexión y sin aviso de instalar (enMarco = true).
-  - Rutas a cromos/ e icons/ con ../ delante. Título "Diario Puff · Beta".
+  - Rutas a cromos/ con ../ delante. Iconos propios naranjas (beta/icons/).
+  - Título "Diario Puff · Beta" y nombre "Puff Beta" en la pantalla de inicio.
 
 "publicar" se niega si la app real ha cambiado desde que se creó la beta
 (por ejemplo, una jornada nueva), para no machacar esos datos.
@@ -40,7 +41,7 @@ document.addEventListener("DOMContentLoaded",()=>{const d=document.createElement
 CAMBIOS = [
     ('const enMarco=(', 'const enMarco=window.PUFF_BETA||('),
     ('"cromos/', '"../cromos/'),
-    ('"icons/', '"../icons/'),
+    ('content="Puff FC">', 'content="Puff Beta">'),
     ('<title>Diario Puff</title>', '<title>Diario Puff · Beta</title>'),
 ]
 
@@ -49,7 +50,7 @@ huella = lambda t: hashlib.sha256(t.encode()).hexdigest()[:12]
 
 def crear():
     real = REAL.read_text(encoding="utf-8")
-    assert "<!--BETA" not in real and "../cromos/" not in real, "La app real ya tiene marcas de beta"
+    assert "<!--BETA" not in real and "../cromos/" not in real and "Puff Beta" not in real, "La app real ya tiene marcas de beta"
     t = real
     for a, b in CAMBIOS:
         assert a in t, f"No encuentro {a!r} en la app real: hay que revisar beta.py"
