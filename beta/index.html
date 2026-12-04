@@ -1179,6 +1179,7 @@ body.album-abierto{overflow:hidden}
 .al-barra{height:8px;border-radius:8px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}
 .al-barra i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#4f8cff,#9fd0ff)}
 .al-sec{max-width:720px;margin:22px auto 0}
+.al-sec:has(.al-grid:empty) .al-grid{display:none}
 .al-sec h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 12px;font-size:17px;font-weight:700}
 .al-sec h3 span{font-size:14px;font-weight:500;opacity:.7}
 .al-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}
@@ -1227,13 +1228,12 @@ const ORDEN={"Portero":0,"Defensa":1,"Medio":2,"Delantero":3};
 const ALBUM_CARTAS=datos.slice().sort((a,b)=>(ORDEN[a.pos]??9)-(ORDEN[b.pos]??9)||(parseInt(a.d)||0)-(parseInt(b.d)||0))
   .map(j=>({id:"j-"+arch(j.n),tipo:"jugador",nombre:j.n,sub:[j.pos,j.d?"Dorsal "+j.d:""].filter(Boolean).join(" · "),img:"../cromos/web/"+arch(j.n)+".jpg",rareza:1}));
 const SECCIONES=[["jugador","Plantilla 26/27"],["momento","Momentos"]];
-const HUECOS={momento:3}; // huecos reservados mientras no haya cartas
 const K="album-vistas";
 let vistas=[];try{vistas=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){}
 const marcar=id=>{if(!vistas.includes(id)){vistas.push(id);try{localStorage.setItem(K,JSON.stringify(vistas))}catch(e){}}};
 const rar=r=>r>=4?"★":"◆".repeat(r);
 const TOTAL=ALBUM_CARTAS.length;
-function num(i){return String(i+1).padStart(3,"0")+"/"+String(TOTAL).padStart(3,"0")}
+function num(i){return "Nº "+String(i+1).padStart(3,"0")}
 
 /* Entrada en la pestaña Jugadores */
 function entrada(){
@@ -1248,14 +1248,11 @@ entrada();
 /* Vista del álbum */
 const al=document.createElement("div");al.id="album";al.setAttribute("role","dialog");al.setAttribute("aria-label","Álbum Puff");document.body.appendChild(al);
 function pintar(){
-  const pct=100; // todas las cartas de jugadores están en el álbum
-  let h=`<div class="al-cab"><h2>Álbum Puff</h2><button class="al-x" data-album-cerrar aria-label="Cerrar">✕</button></div>
-  <div class="al-prog"><div class="fila"><span>Colección</span><span><b>${TOTAL}</b> / ${TOTAL}</span></div><div class="al-barra"><i style="width:${pct}%"></i></div></div>`;
+  let h=`<div class="al-cab"><h2>Álbum Puff</h2><button class="al-x" data-album-cerrar aria-label="Cerrar">✕</button></div>`;
   SECCIONES.forEach(([t,tit])=>{
     const cs=ALBUM_CARTAS.map((c,i)=>[c,i]).filter(([c])=>c.tipo===t);
     h+=`<section class="al-sec"><h3>${esc(tit)}<span>${cs.length?cs.length+" cartas":"Próximamente"}</span></h3><div class="al-grid">`;
     cs.forEach(([c,i])=>{h+=`<button class="al-carta" data-album-carta="${i}" aria-label="${esc(c.nombre)}">${vistas.includes(c.id)?"":'<span class="al-nueva">NUEVA</span>'}<div class="al-funda"><img src="${esc(c.img)}" alt="" loading="lazy" decoding="async"></div><div class="al-pie"><span class="al-rar">${rar(c.rareza)}</span><span>${num(i)}</span></div></button>`});
-    if(!cs.length)for(let k=0;k<(HUECOS[t]||0);k++)h+=`<div class="al-carta al-vacia" aria-hidden="true"><div class="al-funda">?</div><div class="al-pie"><span>&nbsp;</span></div></div>`;
     h+=`</div>${!cs.length?'<p class="al-nota">Aquí irán los momentos de la temporada.</p>':""}</section>`;
   });
   al.innerHTML=h;
