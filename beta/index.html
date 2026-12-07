@@ -1298,7 +1298,7 @@ document.addEventListener("keydown",e=>{
 });
 })();
 </script>
-<!-- CLASIFICACIÓN SEMANAL DEL ADVIENTO: carrera animada en cada entrega (martes 8, 15, 22 y viernes 25 a las 8:00) y tabla fija bajo el calendario -->
+<!-- CLASIFICACIÓN SEMANAL DEL ADVIENTO: en cada entrega (martes 8, 15, 22 y viernes 25 a las 8:00), la primera vez que se abre el calendario sale la carrera animada; después, tabla fija bajo el calendario -->
 <style>
 #adv-clas{position:fixed;inset:0;z-index:75;display:none;background:#0b1626;color:#fff;overflow-y:auto;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",var(--f-texto),sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(28px + env(safe-area-inset-bottom))}
 #adv-clas.on{display:block}
@@ -1344,7 +1344,7 @@ body.clas-abierta{overflow:hidden}
   <div id="ac-final" hidden>
     <div class="ac-pod" id="ac-pod"></div>
     <div class="ac-men" id="ac-men"><div id="ac-m1"></div><div id="ac-m2"></div></div>
-    <div class="ac-fin" id="ac-fin"><p id="ac-prox"></p><button class="ac-btn" id="ac-tabla">Ver tabla</button></div>
+    <div class="ac-fin" id="ac-fin"><p id="ac-prox"></p><button class="ac-btn" id="ac-tabla">Ir al calendario</button></div>
   </div>
 </div></div>
 <script>
@@ -1414,10 +1414,13 @@ const NS="http://www.w3.org/2000/svg",cap=document.getElementById("adv-clas"),sv
 const $=id=>document.getElementById(id);
 let raf=0,tm=[];
 function el(t,at,par){const e=document.createElementNS(NS,t);for(const k in at){if(t==="text"&&(k==="fill"||k==="font-size"||k==="font-weight"))e.style.setProperty(k,k==="font-size"?at[k]+"px":at[k]);else e.setAttribute(k,at[k])}(par||sv).appendChild(e);return e}
-function cerrar(){cap.classList.remove("on");document.body.classList.remove("clas-abierta");cancelAnimationFrame(raf);tm.forEach(clearTimeout);tm=[];try{localStorage.setItem(KV,String(ent.n))}catch(e){}}
-function abrir(){
-  if(!M||!M.L.length)return;
-  const adv=document.getElementById("adv-sheet");if(adv)adv.classList.remove("on");
+let visto=null;try{visto=localStorage.getItem(KV)}catch(e){}
+let despues=null;
+function cerrar(){cap.classList.remove("on");document.body.classList.remove("clas-abierta");cancelAnimationFrame(raf);tm.forEach(clearTimeout);tm=[];visto=String(ent.n);try{localStorage.setItem(KV,visto)}catch(e){}
+  const f=despues;despues=null;if(f)setTimeout(f,50)}
+function abrir(luego){
+  if(!M||!M.L.length)return false;
+  despues=luego||null;
   cap.classList.add("on");document.body.classList.add("clas-abierta");cap.scrollTop=0;
   $("ac-sem").textContent=ent.n===4?"Clasificación final":"Clasificación · semana "+ent.n;
   $("ac-de").textContent="de "+M.N;$("ac-cas").textContent="0";$("ac-tkt").textContent="Preparados…";
@@ -1498,12 +1501,14 @@ function final(){
   tm.push(setTimeout(()=>$("ac-fin").classList.add("ver"),2900));
 }
 $("ac-x").onclick=cerrar;
-$("ac-tabla").onclick=()=>{cerrar();const b=document.getElementById("adv-abrir");if(b)b.click();setTimeout(()=>{const t=document.getElementById("adv-clas-box");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})},350)};
+$("ac-tabla").onclick=cerrar;
+/* La primera vez que se toca la tarjeta del Adviento tras una entrega, antes del calendario sale la carrera */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#adv-abrir");
+  if(!b||!M||!M.L.length||visto===String(ent.n)||cap.classList.contains("on"))return;
+  e.preventDefault();e.stopImmediatePropagation();abrir(()=>b.click())},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cap.classList.contains("on"))cerrar()});
 
-cargar().then(d=>{if(!d)return;DEMO=d.demo;M=modelo(d.filas);if(!M.L.length)return;ponerTabla();
-  let visto=null;try{visto=localStorage.getItem(KV)}catch(e){}
-  if(visto!==String(ent.n))setTimeout(abrir,900);});
+cargar().then(d=>{if(!d)return;DEMO=d.demo;M=modelo(d.filas);if(!M.L.length)return;ponerTabla()});
 })();
 </script>
 </body>
