@@ -1241,7 +1241,7 @@ function cajaTabla(){
   return `<div class="adv-box" id="adv-clas-box"><p class="k">Clasificación a ${ent.txt} · casillas 1 a ${N}${DEMO?" · datos de prueba":""}</p><h3>Así va el Adviento</h3>
   <table class="adv-tabla adv-clas-tabla"><tr><td><b>#</b></td><td style="text-align:left"><b>Nombre</b></td><td><b>Aciertos</b></td></tr>${f}</table>
   <p class="adv-nota">${sig?`La próxima clasificación sale el ${sig.txt} a las 8:00.`:"Clasificación final del Adviento."} A igualdad de aciertos va antes quien llegó antes a esa cifra.</p>
-  ${BETA?`<button class="adv-btn azul" id="adv-clas-otra" style="margin-top:10px">Ver la carrera otra vez (solo beta)</button>`:""}</div>`;
+  ${(BETA||yo==="Pedro")?`<button class="adv-btn azul" id="adv-clas-otra" style="margin-top:10px">Ver la carrera otra vez${BETA?" (solo beta)":""}</button>`:""}</div>`;
 }
 function ponerTabla(){
   const cont=document.getElementById("adv-in");if(!cont||!M)return;
