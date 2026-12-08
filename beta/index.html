@@ -1378,10 +1378,12 @@ async function cargar(){
   try{const r=await fetch(SB+"/rest/v1/rpc/clasificacion",{headers:{apikey:SBK}});if(!r.ok)throw 0;const f=await r.json();if(!Array.isArray(f)||!f.length)throw 0;return{filas:f,demo:false}}
   catch(e){return BETA?{filas:demo(),demo:true}:null}
 }
+/* Fuera de la carrera y la tabla (Pedro hace las preguntas: que nadie piense que hace trampas) */
+const FUERA=["Pedro"];
 /* Puesto en cada casilla: más aciertos; a igualdad, antes quien llegó antes a esa cifra */
 function modelo(filas){
   const N=Math.min(ent.c,Math.max(1,...filas.map(f=>+f.casilla||0))),per={};
-  filas.forEach(f=>{const c=+f.casilla;if(!(c>=1&&c<=N))return;const p=per[f.nombre]||(per[f.nombre]={n:f.nombre,ok:[],t:[]});p.ok[c]=f.ok?1:0;p.t[c]=Date.parse(f.creado)||0});
+  filas.forEach(f=>{const c=+f.casilla;if(!(c>=1&&c<=N)||FUERA.includes(f.nombre))return;const p=per[f.nombre]||(per[f.nombre]={n:f.nombre,ok:[],t:[]});p.ok[c]=f.ok?1:0;p.t[c]=Date.parse(f.creado)||0});
   const L=Object.values(per),sc=[],rk=[],ord=[];
   for(let s=1;s<=N;s++){
     const a=L.map((p,i)=>{let v=0,tt=0;for(let c=1;c<=s;c++)if(p.ok[c]){v++;tt=Math.max(tt,p.t[c])}return{i,v,tt}});
