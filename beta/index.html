@@ -1380,9 +1380,11 @@ async function cargar(){
 }
 /* Fuera de la carrera y la tabla (Pedro hace las preguntas: que nadie piense que hace trampas) */
 const FUERA=["Pedro"];
+/* Entregas sin carrera automática (la de la semana 1 se quitó el 9/12 a petición de Pedro) */
+const SIN_CARRERA=[1];
 /* Puesto en cada casilla: más aciertos; a igualdad, antes quien llegó antes a esa cifra */
-function modelo(filas){
-  const N=Math.min(ent.c,Math.max(1,...filas.map(f=>+f.casilla||0))),per={};
+function modelo(filas,tope){
+  const N=Math.min(tope,Math.max(1,...filas.map(f=>+f.casilla||0))),per={};
   filas.forEach(f=>{const c=+f.casilla;if(!(c>=1&&c<=N)||FUERA.includes(f.nombre))return;const p=per[f.nombre]||(per[f.nombre]={n:f.nombre,ok:[],t:[]});p.ok[c]=f.ok?1:0;p.t[c]=Date.parse(f.creado)||0});
   const L=Object.values(per),sc=[],rk=[],ord=[];
   for(let s=1;s<=N;s++){
@@ -1392,23 +1394,32 @@ function modelo(filas){
   }
   return{L,N,sc,rk,ord};
 }
-let M=null,DEMO=false;
+let M=null,T=null,DEMO=false;
+/* Clasificación en directo (decisión de Pedro, 9/12): la tabla cuenta todas las respuestas que haya, también las de la casilla del día */
 
 /* ---------- Tabla fija bajo el calendario ---------- */
 function cajaTabla(){
-  const N=M.N,f=M.ord[N].map((i,k)=>{const p=M.L[i],y=p.n===yo;const pos=k<3?`<span class="med" style="background:${MED[k][0]};color:${MED[k][1]}">${k+1}</span>`:(k+1)+"º";
-    return `<tr class="${y?"yo":""}"><td style="width:40px">${pos}</td><td style="text-align:left">${esc(p.n)}${y?" <small style=\"color:#0b4fae\">(tú)</small>":""}</td><td>${M.sc[N][i]}</td></tr>`}).join("");
-  return `<div class="adv-box" id="adv-clas-box"><p class="k">Clasificación a ${ent.txt} · casillas 1 a ${N}${DEMO?" · datos de prueba":""}</p><h3>Así va el Adviento</h3>
+  const N=T.N,f=T.ord[N].map((i,k)=>{const p=T.L[i],y=p.n===yo;const pos=k<3?`<span class="med" style="background:${MED[k][0]};color:${MED[k][1]}">${k+1}</span>`:(k+1)+"º";
+    return `<tr class="${y?"yo":""}"><td style="width:40px">${pos}</td><td style="text-align:left">${esc(p.n)}${y?" <small style=\"color:#0b4fae\">(tú)</small>":""}</td><td>${T.sc[N][i]}</td></tr>`}).join("");
+  return `<div class="adv-box" id="adv-clas-box"><p class="k">En directo · casillas 1 a ${N}${DEMO?" · datos de prueba":""}</p><h3>Así va el Adviento</h3>
   <table class="adv-tabla adv-clas-tabla"><tr><td><b>#</b></td><td style="text-align:left"><b>Nombre</b></td><td><b>Aciertos</b></td></tr>${f}</table>
-  <p class="adv-nota">${sig?`La próxima clasificación sale el ${sig.txt} a las 8:00.`:"Clasificación final del Adviento."} A igualdad de aciertos va antes quien llegó antes a esa cifra.</p>
+  <p class="adv-nota">Se actualiza sola cada vez que alguien responde. A igualdad de aciertos va antes quien llegó antes a esa cifra.</p>
   ${BETA?`<button class="adv-btn azul" id="adv-clas-otra" style="margin-top:10px">Ver la carrera otra vez (solo beta)</button>`:""}</div>`;
 }
+let ultCarga=0;
+function refrescar(){
+  if(performance.now()-ultCarga<3000)return;ultCarga=performance.now();
+  cargar().then(d=>{if(!d)return;DEMO=d.demo;T=modelo(d.filas,24);M=modelo(d.filas,ent.c);const box=document.getElementById("adv-clas-box");if(box){box.outerHTML=cajaTabla();atar()}});
+}
+function atar(){const b=document.getElementById("adv-clas-otra");if(b)b.onclick=()=>abrir()}
 function ponerTabla(){
-  const cont=document.getElementById("adv-in");if(!cont||!M)return;
-  const meter=()=>{if(cont.querySelector("#adv-clas-box")||!cont.querySelector(".adv-grid"))return;
-    cont.querySelector(".adv-grid").closest(".adv-box").insertAdjacentHTML("afterend",cajaTabla());
-    const b=document.getElementById("adv-clas-otra");if(b)b.onclick=()=>abrir()};
+  const cont=document.getElementById("adv-in");if(!cont||!T)return;
+  const meter=()=>{if(cont.querySelector("#adv-clas-box")||!cont.querySelector(".adv-grid")||!T.L.length)return;
+    cont.querySelector(".adv-grid").closest(".adv-box").insertAdjacentHTML("afterend",cajaTabla());atar();
+    refrescar();setTimeout(refrescar,4000)};
   new MutationObserver(meter).observe(cont,{childList:true});meter();
+  /* Mientras el calendario está abierto, se refresca cada 30 segundos */
+  setInterval(()=>{const s=document.getElementById("adv-sheet");if(s&&s.classList.contains("on"))refrescar()},30000);
 }
 
 /* ---------- Carrera animada ---------- */
@@ -1506,11 +1517,11 @@ $("ac-x").onclick=cerrar;
 $("ac-tabla").onclick=cerrar;
 /* La primera vez que se toca la tarjeta del Adviento tras una entrega, antes del calendario sale la carrera */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#adv-abrir");
-  if(!b||!M||!M.L.length||visto===String(ent.n)||cap.classList.contains("on"))return;
+  if(!b||!M||!M.L.length||SIN_CARRERA.includes(ent.n)||visto===String(ent.n)||cap.classList.contains("on"))return;
   e.preventDefault();e.stopImmediatePropagation();abrir(()=>b.click())},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cap.classList.contains("on"))cerrar()});
 
-cargar().then(d=>{if(!d)return;DEMO=d.demo;M=modelo(d.filas);if(!M.L.length)return;ponerTabla()});
+cargar().then(d=>{if(!d)return;DEMO=d.demo;ultCarga=performance.now();T=modelo(d.filas,24);M=modelo(d.filas,ent.c);if(!T.L.length)return;ponerTabla()});
 })();
 </script>
 </body>
