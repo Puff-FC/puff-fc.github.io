@@ -715,6 +715,7 @@ function insignias(n){
   return L;
 }
 const DORSAL={Alberto:"00",Juan:"1",Gabri:"3","César":"5",Travis:"7",Manu:"8","Cañas":"10",Mikel:"12",Claudio:"13",Diego:"19",Pedro:"38",Tito:"44"};
+const CROMOS_V="20261211";
 const cromoArchivo=n=>String(n).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"");
 const insHTML=n=>insignias(n).map(([e,l])=>`<span class="ins" role="img" aria-label="${l}" title="${l}">${e}</span>`).join("");
 function fichaJugador(n){
@@ -730,7 +731,7 @@ function fichaJugador(n){
   const log=j.rows.slice().sort((a,b)=>a.jornada-b.jornada).map(r=>{const pt=PUFF_PS.find(x=>x.j===r.jornada);
     return `<div class="pt"><span class="j">J${r.jornada}</span><span class="vs">${pt?"vs "+"<b>"+esc(corto(pt.rival))+"</b> "+pt.gf+"-"+pt.gc:""}</span><span class="sc" style="font-weight:400">${[r.goles?r.goles+" "+plural(r.goles,"gol","goles"):"",r.asistencias?r.asistencias+" "+plural(r.asistencias,"asist.","asist."):"",r.partes_porteria?"portería "+fmt(r.partes_porteria)+(r.partes_porteria<1?" (una parte)":""):""].filter(Boolean).join(" · ")||"<span class='nota'>en pista</span>"}</span></div>`}).join("");
   return `<div class="grid g2"><div class="caja roja">
-   <div class="ficha-top"><div class="cromo-recorte" data-src="../cromos/web/${esc(cromoArchivo(n))}.jpg" data-alt="Cromo de ${esc(n)}" role="button" tabindex="0" aria-label="Ver el cromo de ${esc(n)} en grande"><img class="cromo-ficha" src="../cromos/web/${esc(cromoArchivo(n))}.jpg" alt="Cromo de ${esc(n)}" decoding="async"></div><div>
+   <div class="ficha-top"><div class="cromo-recorte" data-src="../cromos/web/${esc(cromoArchivo(n))}.jpg?v=${CROMOS_V}" data-alt="Cromo de ${esc(n)}" role="button" tabindex="0" aria-label="Ver el cromo de ${esc(n)} en grande"><img class="cromo-ficha" src="../cromos/web/${esc(cromoArchivo(n))}.jpg?v=${CROMOS_V}" alt="Cromo de ${esc(n)}" decoding="async"></div><div>
    <p class="antetitulo">${esc(j.pos)}${nuevo?" · Fichaje":""}</p><h2>${esc(n)}${insignias(n).length?` <span class="insignias">${insHTML(n)}</span>`:""}</h2>
    <p class="nota" style="margin:6px 0 0">Dorsal ${esc(DORSAL[n]||"-")}</p></div></div>
    <div class="cifras" data-adv="z1 z6" style="margin-top:14px">
@@ -1185,7 +1186,7 @@ body.album-abierto{overflow:hidden}
 .al-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}
 @media (min-width:600px){.al-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .al-carta{position:relative;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
-.al-funda{position:relative;aspect-ratio:600/842;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.06);box-shadow:0 6px 16px rgba(0,0,0,.45);transition:transform .15s}
+.al-funda{position:relative;aspect-ratio:600/840;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.06);box-shadow:0 6px 16px rgba(0,0,0,.45);transition:transform .15s}
 .al-carta:active .al-funda{transform:scale(.96)}
 .al-funda img{width:100%;height:100%;object-fit:cover;display:block}
 .al-funda::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 60%);pointer-events:none}
@@ -1198,7 +1199,7 @@ body.album-abierto{overflow:hidden}
 #album-det{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,9,16,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",var(--f-texto),sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
 #album-det.on{display:flex}
 .ad-escena{perspective:900px;touch-action:none}
-.ad-carta{position:relative;width:min(74vw,360px);aspect-ratio:600/842;border-radius:4.5%/3.2%;overflow:hidden;transform-style:preserve-3d;box-shadow:0 30px 60px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.2,.8,.2,1);animation:ad-entra .45s cubic-bezier(.2,.9,.25,1.2)}
+.ad-carta{position:relative;width:min(74vw,360px);aspect-ratio:600/840;border-radius:4.5%/3.2%;overflow:hidden;transform-style:preserve-3d;box-shadow:0 30px 60px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.2,.8,.2,1);animation:ad-entra .45s cubic-bezier(.2,.9,.25,1.2)}
 .ad-carta.mueve{transition:none}
 .ad-carta.flota{animation:ad-flota 6s ease-in-out infinite}
 .ad-carta img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
@@ -1226,7 +1227,7 @@ const arch=n=>String(n).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().re
 const ORDEN={"Portero":0,"Defensa":1,"Medio":2,"Delantero":3};
 /* Colección. Rareza: 1 a 3 rombos (◆), 4 estrella (★). Tipo: "jugador" o "momento". */
 const ALBUM_CARTAS=datos.slice().sort((a,b)=>(ORDEN[a.pos]??9)-(ORDEN[b.pos]??9)||(parseInt(a.d)||0)-(parseInt(b.d)||0))
-  .map(j=>({id:"j-"+arch(j.n),tipo:"jugador",nombre:j.n,sub:[j.pos,j.d?"Dorsal "+j.d:""].filter(Boolean).join(" · "),img:"../cromos/web/"+arch(j.n)+".jpg",rareza:1}));
+  .map(j=>({id:"j-"+arch(j.n),tipo:"jugador",nombre:j.n,sub:[j.pos,j.d?"Dorsal "+j.d:""].filter(Boolean).join(" · "),img:"../cromos/web/"+arch(j.n)+".jpg?v=20261211",rareza:1}));
 const SECCIONES=[["jugador","Plantilla 26/27"],["momento","Momentos"]];
 const K="album-vistas";
 let vistas=[];try{vistas=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){}
@@ -1562,7 +1563,7 @@ body.po-abierto{overflow:hidden}
 
 /* Escena: sobre + pila de cromos */
 .po-escena{position:relative;width:var(--W);height:calc(var(--W)*1.55);touch-action:none;perspective:1000px;z-index:2;margin-top:-6vh}
-.po-pila{position:absolute;left:7%;top:17%;width:86%;aspect-ratio:600/842;z-index:1;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.po-pila{position:absolute;left:7%;top:17%;width:86%;aspect-ratio:600/840;z-index:1;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .4s}
 .pc{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1),opacity .5s}
 .pc.fuera{transform:translate(-150vw,-8vh) rotate(-28deg)!important;opacity:.6}
 .pc-in{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(180deg);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
@@ -1646,7 +1647,7 @@ body.po-abierto{overflow:hidden}
 .po-res>p{margin:6px 0 16px;font-size:14px;opacity:.75;text-align:center}
 .po-rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;width:min(92vw,420px)}
 .po-rc{position:relative;opacity:0;animation:po-entra .45s cubic-bezier(.2,.9,.25,1.25) forwards}
-.po-rc img{width:100%;aspect-ratio:600/842;object-fit:cover;display:block;border-radius:5px;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.po-rc img{width:100%;aspect-ratio:600/840;object-fit:cover;display:block;border-radius:5px;box-shadow:0 6px 14px rgba(0,0,0,.5)}
 .po-rc span{position:absolute;top:-5px;right:-5px;background:#ff3b30;font-size:8px;font-weight:800;padding:2px 4px;border-radius:6px}
 .po-rc b{display:block;text-align:center;font-size:11px;font-weight:600;margin-top:4px;opacity:.85}
 @keyframes po-entra{from{opacity:0;transform:translateY(16px) scale(.8)}to{opacity:1;transform:none}}
@@ -1664,7 +1665,7 @@ const vj=document.getElementById("v-jugadores");
 if(!datos.length||!vj)return;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const arch=n=>String(n).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"");
-const CARTAS=datos.map(j=>({id:"j-"+arch(j.n),nombre:j.n,pos:j.pos||"",d:j.d||"",img:"../cromos/web/"+arch(j.n)+".jpg"}));
+const CARTAS=datos.map(j=>({id:"j-"+arch(j.n),nombre:j.n,pos:j.pos||"",d:j.d||"",img:"../cromos/web/"+arch(j.n)+".jpg?v=20261211"}));
 const N=CARTAS.length;
 const K="album-vistas";
 const leer=()=>{try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(e){return[]}};
