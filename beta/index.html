@@ -999,14 +999,14 @@ const P=[
 ["Tras la jornada 6, ¿cuántos jugadores comparten el primer puesto de goleadores de Puff?",["1","2","3","4"],2,"Tres: Cañas, César y Travis, con 4 goles cada uno. Tito y Gabri les siguen con 3."],
 ["¿Quién ha metido más goles: Manu esta temporada o Fran la temporada pasada?",["Manu","Fran","Empatados","Ninguno de los dos ha marcado"],0,"Manu lleva 1 gol en 2 partidos. Fran jugó 5 partidos la temporada pasada y no marcó ninguno."],
 ["¿En cuántos de los 8 goles contra Liatrancas participó Travis?",["3","4","5","6"],2,"Marcó 2 y dio 3 asistencias."],
-["¿Quién fue el máximo goleador de Puff en la 25/26?",["Tito","Pedro","Cañas","César"],2,"13 goles. Tito se quedó en 9 y Pedro en 8."],
-["¿Qué portero ha jugado más partidos en portería en la historia de Puff? (temporadas 25/26 y 26/27)",["Juan","Alberto","Mikel","Están empatados"],0,"Contando las partes, Juan lleva 10 partidos, Alberto 9,5 y Mikel 3,5. Muy ajustado."],
+["¿Quién es el máximo goleador de la historia de Puff? (temporadas 25/26 y 26/27)",["Tito","Pedro","Cañas","César"],2,"17 goles: 13 la temporada pasada y 4 esta. Tito le sigue con 12, y Pedro y César están empatados con 8."],
+["¿Qué premio se llevó Diego en la entrega de premios de la temporada pasada?",["Costilla de Oro","Premio Morata","Estrecho de Ormuz","Como Pez en el Agua"],0,"Por la caída que marcó su temporada. Ahora es el José Mourinho de la 26/27, delantero y entrenador."],
 ["¿Cuántos puntos sacó Puff en toda la temporada 25/26 (sin la sanción que nos dejó en menos 1)?",["10","16","22","28"],1,"Esta temporada llevamos 13 en solo cinco partidos."],
 ["¿Cuántos goles ha encajado Mikel esta temporada?",["3","6","9","12"],1,"Seis en tres partidos y medio, incluida la primera portería a cero de la historia del club."],
 ["En la ficha de un jugador, ¿qué emoticono indica que es el máximo asistente del equipo?",["⚽","🎯","🧤","🟨"],1,"⚽ es el máximo goleador, 🧤 el que menos encaja y 🟨 el que más tarjetas ve."],
 ["¿Quién es el jugador con más tarjetas de la historia de Puff? (temporadas 25/26 y 26/27)",["Pedro","Diego","Tito","César"],3,"8 amarillas y 2 rojas, las dos por doble amarilla. Pedro, el segundo, tiene 3."],
-["¿A quién se le recuerda como el regreso del hijo pródigo?",["Manu","Travis","Diego","Revenga"],0,"(Explicación pendiente)"],
-["¿Quién es el jugador con más partidos de la historia de Puff? (temporadas 25/26 y 26/27)",["Pedro","Claudio","Cañas","Gabri"],3,"23 partidos. Claudio le sigue con 19."],
+["¿Quién es el jugador con más partidos de la historia de Puff? (temporadas 25/26 y 26/27)",["Gabri","Pedro","Claudio","Cañas"],0,"23 partidos. Claudio le sigue con 19."],
+["¿Sobre qué iba la primera pregunta del calendario?",["Los MVP de la temporada pasada","El primer derbi contra Taifa","El poleo menta de Fran","El resultado del Mejiyouns-Puff"],3,"La casilla 1 preguntaba qué resultado publicó la web de la liga. El equipo legal hizo su trabajo y nos quedamos con el 3-4."],
 ["¿A qué hora llega el aviso de la previa los domingos que juega Puff?",["10:00","12:00","14:00","Una hora antes del partido"],1,"Con la hora, el campo y el rival."],
 ["¿Cuántos jugadores distintos han jugado con Puff en toda su historia?",["13","15","17","19"],2,"Los 13 de la 25/26, Mikel y Manu esta temporada, y Fedra y Eber. Esta cuenta a todos los que han jugado alguna vez, también antes de 25/26."],
 ["¿Quién es el único jugador de Puff con dos hat-tricks? (temporadas 25/26 y 26/27)",["Cañas","Tito","César","Travis"],1,"Uno contra Pasos Gigantes en la 25/26 y otro contra Liatrancas este año."],
@@ -1038,7 +1038,7 @@ const sigTxt=()=>st.dia<24?`La casilla ${st.dia+1} se abre mañana a las 8:00.`:
 st.dia=calcDia();
 st.real=calcReal();
 /* Tapa en la app el dato que pregunta la casilla del día, de 8:00 a 8:00 (hora de Madrid). Quien ya la ha respondido en este móvil lo ve destapado. */
-const ZONAS={3:"z4",4:"z1",5:"z2",6:"z3",9:"z4",10:"z1",11:"z1",12:"z5",13:"z2",15:"z3",16:"z6",17:"z7",24:"z3"};
+const ZONAS={3:"z4",4:"z1",5:"z2",6:"z3",9:"z4",10:"z1",11:"z1",12:"z5",15:"z3",16:"z6",17:"z7",24:"z3"};
 function tapar(){const r=calcReal(),z=r>=1&&r<=24&&st.resp[r]===undefined?ZONAS[r]:null,H=hoyMad()[3];
   for(let i=1;i<=7;i++)document.body.classList.toggle("adv-z"+i,z==="z"+i);
   document.documentElement.style.setProperty("--adv-txt",JSON.stringify("🎄 Oculto por el Adviento hasta "+(H<HORA?"hoy":"mañana")+" a las 8:00"));}
