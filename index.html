@@ -703,6 +703,7 @@ function insignias(n){
   return L;
 }
 const DORSAL={Alberto:"00",Juan:"1",Gabri:"3","César":"5",Travis:"7",Manu:"8","Cañas":"10",Mikel:"12",Claudio:"13",Diego:"19",Pedro:"38",Tito:"44"};
+const CROMOS_V="20261211"; // súbelo cuando cambien las imágenes de cromos/web
 const cromoArchivo=n=>String(n).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"");
 const insHTML=n=>insignias(n).map(([e,l])=>`<span class="ins" role="img" aria-label="${l}" title="${l}">${e}</span>`).join("");
 function fichaJugador(n){
@@ -718,7 +719,7 @@ function fichaJugador(n){
   const log=j.rows.slice().sort((a,b)=>a.jornada-b.jornada).map(r=>{const pt=PUFF_PS.find(x=>x.j===r.jornada);
     return `<div class="pt"><span class="j">J${r.jornada}</span><span class="vs">${pt?"vs "+"<b>"+esc(corto(pt.rival))+"</b> "+pt.gf+"-"+pt.gc:""}</span><span class="sc" style="font-weight:400">${[r.goles?r.goles+" "+plural(r.goles,"gol","goles"):"",r.asistencias?r.asistencias+" "+plural(r.asistencias,"asist.","asist."):"",r.partes_porteria?"portería "+fmt(r.partes_porteria)+(r.partes_porteria<1?" (una parte)":""):""].filter(Boolean).join(" · ")||"<span class='nota'>en pista</span>"}</span></div>`}).join("");
   return `<div class="grid g2"><div class="caja roja">
-   <div class="ficha-top"><div class="cromo-recorte" data-src="cromos/web/${esc(cromoArchivo(n))}.jpg" data-alt="Cromo de ${esc(n)}" role="button" tabindex="0" aria-label="Ver el cromo de ${esc(n)} en grande"><img class="cromo-ficha" src="cromos/web/${esc(cromoArchivo(n))}.jpg" alt="Cromo de ${esc(n)}" decoding="async"></div><div>
+   <div class="ficha-top"><div class="cromo-recorte" data-src="cromos/web/${esc(cromoArchivo(n))}.jpg?v=${CROMOS_V}" data-alt="Cromo de ${esc(n)}" role="button" tabindex="0" aria-label="Ver el cromo de ${esc(n)} en grande"><img class="cromo-ficha" src="cromos/web/${esc(cromoArchivo(n))}.jpg?v=${CROMOS_V}" alt="Cromo de ${esc(n)}" decoding="async"></div><div>
    <p class="antetitulo">${esc(j.pos)}${nuevo?" · Fichaje":""}</p><h2>${esc(n)}${insignias(n).length?` <span class="insignias">${insHTML(n)}</span>`:""}</h2>
    <p class="nota" style="margin:6px 0 0">Dorsal ${esc(DORSAL[n]||"-")}</p></div></div>
    <div class="cifras" data-adv="z1 z6" style="margin-top:14px">
