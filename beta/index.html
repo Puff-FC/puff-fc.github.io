@@ -112,7 +112,7 @@ main{padding:18px 0 40px}
 .portada{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
 .col-izq,.col-der{display:grid;gap:16px;min-width:0}
 @media (max-width:860px){.portada{grid-template-columns:minmax(0,1fr)}.col-izq,.col-der{display:contents}
- .o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}}
+ .o0{order:0}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}}
 @media (min-width:1400px){.wrap{max-width:1300px}}
 .antetitulo{font-family:var(--f-titular);text-transform:uppercase;color:var(--azul);font-size:14px;letter-spacing:.5px;margin:0 0 4px}
 h1,h2,h3{font-family:var(--f-titular);text-wrap:balance;margin:0;line-height:1.08}
@@ -404,7 +404,9 @@ const PUFF_PREV=partidosDe(P.liga,PUFF);
 const TAB_PREV=tabla(P.liga);
 const proxPuff=A.liga.filter(m=>(m.local===PUFF||m.visitante===PUFF)&&!jugado(m)).sort((a,b)=>a.fecha<b.fecha?-1:1);
 const PROX=proxPuff.find(m=>m.visitante!=="DESCANSA");
-const DESCANSO_PROX=proxPuff[0]&&proxPuff[0].visitante==="DESCANSA"?proxPuff[0]:null;
+const DESCANSO_PROX=proxPuff[0]&&proxPuff[0].visitante==="DESCANSA"&&proxPuff[0].jornada>ULT_J?proxPuff[0]:null;
+/* Desde el viernes antes del partido (00:00 en Madrid), la caja del próximo partido sube arriba del todo en la portada de la última jornada */
+const PREVIA_ARRIBA=(()=>{if(A!==FULL||!PROX)return false;const [y,mo,d]=PROX.fecha.split("-").map(Number);return Date.now()>=Date.UTC(y,mo-1,d-2,-1)})();
 function vsTop5(eq){const t5=TOP5.filter(t=>t!==eq);return balance(partidosDe(A.liga,eq).filter(p=>t5.includes(p.rival)))}
 function vsResto(eq){const t5=TOP5;return balance(partidosDe(A.liga,eq).filter(p=>!t5.includes(p.rival)))}
 function historial(rival){
@@ -636,7 +638,7 @@ function vPortada(){
   </div>
   </div>
   <div class="col-der">
-    <div class="caja puff o3"><span class="sello">Puff FC</span>${DESCANSO_PROX?`<p class="nota" style="margin:0 0 8px">Jornada ${DESCANSO_PROX.jornada} (${fecha(DESCANSO_PROX.fecha)}): Puff descansa. Toca sofá.</p>`:""}${previaHTML(PROX,true)}</div>
+    <div class="caja puff ${PREVIA_ARRIBA?"o0":"o3"}"><span class="sello">Puff FC</span>${DESCANSO_PROX?`<p class="nota" style="margin:0 0 8px">Jornada ${DESCANSO_PROX.jornada} (${fecha(DESCANSO_PROX.fecha)}): Puff descansa. Toca sofá.</p>`:""}${previaHTML(PROX,true)}</div>
     <div class="o5">${ojoHTML()}</div>
     <div class="caja o6"><div class="sec-tit"><h2>Clasificación</h2><button class="chip" data-ir="liga">Completa</button></div>
       ${tablaLiga(TAB.slice(0,6),{mini:true})}</div>
@@ -1832,7 +1834,9 @@ document.addEventListener("keydown",e=>{if(!po.classList.contains("on"))return;i
 })();
 </script>
 
-<!-- PREVIA (solo beta, prueba 12/12/2026): hoja de previa del próximo partido de Puff. Se abre con #previa (enlace del aviso del domingo) o con el botón de la caja "Próximo partido" de la portada. Pronóstico con un modelo de Poisson ajustado por rival (ver PV_MODELO). -->
+
+
+<!-- PREVIA (12/12/2026): hoja de previa del próximo partido de Puff. Se abre con #previa (enlace del aviso del domingo) o con el botón de la caja "Próximo partido" de la portada. Pronóstico con un modelo de Poisson ajustado por rival (ver PV_MODELO). -->
 <style>
 #pv{position:fixed;inset:0;z-index:70;display:none;overflow-y:auto;background:var(--fondo,#f2f2f7);padding:0 0 calc(40px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
 #pv.on{display:block}
@@ -1898,11 +1902,13 @@ body.pv-abierta{overflow:hidden}
 .pv-nuestros b{text-align:right}
 .pv-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .pv-abrir{margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap}
+.pv-mini{margin:12px 0 4px}
+.pv-mini-k{font-size:12.5px;font-weight:600;color:#6e6e73;margin:0 0 6px}
+.pv-mini .pv-barra{height:30px;font-size:13px;border-radius:10px}
 </style>
 <div id="pv" role="dialog" aria-modal="true" aria-label="Previa del partido"></div>
 <script>
 (function(){
-if(!window.PUFF_BETA)return;
 const D=JSON.parse(document.getElementById("datos").textContent);
 const A=D.actual,ANT=D.anterior,PUFF="Puff FC",CORTO=D.cortos||{};
 const corto=t=>CORTO[t]||t;
@@ -2078,11 +2084,21 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&caja.classList.cont
 const porHash=()=>{if(location.hash==="#previa")abrir()};
 window.addEventListener("hashchange",porHash);porHash();
 
+/* Mini pronóstico para la caja de la portada */
+let MINI=null;
+function mini(){if(!PROX)return "";if(MINI==null){try{const M=modelo(),[v,e,d]=redondeo(M.v,M.e,M.d);
+  MINI=`<div class="pv-mini"><p class="pv-mini-k">El pronóstico del Diario</p><div class="pv-barra" role="img" aria-label="Victoria de Puff ${v}%, empate ${e}%, victoria de ${esc(corto(RIV))} ${d}%"><div class="v" style="flex-grow:${v}">${v}%</div><div class="e" style="flex-grow:${e}">${e>=9?e+"%":""}</div><div class="d" style="flex-grow:${d}">${d}%</div></div><div class="pv-ley"><span>Puff</span><span>Empate</span><span>${esc(corto(RIV))}</span></div></div>`}catch(err){MINI=""}}return MINI}
+/* El día del partido, de 12:00 (cuando llega el aviso de la previa) al inicio, la primera vez que se abre la app sale la previa */
+(function(){try{if(!PROX||location.hash==="#previa")return;let marco=true;try{marco=window.self!==window.top}catch(e){}if(marco&&!window.PUFF_BETA)return;
+  const t=inicio(PROX);if(!t)return;const [y,mo,d]=PROX.fecha.split("-").map(Number);const doce=t-((+PROX.hora.split(":")[0])-12)*36e5-(+(PROX.hora.split(":")[1]||0))*6e4;
+  const now=Date.now();if(now<doce||now>=t)return;const k="pv-auto-J"+J;if(localStorage.getItem(k))return;localStorage.setItem(k,"1");
+  setTimeout(()=>{if(!caja.classList.contains("on"))location.hash="previa"},400)}catch(e){}})();
 /* Botón en la caja "Próximo partido" de la portada (solo en la portada de la última jornada) */
 function ponerBoton(){
   if(!PROX)return;
-  document.querySelectorAll("#v-portada .caja.puff.o3").forEach(c=>{
+  document.querySelectorAll("#v-portada .caja.puff.o3,#v-portada .caja.puff.o0").forEach(c=>{
     if(c.querySelector(".pv-abrir"))return;const an=c.querySelector(".antetitulo");if(!an||!an.textContent.includes("Jornada "+J))return;
+    if(!c.querySelector(".pv-mini")){const m=mini();if(m){const an2=c.querySelector("dl.datos")||c.querySelector(".clave");(an2||an).insertAdjacentHTML(an2?"beforebegin":"afterend",m)}}
     const rb=c.querySelector("[data-rival]");const p=document.createElement("p");p.className="pv-abrir";
     p.innerHTML=`<button class="btn" type="button">Ver la previa</button>`;p.firstChild.addEventListener("click",()=>{location.hash="previa"});
     if(rb&&rb.parentNode){rb.parentNode.replaceWith(p);p.appendChild(rb)}else c.appendChild(p)});
@@ -2091,6 +2107,5 @@ const vp=document.getElementById("v-portada");
 if(vp){new MutationObserver(ponerBoton).observe(vp,{childList:true,subtree:true});ponerBoton()}
 })();
 </script>
-
 </body>
 </html>

@@ -95,7 +95,7 @@ main{padding:18px 0 40px}
 .portada{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
 .col-izq,.col-der{display:grid;gap:16px;min-width:0}
 @media (max-width:860px){.portada{grid-template-columns:minmax(0,1fr)}.col-izq,.col-der{display:contents}
- .o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}}
+ .o0{order:0}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}}
 @media (min-width:1400px){.wrap{max-width:1300px}}
 .antetitulo{font-family:var(--f-titular);text-transform:uppercase;color:var(--azul);font-size:14px;letter-spacing:.5px;margin:0 0 4px}
 h1,h2,h3{font-family:var(--f-titular);text-wrap:balance;margin:0;line-height:1.08}
@@ -387,7 +387,9 @@ const PUFF_PREV=partidosDe(P.liga,PUFF);
 const TAB_PREV=tabla(P.liga);
 const proxPuff=A.liga.filter(m=>(m.local===PUFF||m.visitante===PUFF)&&!jugado(m)).sort((a,b)=>a.fecha<b.fecha?-1:1);
 const PROX=proxPuff.find(m=>m.visitante!=="DESCANSA");
-const DESCANSO_PROX=proxPuff[0]&&proxPuff[0].visitante==="DESCANSA"?proxPuff[0]:null;
+const DESCANSO_PROX=proxPuff[0]&&proxPuff[0].visitante==="DESCANSA"&&proxPuff[0].jornada>ULT_J?proxPuff[0]:null;
+/* Desde el viernes antes del partido (00:00 en Madrid), la caja del próximo partido sube arriba del todo en la portada de la última jornada */
+const PREVIA_ARRIBA=(()=>{if(A!==FULL||!PROX)return false;const [y,mo,d]=PROX.fecha.split("-").map(Number);return Date.now()>=Date.UTC(y,mo-1,d-2,-1)})();
 function vsTop5(eq){const t5=TOP5.filter(t=>t!==eq);return balance(partidosDe(A.liga,eq).filter(p=>t5.includes(p.rival)))}
 function vsResto(eq){const t5=TOP5;return balance(partidosDe(A.liga,eq).filter(p=>!t5.includes(p.rival)))}
 function historial(rival){
@@ -624,7 +626,7 @@ function vPortada(){
   </div>
   </div>
   <div class="col-der">
-    <div class="caja puff o3"><span class="sello">Puff FC</span>${DESCANSO_PROX?`<p class="nota" style="margin:0 0 8px">Jornada ${DESCANSO_PROX.jornada} (${fecha(DESCANSO_PROX.fecha)}): Puff descansa. Toca sofá.</p>`:""}${previaHTML(PROX,true)}</div>
+    <div class="caja puff ${PREVIA_ARRIBA?"o0":"o3"}"><span class="sello">Puff FC</span>${DESCANSO_PROX?`<p class="nota" style="margin:0 0 8px">Jornada ${DESCANSO_PROX.jornada} (${fecha(DESCANSO_PROX.fecha)}): Puff descansa. Toca sofá.</p>`:""}${previaHTML(PROX,true)}</div>
     <div class="o5">${ojoHTML()}</div>
     <div class="caja o6"><div class="sec-tit"><h2>Clasificación</h2><button class="chip" data-ir="liga">Completa</button></div>
       ${tablaLiga(TAB.slice(0,6),{mini:true})}</div>
@@ -1368,6 +1370,277 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cap.classList.contains("on"))cerrar()});
 
 cargar().then(d=>{if(!d)return;DEMO=d.demo;ultCarga=performance.now();T=modelo(d.filas,24);M=modelo(d.filas,ent.c);if(!T.L.length)return;ponerTabla()});
+})();
+</script>
+<!-- PREVIA (12/12/2026): hoja de previa del próximo partido de Puff. Se abre con #previa (enlace del aviso del domingo) o con el botón de la caja "Próximo partido" de la portada. Pronóstico con un modelo de Poisson ajustado por rival (ver PV_MODELO). -->
+<style>
+#pv{position:fixed;inset:0;z-index:70;display:none;overflow-y:auto;background:var(--fondo,#f2f2f7);padding:0 0 calc(40px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#pv.on{display:block}
+body.pv-abierta{overflow:hidden}
+.pv-cab{position:relative;color:#fff;background:linear-gradient(160deg,#0b4fae 0%,#083b82 50%,#0d1420 100%);padding:calc(env(safe-area-inset-top) + 12px) 16px 22px;overflow:hidden}
+.pv-cab::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(90deg,#2f7bf0 0 22px,#0d1420 22px 44px)}
+.pv-cab-top{display:flex;justify-content:space-between;align-items:center;max-width:640px;margin:0 auto 14px}
+.pv-cab-top span{font-size:12.5px;font-weight:600;letter-spacing:.05em;opacity:.85}
+.pv-x{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:50%;width:36px;height:36px;font-size:20px;line-height:1;cursor:pointer}
+.pv-duelo{max-width:640px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;text-align:center}
+.pv-eq b{display:block;font:700 22px/1.1 var(--f-titular);letter-spacing:-.02em;overflow-wrap:anywhere}
+.pv-eq small{display:block;font-size:12.5px;opacity:.75;margin-top:4px}
+.pv-vs{font:700 15px/1 var(--f-titular);opacity:.6}
+.pv-cuando{max-width:640px;margin:14px auto 0;text-align:center;font-size:14px;opacity:.9}
+.pv-cuenta{display:inline-block;margin-top:8px;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;font-weight:600;font-size:13.5px}
+.pv-in{max-width:640px;margin:0 auto;padding:14px 14px 0}
+.pv-box{background:#fff;border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);margin-bottom:12px}
+.pv-box>.k{font-size:12.5px;font-weight:600;color:#0b4fae;letter-spacing:.04em;margin:0 0 4px}
+.pv-box h3{margin:0 0 12px;font-size:19px;line-height:1.25}
+.pv-barra{display:flex;height:40px;border-radius:12px;overflow:hidden;font:700 14px/1 var(--f-texto)}
+.pv-barra div{display:flex;align-items:center;justify-content:center;min-width:0;color:#fff;transition:flex-grow .8s ease}
+.pv-barra .v{background:#0b4fae}.pv-barra .e{background:#a1a1a6}.pv-barra .d{background:#1d1d1f}
+.pv-ley{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px;font-size:12.5px;color:#6e6e73;text-align:center}
+.pv-ley span:first-child{text-align:left}.pv-ley span:last-child{text-align:right}
+.pv-marc{display:flex;gap:8px;margin-top:14px}
+.pv-marc div{flex:1;min-width:0;background:rgba(118,118,128,.1);border-radius:12px;padding:9px 6px;text-align:center}
+.pv-marc b{display:block;font:700 20px/1 var(--f-titular);font-variant-numeric:tabular-nums}
+.pv-marc small{font-size:11.5px;color:#6e6e73}
+.pv-nota{font-size:12.5px;color:#6e6e73;margin:10px 0 0;line-height:1.4}
+.pv-box details{margin-top:10px}
+.pv-box summary{font-size:13px;font-weight:600;color:#0b4fae;cursor:pointer}
+.pv-box details p{font-size:13px;color:#424245;margin:8px 0 0;line-height:1.45}
+.pv-cmp{display:grid;gap:12px}
+.pv-fila .t{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:baseline;font-size:13px;color:#6e6e73;margin-bottom:5px}
+.pv-fila .t b{font:700 16px/1 var(--f-titular);color:var(--tinta);font-variant-numeric:tabular-nums}
+.pv-fila .t b:last-child{text-align:right}
+.pv-fila .t span{text-align:center}
+.pv-fila .t b.mejor{color:#0b4fae}
+.pv-fila .t b.mejor.riv{color:#1d1d1f}
+.pv-bs{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pv-bs i{display:block;height:7px;border-radius:4px;background:rgba(118,118,128,.14);position:relative;overflow:hidden}
+.pv-bs i::after{content:"";position:absolute;top:0;bottom:0;width:var(--w);border-radius:4px}
+.pv-bs i:first-child::after{right:0;background:#0b4fae}
+.pv-bs i:last-child::after{left:0;background:#1d1d1f}
+.pv-bs i.peor::after{opacity:.35}
+.pv-sep{font-size:12px;font-weight:600;color:#6e6e73;letter-spacing:.04em;margin:4px 0 -4px;text-align:center}
+.pv-forma{display:grid;gap:10px}
+.pv-forma>div{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:8px;font-size:14px;font-weight:600}
+.pv-chips{display:flex;gap:5px;flex-wrap:wrap}
+.pv-chip{display:flex;flex-direction:column;align-items:center;gap:2px}
+.pv-chip .f{width:26px;height:26px;font-size:12px}
+.pv-ci{display:block;font-size:12px;color:#0b4fae;font-weight:600;min-height:15px;margin-top:4px}
+.pv-chip{cursor:pointer}
+.pv-chip small{font-size:10px;color:#6e6e73;font-weight:500;max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-esc{display:grid;gap:8px}
+.pv-esc>div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;font-size:14.5px;line-height:1.35}
+.pv-esc .f{width:28px;height:28px;font-size:13px}
+.pv-h2h .pt{font-size:14px}
+.pv-nuestros{display:grid;gap:8px}
+.pv-nuestros>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:14.5px;border-bottom:1px solid rgba(60,60,67,.13);padding-bottom:8px}
+.pv-nuestros>div:last-child{border-bottom:0;padding-bottom:0}
+.pv-nuestros small{color:#6e6e73;font-size:12.5px}
+.pv-nuestros b{text-align:right}
+.pv-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.pv-abrir{margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap}
+.pv-mini{margin:12px 0 4px}
+.pv-mini-k{font-size:12.5px;font-weight:600;color:#6e6e73;margin:0 0 6px}
+.pv-mini .pv-barra{height:30px;font-size:13px;border-radius:10px}
+</style>
+<div id="pv" role="dialog" aria-modal="true" aria-label="Previa del partido"></div>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById("datos").textContent);
+const A=D.actual,ANT=D.anterior,PUFF="Puff FC",CORTO=D.cortos||{};
+const corto=t=>CORTO[t]||t;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const fmt=(x,d=1)=>x==null||isNaN(x)?"-":String(Math.round(x*Math.pow(10,d))/Math.pow(10,d)).replace(".",",");
+const plural=(n,a,b)=>n===1?a:b;
+const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const jugado=m=>m.visitante!=="DESCANSA"&&m.goles_local!=null&&m.goles_visitante!=null;
+const pista=p=>/elipa/i.test(p)?"La Elipa":/moratalaz/i.test(p)?"Moratalaz":/palomeras/i.test(p)?"Palomeras":p;
+
+/* ---------- Partido ---------- */
+const PROX=A.liga.filter(m=>(m.local===PUFF||m.visitante===PUFF)&&m.visitante!=="DESCANSA"&&!jugado(m)).sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.jornada-b.jornada)[0];
+const RIV=PROX?(PROX.local===PUFF?PROX.visitante:PROX.local):null;
+const J=PROX?PROX.jornada:null;
+/* Hora de Madrid -> instante: +01:00 en invierno, +02:00 entre el último domingo de marzo y el último de octubre */
+function ultDom(y,m){const d=new Date(Date.UTC(y,m+1,0));return d.getUTCDate()-d.getUTCDay()}
+function inicio(m){if(!m||!m.hora)return null;const [y,mo,d]=m.fecha.split("-").map(Number),[h,mi]=m.hora.split(":").map(Number);
+  const ver=(mo>3&&mo<10)||(mo===3&&d>=ultDom(y,2))||(mo===10&&d<ultDom(y,9));return Date.UTC(y,mo-1,d,h-(ver?2:1),mi||0)}
+
+/* ---------- Tabla ---------- */
+function tabla(liga,hastaJ){const T={};liga.forEach(m=>{[m.local,m.visitante].forEach(t=>{if(t!=="DESCANSA"&&!T[t])T[t]={eq:t,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0}})});
+  liga.filter(jugado).filter(m=>hastaJ==null||m.jornada<=hastaJ).forEach(m=>{[[m.local,m.goles_local,m.goles_visitante],[m.visitante,m.goles_visitante,m.goles_local]].forEach(([t,a,b])=>{const x=T[t];x.pj++;x.gf+=a;x.gc+=b;if(a>b)x.pg++;else if(a===b)x.pe++;else x.pp++})});
+  const L=Object.values(T);L.forEach(x=>{x.pts=3*x.pg+x.pe;x.dg=x.gf-x.gc});L.sort((a,b)=>b.pts-a.pts||b.dg-a.dg||b.gf-a.gf||a.eq.localeCompare(b.eq));L.forEach((x,i)=>x.pos=i+1);return L}
+function partidosDe(liga,eq){return liga.filter(m=>jugado(m)&&(m.local===eq||m.visitante===eq)).map(m=>{const c=m.local===eq,gf=c?m.goles_local:m.goles_visitante,gc=c?m.goles_visitante:m.goles_local;return{j:m.jornada,fecha:m.fecha,rival:c?m.visitante:m.local,gf,gc,res:gf>gc?"V":gf===gc?"E":"D"}}).sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.j-b.j)}
+
+/* ---------- PV_MODELO ----------
+   Poisson: goles esperados de i contra j = exp(mu + ataque_i - defensa_j).
+   - Ataque y defensa se ajustan a la vez con todos los partidos de la liga, así que cada gol vale según el rival:
+     marcarle 8 a la peor defensa suma menos que marcarle 8 a una buena.
+   - Previo: con pocas jornadas, cada equipo empieza en la media (o en la mitad de su fuerza de la 25/26 si estaba en nuestra liga)
+     y los partidos le van separando (sigma 0,35).
+   - Forma: cada jornada pesa la mitad que la de 8 jornadas después (vida 8).
+   Backtest (prediciendo cada jornada solo con las anteriores): 25/26, favorito acierta 63%; 26/27 (J2-J6), 80%. Mejor que el cálculo sin ajustar por rival. */
+function ajustar(partidos,Jref,prior,sigma,vida){
+  const eqs=[...new Set(partidos.flatMap(m=>[m.local,m.visitante]))];prior=prior||{};
+  const att={},de={};eqs.forEach(e=>{att[e]=(prior[e]||[0,0])[0];de[e]=(prior[e]||[0,0])[1]});
+  const obs=[];partidos.forEach(m=>{const w=vida?Math.pow(.5,(Jref-1-m.jornada)/vida):1;obs.push([m.local,m.visitante,m.goles_local,w],[m.visitante,m.local,m.goles_visitante,w])});
+  let sw=0,sy=0;obs.forEach(o=>{sw+=o[3];sy+=o[2]*o[3]});let mu=Math.log(Math.max(sy/sw,.5));const lam=1/(sigma*sigma);
+  for(let it=0;it<60;it++){
+    eqs.forEach(e=>{let g=0,h=0;obs.forEach(([a,b,y,w])=>{if(a===e){const l=Math.exp(mu+att[a]-de[b]);g+=w*(y-l);h+=w*l}});
+      const pa=(prior[e]||[0,0])[0];g-=lam*(att[e]-pa);h+=lam;att[e]+=g/h;
+      g=0;h=0;obs.forEach(([a,b,y,w])=>{if(b===e){const l=Math.exp(mu+att[a]-de[b]);g-=w*(y-l);h+=w*l}});
+      const pd=(prior[e]||[0,0])[1];g-=lam*(de[e]-pd);h+=lam;de[e]+=g/h});
+    let g=0,h=0;obs.forEach(([a,b,y,w])=>{const l=Math.exp(mu+att[a]-de[b]);g+=w*(y-l);h+=w*l});mu+=g/h;
+  }
+  return{mu,att,de};
+}
+function pois(l,k){let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p}
+function modelo(){
+  const ant=ajustar(ANT.liga.filter(jugado),99,null,.4,null),prior={};
+  Object.keys(ant.att).forEach(e=>prior[e]=[ant.att[e]*.5,ant.de[e]*.5]);
+  const pas=A.liga.filter(m=>jugado(m)&&m.jornada<J);
+  const M=pas.length?ajustar(pas,J,prior,.35,8):{mu:Math.log(3),att:{},de:{}};
+  const at=e=>M.att[e]||0,df=e=>M.de[e]||0;
+  const la=Math.exp(M.mu+at(PUFF)-df(RIV)),lb=Math.exp(M.mu+at(RIV)-df(PUFF));
+  const N=16,pa=[],pb=[];for(let k=0;k<N;k++){pa.push(pois(la,k));pb.push(pois(lb,k))}
+  let v=0,e=0;const marc=[];
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const p=pa[i]*pb[j];if(i>j)v+=p;else if(i===j)e+=p;marc.push([i,j,p])}
+  marc.sort((x,y)=>y[2]-x[2]);
+  /* Goles por partido contra un rival medio (ataque) y que encajaría contra un ataque medio (defensa) */
+  const fuerza=t=>({at:Math.exp(M.mu+at(t)),de:Math.exp(M.mu-df(t))});
+  return{la,lb,v,e,d:1-v-e,marc:marc.slice(0,3),fP:fuerza(PUFF),fR:fuerza(RIV)};
+}
+
+/* ---------- Pintar ---------- */
+const pct=x=>Math.round(x*100);
+function redondeo(v,e,d){const r=[v,e,d].map(x=>x*100),f=r.map(Math.floor);let s=100-f.reduce((a,b)=>a+b,0);r.map((x,i)=>[x-f[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,s).forEach(([,i])=>f[i]++);return f}
+function cuenta(){const t=inicio(PROX);if(!t)return "";const ms=t-Date.now();
+  if(ms<=0)return ms>-75*60e3?"En juego":"Pendiente de resultado";
+  const h=Math.floor(ms/36e5),d=Math.floor(h/24),mi=Math.floor(ms%36e5/6e4);
+  if(d>=2)return `Faltan ${d} días`;if(d===1)return `Falta 1 día y ${h-24} ${plural(h-24,"hora","horas")}`;
+  return h?`Faltan ${h} h y ${mi} min`:`Faltan ${mi} min`}
+function filaCmp(lab,a,b,txtA,txtB,menorMejor){
+  const mx=Math.max(Math.abs(a),Math.abs(b),1e-9),mn=Math.max(Math.min(Math.abs(a),Math.abs(b)),1e-9);
+  const wa=menorMejor?(Math.abs(a)>0?mn/Math.abs(a)*100:100):Math.abs(a)/mx*100,wb=menorMejor?(Math.abs(b)>0?mn/Math.abs(b)*100:100):Math.abs(b)/mx*100;
+  const mejorA=menorMejor?a<b:a>b,mejorB=menorMejor?b<a:b>a;
+  return `<div class="pv-fila"><div class="t"><b class="${mejorA?"mejor":""}">${txtA}</b><span>${lab}</span><b class="${mejorB?"mejor riv":""}">${txtB}</b></div>
+   <div class="pv-bs"><i class="${mejorB?"peor":""}" style="--w:${wa}%"></i><i class="${mejorA?"peor":""}" style="--w:${wb}%"></i></div></div>`}
+function chips(ps,TAB){return `<div class="pv-chips">${ps.map(p=>{const pos=(TAB.find(x=>x.eq===p.rival)||{}).pos;return `<div class="pv-chip" data-pv-chip="J${p.j} · ${esc(corto(p.rival))} ${p.gf}-${p.gc}" title="J${p.j} ${esc(corto(p.rival))} ${p.gf}-${p.gc}"><span class="f ${p.res}">${p.res}</span><small>${pos?pos+"º":""}</small></div>`}).join("")}</div>`}
+
+function escenarios(TAB){
+  const yo=TAB.find(x=>x.eq===PUFF),ri=TAB.find(x=>x.eq===RIV);
+  const lid=TAB.find(x=>x.eq!==PUFF&&x.eq!==RIV)||TAB[0];
+  const lidJuega=A.liga.some(m=>m.jornada===J&&(m.local===lid.eq||m.visitante===lid.eq)&&m.visitante!=="DESCANSA");
+  const lidTxt=`${corto(lid.eq)}${lidJuega?"":", que descansa"}`;
+  const linea=(r,p,q)=>{const P=yo.pts+p,R=ri.pts+q;let t=`${P} puntos. `;
+    if(P>lid.pts&&P>R)t+=lidJuega?`Se pone líder a la espera de lo que haga ${corto(lid.eq)}.`:`¡Puff, líder!`;
+    else if(P===lid.pts)t+=`Igualado a puntos con ${lidTxt}.`;
+    else if(P<lid.pts)t+=`A ${lid.pts-P} ${plural(lid.pts-P,"punto","puntos")} de ${lidTxt}${lidJuega?" (si no puntúa)":""}.`;
+    if(R>P&&ri.pts<=yo.pts)t+=` ${corto(RIV)} nos adelanta.`;
+    else if(P>R&&ri.pts>=yo.pts)t+=` Adelantamos a ${corto(RIV)}.`;
+    else if(R<P&&r==="V")t+=` ${corto(RIV)} se queda a ${P-R}.`;
+    return `<div><span class="f ${r}">${r}</span><span>${t}</span></div>`};
+  return `<div class="pv-esc">${linea("V",3,0)}${linea("E",1,1)}${linea("D",0,3)}</div>`;
+}
+function nuestros(){
+  const rows=A.jugadores,tot={};rows.forEach(r=>{const t=tot[r.jugador]||(tot[r.jugador]={g:0,a:0,pj:0,g3:0});t.g+=r.goles||0;t.a+=r.asistencias||0;t.pj+=r.jugado||0});
+  const js=[...new Set(A.liga.filter(m=>jugado(m)&&(m.local===PUFF||m.visitante===PUFF)).map(m=>m.jornada))].sort((a,b)=>a-b).slice(-3);
+  rows.filter(r=>js.includes(r.jornada)).forEach(r=>{tot[r.jugador].g3+=(r.goles||0)+(r.asistencias||0)});
+  const top=k=>{const L=Object.entries(tot).filter(([,t])=>t[k]>0).sort((a,b)=>b[1][k]-a[1][k]);if(!L.length)return null;const v=L[0][1][k];return{v,q:L.filter(([,t])=>t[k]===v).map(([n])=>n)}};
+  const y=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
+  const g=top("g"),a=top("a"),f=top("g3");
+  return `<div class="pv-nuestros">
+   ${g?`<div data-adv="z1"><span>Pichichi<br><small>esta temporada</small></span><b>${esc(y(g.q))}<br><small>${g.v} ${plural(g.v,"gol","goles")}</small></b></div>`:""}
+   ${a?`<div><span>Asistente<br><small>esta temporada</small></span><b>${esc(y(a.q))}<br><small>${a.v} ${plural(a.v,"asistencia","asistencias")}</small></b></div>`:""}
+   ${f?`<div data-adv="z1"><span>El más en forma<br><small>goles y asistencias, últimos ${js.length} partidos</small></span><b>${esc(y(f.q))}<br><small>${f.v} en ${js.length} ${plural(js.length,"partido","partidos")}</small></b></div>`:""}
+  </div>`;
+}
+function hoja(){
+  if(!PROX)return `<div class="pv-cab"><div class="pv-cab-top"><span>PREVIA</span><button class="pv-x" data-pv-x aria-label="Cerrar">×</button></div><p class="pv-cuando">No quedan partidos de Puff por jugar.</p></div>`;
+  const TAB=tabla(A.liga),yo=TAB.find(x=>x.eq===PUFF),ri=TAB.find(x=>x.eq===RIV);
+  const M=modelo(),[pv,pe,pd]=redondeo(M.v,M.e,M.d);
+  const psP=partidosDe(A.liga,PUFF),psR=partidosDe(A.liga,RIV);
+  const s=(ps,f)=>ps.reduce((a,p)=>a+f(p),0);
+  const ppj=(ps,f)=>ps.length?s(ps,f)/ps.length:0;
+  const u5=ps=>ps.slice(-5),pts=p=>p.res==="V"?3:p.res==="E"?1:0;
+  const h2h=partidosDe(ANT.liga,PUFF).filter(p=>p.rival===RIV).map(p=>Object.assign({temp:"25/26"},p)).concat(psP.filter(p=>p.rival===RIV).map(p=>Object.assign({temp:"26/27"},p)));
+  const derbi=RIV==="Taifa ABC";
+  const d=new Date(PROX.fecha+"T12:00:00");
+  const fav=pv>pd?PUFF:pd>pv?RIV:null;
+  const fraseFav=!fav?"Partido de moneda al aire.":fav===PUFF?(pv>=60?"Puff sale como favorito claro.":"Puff parte con ventaja, pero sin fiarse."):(pd>=60?`${corto(RIV)} sale como favorito claro. Toca dar la sorpresa.`:`${corto(RIV)} parte con algo de ventaja. Nada que no se arregle el domingo.`);
+  return `<div class="pv-cab"><div class="pv-cab-top"><span>${derbi?"PREVIA DEL DERBI":"PREVIA"} · JORNADA ${J}</span><button class="pv-x" data-pv-x aria-label="Cerrar">×</button></div>
+   <div class="pv-duelo"><div class="pv-eq"><b>Puff FC</b><small>${yo.pos}º · ${yo.pts} ${plural(yo.pts,"punto","puntos")}</small></div><span class="pv-vs">VS</span><div class="pv-eq"><b>${esc(corto(RIV))}</b><small>${ri.pos}º · ${ri.pts} ${plural(ri.pts,"punto","puntos")}</small></div></div>
+   <p class="pv-cuando">${DIAS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1} · ${esc(PROX.hora)} · ${esc(pista(PROX.pista))}<br><span class="pv-cuenta" id="pv-cuenta">${esc(cuenta())}</span></p></div>
+  <div class="pv-in">
+   <div class="pv-box"><p class="k">El pronóstico del Diario</p><h3>${esc(fraseFav)}</h3>
+    <div class="pv-barra" role="img" aria-label="Victoria de Puff ${pv}%, empate ${pe}%, victoria de ${esc(corto(RIV))} ${pd}%"><div class="v" style="flex-grow:${pv}">${pv}%</div><div class="e" style="flex-grow:${pe}">${pe>=9?pe+"%":""}</div><div class="d" style="flex-grow:${pd}">${pd}%</div></div>
+    <div class="pv-ley"><span>Gana Puff</span><span>Empate${pe<9?" "+pe+"%":""}</span><span>Gana ${esc(corto(RIV))}</span></div>
+    <div class="pv-marc">${M.marc.map(([i,j,p])=>`<div><b>${i}-${j}</b><small>${pct(p)}%</small></div>`).join("")}</div>
+    <p class="pv-nota">Marcadores más probables (Puff primero). Goles esperados: Puff ${fmt(M.la)}, ${esc(corto(RIV))} ${fmt(M.lb)}.</p>
+    <details><summary>Cómo se calcula</summary>
+     <p>Con todos los partidos de la liga, no solo los nuestros. Cada gol vale según contra quién se mete: un 8-0 a Liatrancas, que es la peor defensa, cuenta menos que un 8-0 a uno de arriba. Y encajar contra el líder penaliza menos que encajar contra el último.</p>
+     <p>Como aún llevamos pocas jornadas, cada equipo arranca en la media de la liga (o en parte de lo que hizo la temporada pasada, si estaba en nuestra liga) y los partidos lo van moviendo. Las últimas jornadas pesan algo más que las primeras.</p>
+     <p>Probado con lo ya jugado, prediciendo cada jornada solo con las anteriores: el favorito ganó el 63% de las veces en la 25/26 y el 80% esta temporada. Orientativo. El domingo se juega igual.</p></details>
+   </div>
+   <div class="pv-box"><p class="k">Qué nos jugamos</p><h3>Así quedaría Puff</h3>${escenarios(TAB)}</div>
+   <div class="pv-box"><p class="k">Cara a cara</p><h3>Puff contra ${esc(corto(RIV))}</h3>
+    <div class="pv-cmp">
+     ${filaCmp("Puesto",yo.pos,ri.pos,yo.pos+"º",ri.pos+"º",true)}
+     ${filaCmp("Puntos",yo.pts,ri.pts,yo.pts,ri.pts)}
+     ${filaCmp("Puntos por partido",yo.pj?yo.pts/yo.pj:0,ri.pj?ri.pts/ri.pj:0,fmt(yo.pj?yo.pts/yo.pj:0,2),fmt(ri.pj?ri.pts/ri.pj:0,2))}
+     ${filaCmp("% de victorias",yo.pj?yo.pg/yo.pj:0,ri.pj?ri.pg/ri.pj:0,(yo.pj?pct(yo.pg/yo.pj):0)+"%",(ri.pj?pct(ri.pg/ri.pj):0)+"%")}
+     ${filaCmp("Goles a favor por partido",ppj(psP,p=>p.gf),ppj(psR,p=>p.gf),fmt(ppj(psP,p=>p.gf)),fmt(ppj(psR,p=>p.gf)))}
+     ${filaCmp("Goles en contra por partido",ppj(psP,p=>p.gc),ppj(psR,p=>p.gc),fmt(ppj(psP,p=>p.gc)),fmt(ppj(psR,p=>p.gc)),true)}
+     ${filaCmp("Puntos en los últimos 5",s(u5(psP),pts),s(u5(psR),pts),s(u5(psP),pts),s(u5(psR),pts))}
+     <p class="pv-sep">AJUSTADO POR RIVAL</p>
+     ${filaCmp("Metería a un rival medio",M.fP.at,M.fR.at,fmt(M.fP.at),fmt(M.fR.at))}
+     ${filaCmp("Encajaría de un rival medio",M.fP.de,M.fR.de,fmt(M.fP.de),fmt(M.fR.de),true)}
+    </div>
+    <p class="pv-nota">Goles por partido. Las dos últimas filas descuentan el calendario: quitan el efecto de haber jugado contra los de arriba o contra los de abajo.</p>
+   </div>
+   <div class="pv-box"><p class="k">Forma</p><h3>Últimos 5 partidos</h3>
+    <div class="pv-forma"><div data-l="p"><span>Puff</span><div>${chips(u5(psP),TAB)}<small class="pv-ci" id="pv-chipinfo-p"></small></div></div><div data-l="r"><span>${esc(corto(RIV))}</span><div>${chips(u5(psR),TAB)}<small class="pv-ci" id="pv-chipinfo-r"></small></div></div></div>
+    <p class="pv-nota">Debajo de cada resultado, el puesto actual del rival. Toca un resultado para ver contra quién fue.</p></div>
+   <div class="pv-box pv-h2h"><p class="k">Precedentes</p><h3>${derbi?"Historia del derbi":"Puff contra "+esc(corto(RIV))}</h3>
+    <div data-adv="z3 z4">${h2h.length?`<div class="partidos">${h2h.map(p=>`<div class="pt"><span class="j">J${p.j}</span><span class="vs"><span class="nota">${p.temp}</span></span><span class="sc">${p.gf}-${p.gc} <span class="f ${p.res}">${p.res}</span></span></div>`).join("")}</div><p class="pv-nota">Marcador desde el lado de Puff. Solo las temporadas registradas (25/26 y 26/27).</p>`:`<p class="pv-nota" style="margin:0">Nunca nos hemos cruzado. Primera vez para todo.</p>`}</div></div>
+   <div class="pv-box"><p class="k">Los nuestros</p><h3>A quién mirar el domingo</h3>${nuestros()}</div>
+   <div class="pv-btns"><button class="btn sec" data-pv-rival>Informe completo de ${esc(corto(RIV))}</button></div>
+  </div>`;
+}
+
+/* ---------- Abrir y cerrar ---------- */
+const caja=document.getElementById("pv");let reloj=null;
+function abrir(){caja.innerHTML=hoja();caja.classList.add("on");document.body.classList.add("pv-abierta");caja.scrollTop=0;
+  clearInterval(reloj);reloj=setInterval(()=>{const c=document.getElementById("pv-cuenta");if(c)c.textContent=cuenta()},30000)}
+function cerrar(){caja.classList.remove("on");document.body.classList.remove("pv-abierta");clearInterval(reloj);
+  if(location.hash==="#previa"){try{history.replaceState(null,"",location.pathname+location.search+"#portada")}catch(e){}}}
+caja.addEventListener("click",e=>{
+  const ch=e.target.closest("[data-pv-chip]");if(ch){const n=document.getElementById("pv-chipinfo-"+ch.closest(".pv-forma>div").dataset.l);if(n)n.textContent=ch.dataset.pvChip;return}
+  if(e.target.closest("[data-pv-x]")){cerrar();return}
+  if(e.target.closest("[data-pv-rival]")){cerrar();const b=document.createElement("button");b.dataset.rival=RIV;b.hidden=true;document.body.appendChild(b);b.click();b.remove()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&caja.classList.contains("on"))cerrar()});
+const porHash=()=>{if(location.hash==="#previa")abrir()};
+window.addEventListener("hashchange",porHash);porHash();
+
+/* Mini pronóstico para la caja de la portada */
+let MINI=null;
+function mini(){if(!PROX)return "";if(MINI==null){try{const M=modelo(),[v,e,d]=redondeo(M.v,M.e,M.d);
+  MINI=`<div class="pv-mini"><p class="pv-mini-k">El pronóstico del Diario</p><div class="pv-barra" role="img" aria-label="Victoria de Puff ${v}%, empate ${e}%, victoria de ${esc(corto(RIV))} ${d}%"><div class="v" style="flex-grow:${v}">${v}%</div><div class="e" style="flex-grow:${e}">${e>=9?e+"%":""}</div><div class="d" style="flex-grow:${d}">${d}%</div></div><div class="pv-ley"><span>Puff</span><span>Empate</span><span>${esc(corto(RIV))}</span></div></div>`}catch(err){MINI=""}}return MINI}
+/* El día del partido, de 12:00 (cuando llega el aviso de la previa) al inicio, la primera vez que se abre la app sale la previa */
+(function(){try{if(!PROX||location.hash==="#previa")return;let marco=true;try{marco=window.self!==window.top}catch(e){}if(marco&&!window.PUFF_BETA)return;
+  const t=inicio(PROX);if(!t)return;const [y,mo,d]=PROX.fecha.split("-").map(Number);const doce=t-((+PROX.hora.split(":")[0])-12)*36e5-(+(PROX.hora.split(":")[1]||0))*6e4;
+  const now=Date.now();if(now<doce||now>=t)return;const k="pv-auto-J"+J;if(localStorage.getItem(k))return;localStorage.setItem(k,"1");
+  setTimeout(()=>{if(!caja.classList.contains("on"))location.hash="previa"},400)}catch(e){}})();
+/* Botón en la caja "Próximo partido" de la portada (solo en la portada de la última jornada) */
+function ponerBoton(){
+  if(!PROX)return;
+  document.querySelectorAll("#v-portada .caja.puff.o3,#v-portada .caja.puff.o0").forEach(c=>{
+    if(c.querySelector(".pv-abrir"))return;const an=c.querySelector(".antetitulo");if(!an||!an.textContent.includes("Jornada "+J))return;
+    if(!c.querySelector(".pv-mini")){const m=mini();if(m){const an2=c.querySelector("dl.datos")||c.querySelector(".clave");(an2||an).insertAdjacentHTML(an2?"beforebegin":"afterend",m)}}
+    const rb=c.querySelector("[data-rival]");const p=document.createElement("p");p.className="pv-abrir";
+    p.innerHTML=`<button class="btn" type="button">Ver la previa</button>`;p.firstChild.addEventListener("click",()=>{location.hash="previa"});
+    if(rb&&rb.parentNode){rb.parentNode.replaceWith(p);p.appendChild(rb)}else c.appendChild(p)});
+}
+const vp=document.getElementById("v-portada");
+if(vp){new MutationObserver(ponerBoton).observe(vp,{childList:true,subtree:true});ponerBoton()}
 })();
 </script>
 </body>
