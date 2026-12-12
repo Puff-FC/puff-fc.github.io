@@ -1580,7 +1580,6 @@ function hoja(){
      <p>Como aún llevamos pocas jornadas, cada equipo arranca en la media de la liga (o en parte de lo que hizo la temporada pasada, si estaba en nuestra liga) y los partidos lo van moviendo. Las últimas jornadas pesan algo más que las primeras.</p>
      <p>Probado con lo ya jugado, prediciendo cada jornada solo con las anteriores: el favorito ganó el 63% de las veces en la 25/26 y el 80% esta temporada. Orientativo. El domingo se juega igual.</p></details>
    </div>
-   <div class="pv-box"><p class="k">Qué nos jugamos</p><h3>Así quedaría Puff</h3>${escenarios(TAB)}</div>
    <div class="pv-box"><p class="k">Cara a cara</p><h3>Puff contra ${esc(corto(RIV))}</h3>
     <div class="pv-cmp">
      ${filaCmp("Puesto",yo.pos,ri.pos,yo.pos+"º",ri.pos+"º",true)}
@@ -1601,6 +1600,7 @@ function hoja(){
     <p class="pv-nota">Debajo de cada resultado, el puesto actual del rival. Toca un resultado para ver contra quién fue.</p></div>
    <div class="pv-box pv-h2h"><p class="k">Precedentes</p><h3>${derbi?"Historia del derbi":"Puff contra "+esc(corto(RIV))}</h3>
     <div data-adv="z3 z4">${h2h.length?`<div class="partidos">${h2h.map(p=>`<div class="pt"><span class="j">J${p.j}</span><span class="vs"><span class="nota">${p.temp}</span></span><span class="sc">${p.gf}-${p.gc} <span class="f ${p.res}">${p.res}</span></span></div>`).join("")}</div><p class="pv-nota">Marcador desde el lado de Puff. Solo las temporadas registradas (25/26 y 26/27).</p>`:`<p class="pv-nota" style="margin:0">Nunca nos hemos cruzado. Primera vez para todo.</p>`}</div></div>
+   <div class="pv-box"><p class="k">Qué nos jugamos</p><h3>Así quedaría Puff</h3>${escenarios(TAB)}</div>
    <div class="pv-box"><p class="k">Los nuestros</p><h3>A quién mirar el domingo</h3>${nuestros()}</div>
    <div class="pv-btns"><button class="btn sec" data-pv-rival>Informe completo de ${esc(corto(RIV))}</button></div>
   </div>`;
