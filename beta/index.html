@@ -690,7 +690,7 @@ function vPuff(){
 
 let ordenJug={k:"ga",dir:-1}, jugSel=null;
 function vJugadores(){
-  const cols=[["n","Jugador"],["pos","Pos."],["pj","PJ"],["g","Goles"],["a","Asist."],["ga","G+A"],["gapp","G+A/PJ"],["ge","GE"],["gepp","GE/PJ"],["p0","Port. a 0"],["mvp","MVP"],["ta","Amar."],["tr","Rojas"]];
+  const cols=[["n","Jugador"],["pos","Pos."],["pj","PJ"],["g","Goles"],["a","Asist."],["ga","G+A"],["gapp","G+A/PJ"],["ge","GE"],["gepp","GE/PJ"],["p0","Port. a 0"],["ta","Amar."],["tr","Rojas"]];
   const L=JUG.slice().sort((x,y)=>{const k=ordenJug.k;const a=k==="n"||k==="pos"?x[k]:x.s[k],b=k==="n"||k==="pos"?y[k]:y.s[k];
     if(typeof a==="string")return ordenJug.dir*a.localeCompare(b);return ordenJug.dir*(((a==null?-1:a))-((b==null?-1:b)))||x.n.localeCompare(y.n)});
   const val=(j,k)=>{const v=k==="n"?j.n:k==="pos"?j.pos:j.s[k];if(k==="gapp"||k==="gepp")return j.s.pj?fmt(v,2):"-";if(k==="p0"||k==="ge")return fmt(v,1);return v};
@@ -738,7 +738,7 @@ function fichaJugador(n){
    <p class="nota" style="margin:6px 0 0">Dorsal ${esc(DORSAL[n]||"-")}</p></div></div>
    <div class="cifras" data-adv="z1 z6" style="margin-top:14px">
      ${esPortero(j)?cifra(fmt(s.gepp==null?null:s.gepp,2),"goles encajados por partido",p&&s.pj?deltaTxt(s.gepp,p.gepp,2,true):"")+cifra(fmt(s.p0,1),"porterías a cero"):cifra(s.g,"goles",p&&s.pj?deltaTxt(s.gpp,p.gpp,2,false,"por partido vs 25/26"):"")+cifra(s.a,"asistencias",p&&s.pj?deltaTxt(s.app,p.app,2,false,"por partido vs 25/26"):"")}
-     ${cifra(s.pj+" / "+PUFF_PS.length,"partidos jugados")}${cifra(s.mvp,"MVP")}
+     ${cifra(s.pj+" / "+PUFF_PS.length,"partidos jugados")}
    </div><div data-adv="z1 z2 z6">${comp}</div></div>
    <div class="caja"><div class="sec-tit"><h2>Con y sin ${esc(n)}</h2></div>
    <div class="tabla-wrap" data-adv="z6"><table><thead><tr><th class="izq"></th><th>PJ</th><th>V-E-D</th><th>GF</th><th>GC</th><th>Pts/PJ</th></tr></thead><tbody>
