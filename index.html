@@ -991,7 +991,7 @@ const P=[
 ["¿Quién es el máximo goleador de la historia de Puff? (temporadas 25/26 y 26/27)",["Tito","Pedro","Cañas","César"],2,"17 goles: 13 la temporada pasada y 4 esta. Tito le sigue con 12, y Pedro y César están empatados con 8."],
 ["¿Qué premio se llevó Diego en la entrega de premios de la temporada pasada?",["Costilla de Oro","Premio Morata","Estrecho de Ormuz","Como Pez en el Agua"],0,"Por la caída que marcó su temporada. Ahora es el José Mourinho de la 26/27, delantero y entrenador."],
 ["¿Cuántos puntos sacó Puff en toda la temporada 25/26 (sin la sanción que nos dejó en menos 1)?",["10","16","22","28"],1,"Esta temporada llevamos 13 en solo cinco partidos."],
-["¿Cuántos goles ha encajado Mikel esta temporada?",["3","6","9","12"],1,"Seis en tres partidos y medio, incluida la primera portería a cero de la historia del club."],
+["¿Qué le llamó Pedro a aquel árbitro que era un cabrón?",["Retrasado","Agente Especial","Hijo de p***","El de las cuotas por retraso"],1,"La historia sufrió el clásico caso del teléfono escacharrado y hemos escuchado a gente contándola como si le hubiese llamado \"Síndrome de Down\", pero claramente no fue para tanto."],
 ["En la ficha de un jugador, ¿qué emoticono indica que es el máximo asistente del equipo?",["⚽","🎯","🧤","🟨"],1,"⚽ es el máximo goleador, 🧤 el que menos encaja y 🟨 el que más tarjetas ve."],
 ["¿Quién es el único jugador de Puff con dos hat-tricks? (temporadas 25/26 y 26/27)",["Cañas","César","Travis","Tito"],3,"Uno contra Pasos Gigantes en la 25/26 y otro contra Liatrancas este año."],
 ["¿Quién es el jugador con más partidos de la historia de Puff? (temporadas 25/26 y 26/27)",["Gabri","Pedro","Claudio","Cañas"],0,"23 partidos. Claudio le sigue con 19."],
@@ -1027,7 +1027,7 @@ const sigTxt=()=>st.dia<24?`La casilla ${st.dia+1} se abre mañana a las 8:00.`:
 st.dia=calcDia();
 st.real=calcReal();
 /* Tapa en la app el dato que pregunta la casilla del día, de 8:00 a 8:00 (hora de Madrid). Quien ya la ha respondido en este móvil lo ve destapado. */
-const ZONAS={3:"z4",4:"z1",5:"z2",6:"z3",9:"z4",10:"z1",11:"z1",12:"z5",15:"z3",16:"z6",17:"z7",24:"z3"};
+const ZONAS={3:"z4",4:"z1",5:"z2",6:"z3",9:"z4",10:"z1",11:"z1",12:"z5",15:"z3",17:"z7",24:"z3"};
 function tapar(){const r=calcReal(),z=r>=1&&r<=24&&st.resp[r]===undefined?ZONAS[r]:null,H=hoyMad()[3];
   for(let i=1;i<=7;i++)document.body.classList.toggle("adv-z"+i,z==="z"+i);
   document.documentElement.style.setProperty("--adv-txt",JSON.stringify("🎄 Oculto por el Adviento hasta "+(H<HORA?"hoy":"mañana")+" a las 8:00"));}
