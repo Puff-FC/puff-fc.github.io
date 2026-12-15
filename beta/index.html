@@ -2107,5 +2107,143 @@ const vp=document.getElementById("v-portada");
 if(vp){new MutationObserver(ponerBoton).observe(vp,{childList:true,subtree:true});ponerBoton()}
 })();
 </script>
+<!-- TRINEO (solo beta, prueba 15/12/2026): revelado del cromo del campeón del Adviento. El trineo da dos vueltas al cromo, en la tercera se cierra sobre él y el cromo gira muchas veces hasta quedar de cara. Se abre con el botón de Jugadores o con #campeon. -->
+<style>
+#tr{position:fixed;inset:0;z-index:80;display:none;overflow:hidden;background:radial-gradient(120% 80% at 50% 30%,#13284d 0%,#081329 55%,#03070f 100%);color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
+#tr.on{display:block}
+#tr .tr-x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:9;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px}
+#tr .tr-luna{position:absolute;top:9%;right:14%;width:34px;height:34px;border-radius:50%;box-shadow:9px -5px 0 0 #f4e6b8;transform:rotate(-20deg);opacity:.85}
+#tr .tr-nieve i{position:absolute;top:-10px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.7;animation:trCae linear infinite}
+@keyframes trCae{to{transform:translate3d(var(--dx,20px),110vh,0)}}
+#tr canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tr .tr-c1{z-index:1}#tr .tr-c2{z-index:5}
+#tr .tr-esc{position:absolute;inset:0;perspective:1100px;z-index:3}
+#tr .tr-carta{position:absolute;left:50%;top:30%;width:var(--W);aspect-ratio:1344/1808;margin-left:calc(var(--W)/-2);transform-style:preserve-3d;will-change:transform}
+#tr .tr-cara{position:absolute;inset:0;border-radius:4.5%/3.3%;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 18px 44px rgba(0,0,0,.6)}
+#tr .tr-cara img{width:100%;height:100%;display:block;object-fit:cover}
+#tr .tr-dorso{transform:rotateY(180deg);background:repeating-linear-gradient(90deg,#1d4fb8 0 7px,#0a0d14 7px 14px);display:flex;align-items:center;justify-content:center}
+#tr .tr-dorso::before{content:"";position:absolute;inset:5%;border:2px solid rgba(255,255,255,.85);border-radius:3%}
+#tr .tr-dorso span{position:relative;background:#0a0d14;padding:10px 14px 8px;border:2px solid #fff;font:700 calc(var(--W)*.13)/1 "Oswald",Impact,sans-serif;letter-spacing:2px;text-align:center}
+#tr .tr-dorso small{display:block;font-size:.32em;letter-spacing:3px;margin-top:6px;opacity:.85}
+#tr .tr-brillo{position:absolute;inset:-14%;border-radius:20px;background:radial-gradient(closest-side,rgba(255,214,102,.55),transparent);opacity:0;transform:translateZ(-1px);transition:opacity .6s}
+#tr.fin .tr-brillo{opacity:1}
+#tr .tr-trineo{position:absolute;left:0;top:0;width:var(--S);z-index:2;will-change:transform;filter:drop-shadow(0 0 6px rgba(255,220,140,.55))}
+#tr .tr-flash{position:absolute;inset:0;z-index:6;background:#fff;opacity:0;pointer-events:none}
+#tr .tr-txt{position:absolute;left:0;right:0;bottom:calc(7% + env(safe-area-inset-bottom));z-index:7;text-align:center;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
+#tr.fin .tr-txt{opacity:1;transform:none}
+#tr .tr-txt p{margin:0;font:600 12.5px/1.2 var(--f-texto);letter-spacing:.18em;color:#ffd166}
+#tr .tr-txt h2{margin:6px 0 14px;font:700 30px/1 "Oswald",Impact,sans-serif;letter-spacing:.02em;color:#fff}
+#tr .tr-txt button{border:0;border-radius:980px;padding:10px 18px;margin:0 4px;font:600 15px var(--f-texto);background:#fff;color:#0b4fae}
+#tr .tr-txt button.sec{background:rgba(255,255,255,.14);color:#fff}
+#tr .tr-pista{position:absolute;left:0;right:0;bottom:calc(3% + env(safe-area-inset-bottom));z-index:7;text-align:center;font:500 12px var(--f-texto);opacity:.5}
+#tr.fin .tr-pista{display:none}
+.tr-entrada{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:12px 14px;border:0;border-radius:16px;background:linear-gradient(135deg,#0b4fae,#0d1420);color:#fff;text-align:left;font:inherit;box-shadow:0 6px 20px rgba(11,79,174,.25)}
+.tr-entrada b{display:block;font-size:16px}.tr-entrada small{opacity:.8;font-size:12.5px}
+.tr-entrada .tr-ic{font-size:26px}.tr-entrada .tr-fl{margin-left:auto;font-size:22px;opacity:.7}
+</style>
+<script>
+(function(){
+if(!window.PUFF_BETA)return;
+const CROMO={img:"adviento/campeon-prueba.jpg?v=1",nombre:"César"};
+/* Trineo de Papá Noel con dos renos, mirando a la derecha */
+const RENO=(x,y,lider)=>`<g transform="translate(${x} ${y})"><g stroke="#7a4b22" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M27 25l8 6M25 26l5 9M9 25l-8 5M11 26l-5 9"/></g><ellipse cx="18" cy="21" rx="13.5" ry="6.5" fill="#8a5a2b"/><path d="M26 18l6-10 5 1-4 12z" fill="#8a5a2b"/><ellipse cx="37" cy="9" rx="5.6" ry="3.4" fill="#8a5a2b"/><path d="M5 18l-4-3" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/><g stroke="#d9b27a" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="M33 6l-3-6M31.5 3l-4-1.5M37 6l2-6M38 3l3.5-1"/></g><circle cx="${lider?43:42.5}" cy="9.6" r="${lider?2.2:1.4}" fill="${lider?"#ff3b3b":"#3a2412"}"/>${lider?`<circle cx="43" cy="9.6" r="5" fill="#ff3b3b" opacity=".25"/>`:""}</g>`;
+const SVG=`<svg viewBox="0 0 200 70" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<path d="M52 23Q78 32 92 22M100 22Q122 29 141 18" stroke="#f1c25b" stroke-width="1.1" fill="none"/>
+${RENO(88,14,false)}${RENO(138,8,true)}
+<circle cx="17" cy="27" r="9.5" fill="#a8772e"/><path d="M12 19q5-5 10 0" stroke="#7a5420" stroke-width="2" fill="none"/>
+<ellipse cx="35" cy="27" rx="11" ry="10" fill="#d62f2f"/><rect x="25" y="28" width="20" height="3" fill="#1d1d1f"/><rect x="33" y="27.5" width="4" height="4" fill="#f1c25b"/>
+<path d="M44 24l9-2" stroke="#d62f2f" stroke-width="4" stroke-linecap="round"/><circle cx="53.5" cy="22" r="2.2" fill="#fff"/>
+<circle cx="37" cy="12" r="6" fill="#f2c9a5"/><path d="M31 13q6 13 12 0z" fill="#fff"/>
+<path d="M30.5 9.5Q36-1 44 4q4 2 6 7" fill="#d62f2f"/><circle cx="50" cy="11.5" r="2.4" fill="#fff"/><rect x="30" y="8.5" width="14" height="3" rx="1.5" fill="#fff"/>
+<path d="M5 31Q3 50 19 52L58 52Q66 52 68 44L71 31Q61 37 47 35L20 35Q12 35 5 31Z" fill="#c8202a" stroke="#f1c25b" stroke-width="1.6"/>
+<path d="M68 44Q77 40 75 31" stroke="#f1c25b" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M14 52l-2 8M50 52v8" stroke="#f1c25b" stroke-width="2"/><path d="M1 60h62q11 0 13-8" stroke="#f1c25b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+</svg>`;
+
+const tr=document.createElement("div");tr.id="tr";tr.setAttribute("role","dialog");tr.setAttribute("aria-label","Cromo del campeón");
+let nieve="";for(let i=0;i<40;i++)nieve+=`<i style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*14}s;--dx:${Math.round(Math.random()*60-30)}px;opacity:${.3+Math.random()*.6};width:${2+Math.random()*3}px;height:${2+Math.random()*3}px"></i>`;
+tr.innerHTML=`<div class="tr-luna"></div><div class="tr-nieve">${nieve}</div><canvas class="tr-c1"></canvas>
+<div class="tr-esc"><div class="tr-carta"><div class="tr-brillo"></div><div class="tr-cara tr-dorso"><span>PUFF<small>26/27</small></span></div><div class="tr-cara tr-frente"><img alt="Cromo del campeón" src="${CROMO.img}"></div></div><div class="tr-trineo">${SVG}</div></div>
+<canvas class="tr-c2"></canvas><div class="tr-flash"></div>
+<div class="tr-txt"><p>CAMPEÓN DEL ADVIENTO 2026</p><h2>${CROMO.nombre}</h2><button data-tr-otra>Otra vez</button><button class="sec" data-tr-cerrar>Cerrar</button></div>
+<p class="tr-pista">Toca para saltar</p><button class="tr-x" data-tr-cerrar aria-label="Cerrar">✕</button>`;
+document.body.appendChild(tr);
+const carta=tr.querySelector(".tr-carta"),trineo=tr.querySelector(".tr-trineo"),flash=tr.querySelector(".tr-flash");
+const cv=[tr.querySelector(".tr-c1"),tr.querySelector(".tr-c2")],cx=cv.map(c=>c.getContext("2d"));
+let W=0,H=0,CW=0,CH=0,S=0,dpr=1,P=[[],[]],t0=0,raf=0,salto=false,acabado=false;
+
+function medir(){
+  W=innerWidth;H=innerHeight;dpr=Math.min(2,devicePixelRatio||1);
+  CW=Math.min(W*.6,H*.4,320);CH=CW*1808/1344;S=CW*.8;
+  tr.style.setProperty("--W",CW+"px");tr.style.setProperty("--S",S+"px");
+  cv.forEach(c=>{c.width=W*dpr;c.height=H*dpr});cx.forEach(c=>c.setTransform(dpr,0,0,dpr,0,0));
+}
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const eIO=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const eOut4=x=>1-Math.pow(1-x,4);
+const eIn=x=>x*x;
+/* Tiempos (segundos) */
+const T_VUELTAS=.6,T_CIERRE=4.2,T_SALE=6.1,T_GIRO=4.5,T_FIN=7.3;
+let pAnt=null;
+function chispa(capa,x,y,n,fuerza,oro){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=Math.random()*fuerza;P[capa].push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(fuerza>2?1:0),v:1,r:.8+Math.random()*2.2,c:oro?"255,209,102":(Math.random()<.5?"255,255,255":"255,224,150")})}}
+function pintarP(dt){P.forEach((L,k)=>{const g=cx[k];g.clearRect(0,0,W,H);for(let i=L.length-1;i>=0;i--){const p=L[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.02;p.v-=dt*1.1;if(p.v<=0){L.splice(i,1);continue}g.globalAlpha=p.v;g.fillStyle=`rgba(${p.c},1)`;g.beginPath();g.arc(p.x,p.y,p.r*p.v,0,7);g.fill()}g.globalAlpha=1})}
+let tAnt=0;
+function cuadro(now){
+  let t=(now-t0)/1000;if(salto)t=Math.max(t,T_FIN);
+  const dt=Math.min(.05,(now-tAnt)/1000||.016);tAnt=now;
+  const ccx=W/2,ccy=H*.30+CH/2;
+  /* Cromo: flota boca abajo y gira al final */
+  let rot=180,esc=1;
+  if(t>=T_GIRO){const v=cl((t-T_GIRO)/(T_FIN-T_GIRO));rot=180+(2160-180)*eOut4(v);esc=1+.08*Math.sin(Math.PI*v)}
+  const flot=t<T_GIRO?Math.sin(t*2.2)*4:0;
+  carta.style.transform=`translateY(${flot}px) rotateY(${rot}deg) scale(${esc})`;
+  /* Trineo: dos vueltas en óvalo, la tercera se cierra sobre el cromo y después sale volando */
+  let x,y,sc=1,op=1,front=true,ang=0,activo=t>=T_VUELTAS&&t<T_SALE+.8;
+  if(activo){
+    let th,r=1;
+    if(t<T_CIERRE){const u=(t-T_VUELTAS)/(T_CIERRE-T_VUELTAS);th=Math.PI+4*Math.PI*(u<.12?u*u/.24:u-.06)/0.94}
+    else{const u=cl((t-T_CIERRE)/(T_SALE-T_CIERRE));th=5*Math.PI+3*Math.PI*eIn(u)+2.2*Math.PI*u;r=1-.5*eIO(u)}
+    const rx=(CW/2+S*.42)*r,ry=CH*.2*Math.max(r,.7);
+    x=ccx+rx*Math.cos(th);y=ccy+ry*Math.sin(th)-CH*.06;
+    front=Math.sin(th)>0;sc=front?1.08:.72;op=front?1:.8;
+    if(t>=T_SALE){const u=cl((t-T_SALE)/.8);x+=(W*.9)*eIn(u);y-=(H*.7)*eIn(u);sc*=1-.3*u;front=true;op=1-u*.3}
+    if(t<T_VUELTAS+.35)op*=cl((t-T_VUELTAS)/.35);
+    const dx=pAnt?x-pAnt[0]:1,dy=pAnt?y-pAnt[1]:0;pAnt=[x,y];
+    ang=Math.atan2(dy,Math.abs(dx)||.001)*180/Math.PI*.6;
+    const flip=dx<0?-1:1;
+    trineo.style.opacity=op;trineo.style.zIndex=front?4:1;
+    trineo.style.transform=`translate(${x-S/2}px,${y-S*.18}px) scale(${flip*sc},${sc}) rotate(${flip*ang}deg)`;
+    if(!salto){const cola=[x-flip*S*.48*sc,y+S*.1*sc];chispa(front?1:0,cola[0],cola[1],2,.6,false)}
+  }else{trineo.style.opacity=0;pAnt=null}
+  /* Destello y fin */
+  if(t>=T_FIN&&!acabado){acabado=true;tr.classList.add("fin");
+    const b=carta.getBoundingClientRect();for(let k=0;k<3;k++)chispa(1,b.left+b.width/2,b.top+b.height/2,40,5+k,true);try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}}
+  flash.style.opacity=t>=T_FIN?Math.max(0,.85*(1-(t-T_FIN)/.6)):0;
+  pintarP(dt);
+  if(!acabado||t<T_FIN+1||P[0].length||P[1].length)raf=requestAnimationFrame(cuadro);
+}
+function empezar(){
+  cancelAnimationFrame(raf);medir();P=[[],[]];salto=false;acabado=false;pAnt=null;tr.classList.remove("fin");
+  tr.classList.add("on");document.body.style.overflow="hidden";
+  const img=tr.querySelector(".tr-frente img");
+  const go=()=>{t0=performance.now();tAnt=t0;raf=requestAnimationFrame(cuadro)};
+  if(img.complete)go();else{img.onload=go;img.onerror=go}
+}
+function cerrar(){cancelAnimationFrame(raf);tr.classList.remove("on","fin");document.body.style.overflow="";if(location.hash==="#campeon")history.replaceState(null,"",location.pathname+location.search)}
+tr.addEventListener("click",e=>{if(e.target.closest("[data-tr-cerrar]")){cerrar();return}if(e.target.closest("[data-tr-otra]")){empezar();return}if(!acabado)salto=true});
+addEventListener("resize",()=>{if(tr.classList.contains("on"))medir()});
+/* Entrada en Jugadores (solo beta) */
+const vj=document.getElementById("v-jugadores");
+function entrada(){if(!vj||vj.querySelector(".tr-entrada"))return;
+  const h=`<button class="tr-entrada" data-tr-abrir><span class="tr-ic">🛷</span><span><b>El cromo del campeón</b><small>Prueba de la beta · animación del trineo</small></span><span class="tr-fl">›</span></button>`;
+  const a=vj.querySelector(".po-entrada")||vj.querySelector(".album-entrada");if(a)a.insertAdjacentHTML("afterend",h);else vj.insertAdjacentHTML("afterbegin",h)}
+if(vj){new MutationObserver(entrada).observe(vj,{childList:true});entrada()}
+document.addEventListener("click",e=>{if(e.target.closest("[data-tr-abrir]"))empezar()});
+if(location.hash==="#campeon")setTimeout(empezar,300);
+addEventListener("hashchange",()=>{if(location.hash==="#campeon")empezar()});
+window.PUFF_TRINEO=empezar;
+})();
+</script>
+
 </body>
 </html>
