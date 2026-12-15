@@ -630,7 +630,7 @@ function vPortada(){
   ${DESC?`<article class="caja puff o3"><span class="sello">Puff FC</span>${ASI}</article>`:""}
   <div class="grid g3 o4">
     <div class="caja puff" data-adv="z1"><span class="sello">Puff FC</span><p class="antetitulo">Pichichi</p><h3>${gol?esc(yJoin(gol.quien))+", "+gol.v+" "+plural(gol.v,"gol","goles"):"Sin goles todavía"}</h3><p class="nota">${gol&&gol.quien.length>1?"Empate en lo más alto. Habrá que desempatar en el bar.":"El que más la mete del equipo."}</p></div>
-    <div class="caja puff"><span class="sello">Puff FC</span><p class="antetitulo">El asistente</p><h3>${asi?esc(yJoin(asi.quien))+", "+asi.v+" "+plural(asi.v,"asistencia","asistencias"):"Sin asistencias todavía"}</h3><p class="nota">Pases de gol que alguien tendrá que agradecer.</p></div>
+    <div class="caja puff" data-adv="z1"><span class="sello">Puff FC</span><p class="antetitulo">El asistente</p><h3>${asi?esc(yJoin(asi.quien))+", "+asi.v+" "+plural(asi.v,"asistencia","asistencias"):"Sin asistencias todavía"}</h3><p class="nota">Pases de gol que alguien tendrá que agradecer.</p></div>
     <div class="caja puff" data-adv="z6"><span class="sello">Puff FC</span><p class="antetitulo">Bajo palos</p><h3>${muro?esc(muro.n)+": "+fmt(muro.s.gepp)+" goles encajados por partido":"Sin datos de portería"}</h3><p class="nota">${muro?`${fmt(muro.s.partes)} ${plural(muro.s.partes,"partido","partidos")} en portería (las partes cuentan como medio partido).`:""}</p></div>
   </div>
   <div class="caja o7"><div class="sec-tit"><h2>La liga tras la jornada ${ULT_J}</h2></div>
@@ -654,7 +654,7 @@ function rankingHTML(){
   const por=JUG.filter(j=>j.s.pj>=MINPJ&&j.s.gepp!=null).sort((a,b)=>a.s.gepp-b.s.gepp||b.s.pj-a.s.pj||a.n.localeCompare(b.n)).slice(0,5);
   const ranking=`<div class="grid g3" style="margin-bottom:16px">
    <div class="caja puff" data-adv="z1"><span class="sello">Puff FC</span><p class="antetitulo">Máximos goleadores</p>${rank(gol,[["Goles",j=>j.s.g],["PJ",j=>j.s.pj],["G/PJ",j=>fmt(j.s.gpp,2)]],"Sin goles todavía.")}</div>
-   <div class="caja puff"><span class="sello">Puff FC</span><p class="antetitulo">Máximos asistentes</p>${rank(asi,[["Asist.",j=>j.s.a],["PJ",j=>j.s.pj],["A/PJ",j=>fmt(j.s.app,2)]],"Sin asistencias todavía.")}</div>
+   <div class="caja puff" data-adv="z1"><span class="sello">Puff FC</span><p class="antetitulo">Máximos asistentes</p>${rank(asi,[["Asist.",j=>j.s.a],["PJ",j=>j.s.pj],["A/PJ",j=>fmt(j.s.app,2)]],"Sin asistencias todavía.")}</div>
    <div class="caja puff" data-adv="z6"><span class="sello">Puff FC</span><p class="antetitulo">Menos goles encajados por partido</p>${rank(por,[["GE/PJ",j=>fmt(j.s.gepp,2)],["PJ",j=>j.s.pj],["GE",j=>fmt(j.s.ge)]],"Sin datos todavía.")}<p class="nota" style="margin:8px 0 0">Goles que entran con el jugador en pista, menos es mejor. Mínimo ${MINPJ} partidos. A los porteros solo se les cuentan los de sus partes y el ratio va por partido completo en portería.</p></div>
   </div>`;
   return ranking;
@@ -1005,7 +1005,7 @@ const P=[
 ["¿Qué premio se llevó Diego en la entrega de premios de la temporada pasada?",["Costilla de Oro","Premio Morata","Estrecho de Ormuz","Como Pez en el Agua"],0,"Por la caída que marcó su temporada. Ahora es el José Mourinho de la 26/27, delantero y entrenador."],
 ["¿Cuántos puntos sacó Puff en toda la temporada 25/26 (sin la sanción que nos dejó en menos 1)?",["10","16","22","28"],1,"Esta temporada ya llevamos 16 en solo seis partidos: los mismos que en toda la temporada pasada."],
 ["¿Quién es el jugador con más partidos de la historia de Puff? (temporadas 25/26 y 26/27)",["Pedro","Gabri","Claudio","Cañas"],1,"24 partidos. Claudio le sigue con 20 y Cañas con 19."],
-["En la ficha de un jugador, ¿qué emoticono indica que es el máximo asistente del equipo?",["⚽","🎯","🧤","🟨"],1,"⚽ es el máximo goleador, 🧤 el que menos encaja y 🟨 el que más tarjetas ve."],
+["¿Quién es el máximo asistente de Puff esta temporada?",["Travis","Pedro","Gabri","Cañas"],1,"6 asistencias sin haber marcado todavía ningún gol. Travis le sigue con 4."],
 ["¿Quién es el único jugador de Puff con dos hat-tricks? (temporadas 25/26 y 26/27)",["Cañas","César","Travis","Tito"],3,"Uno contra Pasos Gigantes en la 25/26 y otro contra Liatrancas este año."],
 ["¿Cuántas victorias sacó Puff la temporada pasada contra los cinco primeros de la liga?",["Ninguna","1","2","3"],0,"Ninguna: 2 empates y 8 derrotas. En la presentación de fin de temporada lo bautizamos como \"alergia a la victoria\"."],
 ["¿Sobre qué iba la primera pregunta del calendario?",["Los MVP de la temporada pasada","El primer derbi contra Taifa","El poleo menta de Fran","El resultado del Mejiyouns-Puff"],3,"La casilla 1 preguntaba qué resultado publicó la web de la liga. El equipo legal hizo su trabajo y nos quedamos con el 3-4."],
@@ -1040,7 +1040,7 @@ const sigTxt=()=>st.dia<24?`La casilla ${st.dia+1} se abre mañana a las 8:00.`:
 st.dia=calcDia();
 st.real=calcReal();
 /* Tapa en la app el dato que pregunta la casilla del día, de 8:00 a 8:00 (hora de Madrid). Quien ya la ha respondido en este móvil lo ve destapado. */
-const ZONAS={3:"z4",4:"z1",5:"z2",6:"z3",9:"z4",10:"z1",11:"z1",12:"z5",15:"z3",17:"z7",24:"z3"};
+const ZONAS={3:"z4",4:"z1",5:"z2",6:"z3",9:"z4",10:"z1",11:"z1",12:"z5",15:"z3",17:"z1",24:"z3"};
 function tapar(){const r=calcReal(),z=r>=1&&r<=24&&st.resp[r]===undefined?ZONAS[r]:null,H=hoyMad()[3];
   for(let i=1;i<=7;i++)document.body.classList.toggle("adv-z"+i,z==="z"+i);
   document.documentElement.style.setProperty("--adv-txt",JSON.stringify("🎄 Oculto por el Adviento hasta "+(H<HORA?"hoy":"mañana")+" a las 8:00"));}
