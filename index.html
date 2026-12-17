@@ -1777,5 +1777,39 @@ addEventListener("hashchange",()=>{if(location.hash==="#album-pronto")empezar()}
 window.PUFF_ANUNCIO=empezar;
 })();
 </script>
+<!-- ÁLBUM PRÓXIMAMENTE (17/12/2026): tarjeta del Álbum Puff arriba de Jugadores, cerrada con candado. Al tocarla tiembla y dice que aún no se puede abrir. Cuando se lance el álbum, quitar este bloque y poner el ÁLBUM de la beta. -->
+<style>
+.album-cerrado{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:14px 16px;border:0;border-radius:18px;background:linear-gradient(135deg,#0d1420,#16305e);color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(13,20,32,.25);position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.album-cerrado::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);background-size:250% 100%;animation:acBarrido 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes acBarrido{0%{background-position:150% 0}60%,100%{background-position:-50% 0}}
+.album-cerrado .ac-mini{position:relative;width:62px;height:62px;flex:0 0 auto}
+.album-cerrado .ac-mini i{position:absolute;width:38px;height:53px;border-radius:4px;background:repeating-linear-gradient(90deg,#1d4fb8 0 4px,#0a0d14 4px 8px);box-shadow:0 3px 8px rgba(0,0,0,.45);outline:1px solid rgba(255,255,255,.5);outline-offset:-4px}
+.album-cerrado .ac-mini i:nth-child(1){left:0;top:6px;transform:rotate(-12deg)}
+.album-cerrado .ac-mini i:nth-child(2){left:12px;top:0;z-index:1}
+.album-cerrado .ac-mini i:nth-child(3){left:24px;top:6px;transform:rotate(12deg);z-index:2}
+.album-cerrado b{display:block;font-size:17px}
+.album-cerrado small{display:block;font-size:14px;margin-top:2px;color:#ffd166;letter-spacing:.06em}
+.album-cerrado .ac-candado{margin-left:auto;font-size:22px;opacity:.85;display:inline-block}
+.album-cerrado.no{animation:acNo .5s cubic-bezier(.36,.07,.19,.97)}
+.album-cerrado.no .ac-candado{animation:acCandado .5s ease-in-out}
+@keyframes acNo{15%{transform:translateX(-8px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(4px)}75%{transform:translateX(-2px)}100%{transform:none}}
+@keyframes acCandado{25%{transform:rotate(-18deg) scale(1.2)}50%{transform:rotate(14deg) scale(1.2)}75%{transform:rotate(-8deg)}100%{transform:none}}
+</style>
+<script>
+(function(){
+const v=document.getElementById("v-jugadores");if(!v)return;
+const TXT="Próximamente";
+function poner(){if(v.querySelector(".album-cerrado"))return;
+  v.insertAdjacentHTML("afterbegin",`<button class="album-cerrado" aria-label="Álbum Puff, próximamente"><span class="ac-mini"><i></i><i></i><i></i></span><span><b>Álbum Puff</b><small>${TXT}</small></span><span class="ac-candado">🔒</span></button>`)}
+new MutationObserver(poner).observe(v,{childList:true});poner();
+let t=null;
+document.addEventListener("click",e=>{const b=e.target.closest(".album-cerrado");if(!b)return;
+  b.classList.remove("no");void b.offsetWidth;b.classList.add("no");
+  try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}
+  const s=b.querySelector("small");s.textContent="Todavía no se puede abrir";
+  clearTimeout(t);t=setTimeout(()=>{s.textContent=TXT;b.classList.remove("no")},2200)});
+})();
+</script>
+
 </body>
 </html>
