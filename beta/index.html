@@ -1272,7 +1272,7 @@ let DT={actual:{jugadores:[],plantilla:[]},anterior:{jugadores:[]}};
 try{DT=JSON.parse(document.getElementById("datos").textContent)}catch(e){}
 const FRASES={/* nombre: "frase" (las escribe Pedro) */};
 const GALA={"César":"Premio Estrecho de Ormuz","Cañas":"Premio Estrecho de Ormuz","Alberto":"Premio al Presidente Vitalicio","Tito":"Premio Morata","Gabri":"Premio Marcar Mata","Juan":"Premio Como Pez en el Agua","Pedro":"Premio Moneyball","Diego":"Premio Costilla de Oro","Claudio":"Premio Haram Ball","Travis":"Rookie del Año"};
-const EXTRA={"Pedro":[["🏅","MVP de la temporada 25/26"]]};
+const EXTRA={"Pedro":[["🏅","MVP de la temporada 25/26"]],"Manu":[["🏡","El hijo pródigo: vuelve tras un año fuera (estuvo en la 24/25)"]]};
 const F_NUEVA=DT.actual.jugadores||[],F_VIEJA=DT.anterior.jugadores||[],F_TODO=F_VIEJA.concat(F_NUEVA);
 const POS={};(DT.actual.plantilla||[]).forEach(p=>POS[p.jugador]=p.posicion);
 const nn=x=>+x||0;
