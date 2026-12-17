@@ -2245,14 +2245,18 @@ window.PUFF_TRINEO=empezar;
 })();
 </script>
 
-<!-- ANUNCIO ÁLBUM (solo beta, prueba 17/12/2026): al abrir la app, una vez por móvil. Primero "PRÓXIMAMENTE…" a oscuras; después el álbum cae y golpea la pantalla (sacudida, destello, onda y vibración donde el móvil la deja), asoman los cromos y sale "EL ÁLBUM". Dura unos 9 segundos y no se puede quitar hasta el final. Se vuelve a ver con #album-pronto o con el botón de Jugadores (solo beta). -->
+<!-- ANUNCIO ÁLBUM (solo beta, prueba 17/12/2026): al abrir la app, una vez por móvil. Primero "PRÓXIMAMENTE…" a oscuras; después el álbum cae y golpea la pantalla (sacudida, destello, onda y vibración donde el móvil la deja), asoman los cromos y sale "EL ÁLBUM". Dura unos 12 segundos y no se puede quitar hasta el final. Se vuelve a ver con #album-pronto o con el botón de Jugadores (solo beta). -->
 <style>
 #ap{position:fixed;inset:0;z-index:95;display:none;overflow:hidden;background:radial-gradient(90% 60% at 50% 42%,#1a3a7a 0,#0a1224 58%,#05080f 100%);color:#fff;-webkit-user-select:none;user-select:none;touch-action:none;opacity:0;transition:opacity .45s ease}
 #ap.on{display:block}
 #ap.ver{opacity:1}
 #ap.sale{opacity:0;transition:opacity .6s ease .35s}
 #ap .ap-osc{position:absolute;inset:0;background:#03060c;transition:opacity .7s;z-index:0}
-#ap.cae .ap-osc{opacity:0}
+#ap.revela .ap-osc{opacity:0}
+#ap .ap-luz{position:absolute;left:50%;top:-30%;width:140vw;height:70vh;margin-left:-70vw;border-radius:50%;background:radial-gradient(closest-side,rgba(120,170,255,.35),transparent);opacity:0;transition:opacity 1.6s ease-in;z-index:1}
+#ap.tension .ap-luz{opacity:1}#ap.revela .ap-luz{opacity:0;transition:opacity .4s}
+#ap.retumba .ap-todo{animation:apRetumba .11s linear infinite}
+@keyframes apRetumba{25%{transform:translate(1.5px,-1px)}50%{transform:translate(-1.5px,1px)}75%{transform:translate(1px,1.5px)}}
 #ap .ap-todo{position:absolute;inset:0;z-index:1}
 #ap.golpe .ap-todo{animation:apTiembla .65s cubic-bezier(.36,.07,.19,.97)}
 @keyframes apTiembla{10%{transform:translate(-12px,8px) rotate(-1.2deg)}20%{transform:translate(11px,-9px) rotate(1deg)}30%{transform:translate(-9px,-6px) rotate(-.8deg)}40%{transform:translate(8px,7px) rotate(.6deg)}55%{transform:translate(-5px,3px)}70%{transform:translate(3px,-2px)}85%{transform:translate(-1px,1px)}100%{transform:none}}
@@ -2266,11 +2270,12 @@ window.PUFF_TRINEO=empezar;
 @keyframes apPunto{50%{opacity:.25}}
 #ap .ap-prox small{display:block;margin-top:14px;font:600 12px/1 -apple-system,BlinkMacSystemFont,var(--f-texto),sans-serif;letter-spacing:.4em;color:#ffd166;opacity:0;transition:opacity .6s .9s}
 #ap.prox .ap-prox small{opacity:.9}
-#ap.cae .ap-prox{opacity:0;transform:translateY(-50%) scale(1.15)}
+#ap .ap-prox{transition:opacity .9s,transform 1.2s}
+#ap.fuera .ap-prox{opacity:0;transform:translateY(-50%) scale(1.12)}
 /* Escena del álbum */
 #ap .ap-escena{position:absolute;left:50%;top:40%;width:var(--W);aspect-ratio:3/4;margin-left:calc(var(--W)/-2);transform:translateY(-50%);z-index:2}
 #ap .ap-mueve{position:absolute;inset:0;transform:translateY(-130vh) rotate(-9deg) scale(1.35);opacity:0}
-#ap.cae .ap-mueve{opacity:1;transform:none;transition:transform 1.25s cubic-bezier(.6,0,.9,.4),opacity .2s}
+#ap.cae .ap-mueve{opacity:1;transform:none;transition:transform 1.7s cubic-bezier(.62,0,.92,.38),opacity .2s}
 #ap.sale .ap-mueve{transform:translateY(130vh) rotate(12deg);transition:transform .7s cubic-bezier(.55,0,.9,.45)}
 #ap .ap-flota{position:absolute;inset:0}
 #ap.golpe .ap-flota{animation:apAplasta .5s ease-out}
@@ -2325,12 +2330,12 @@ window.PUFF_TRINEO=empezar;
 if(!window.PUFF_BETA)return;
 const K="album-pronto-v2";               // una vez por móvil
 // ms. No se puede quitar hasta el final.
-const T={prox:300,cae:2700,golpe:3950,abanico:4300,t2:4550,brilla:4900,sale:8400,fin:9400};
+const T={prox:400,fuera:3900,tension:4200,cae:4500,retumba:5300,golpe:6200,abanico:6550,t2:6850,brilla:7250,sale:11500,fin:12500};
 const PAL="PRÓXIMAMENTE";
-const letras=[...PAL].map((c,i)=>`<i style="transition-delay:${i*.07}s">${c}</i>`).join("")+[0,1,2].map(k=>`<i class="pt" style="transition-delay:${(PAL.length+k)*.07}s">.</i>`).join("");
+const letras=[...PAL].map((c,i)=>`<i style="transition-delay:${i*.11}s">${c}</i>`).join("")+[0,1,2].map(k=>`<i class="pt" style="transition-delay:${(PAL.length+k)*.11+.15}s">.</i>`).join("");
 const polvo=Array.from({length:14},(_,i)=>{const a=Math.PI*(1.05+.9*i/13),r=70+Math.random()*60;return `<i style="--dx:${Math.cos(a)*r*1.6}px;--dy:${Math.sin(a)*r}px"></i>`}).join("");
 const ap=document.createElement("div");ap.id="ap";ap.setAttribute("role","dialog");ap.setAttribute("aria-label","Próximamente: el álbum");
-ap.innerHTML=`<div class="ap-osc"></div><div class="ap-todo"><div class="ap-halo"></div><div class="ap-onda"></div><div class="ap-onda o2"></div>
+ap.innerHTML=`<div class="ap-osc"></div><div class="ap-todo"><div class="ap-luz"></div><div class="ap-halo"></div><div class="ap-onda"></div><div class="ap-onda o2"></div>
 <div class="ap-prox"><h3>${letras}</h3><small>PUFF FC</small></div>
 <div class="ap-polvo">${polvo}</div>
 <div class="ap-escena"><div class="ap-mueve"><div class="ap-flota">
@@ -2350,8 +2355,11 @@ function empezar(){
   ap.className="on";document.body.style.overflow="hidden";
   requestAnimationFrame(()=>requestAnimationFrame(()=>ap.classList.add("ver")));
   en(T.prox,()=>ap.classList.add("prox"));
+  en(T.fuera,()=>ap.classList.add("fuera"));
+  en(T.tension,()=>ap.classList.add("tension"));
   en(T.cae,()=>ap.classList.add("cae"));
-  en(T.golpe,()=>{ap.classList.add("golpe");vib([90,40,60])});
+  en(T.retumba,()=>ap.classList.add("retumba"));
+  en(T.golpe,()=>{ap.classList.remove("retumba");ap.classList.add("golpe","revela");vib([90,40,60])});
   en(T.abanico,()=>ap.classList.add("abanico"));
   en(T.t2,()=>{ap.classList.add("t2");vib(20)});
   en(T.brilla,()=>{ap.classList.remove("golpe");ap.classList.add("quieto","brilla")});
