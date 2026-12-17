@@ -2245,5 +2245,106 @@ window.PUFF_TRINEO=empezar;
 })();
 </script>
 
+<!-- ANUNCIO ÁLBUM (solo beta, prueba 17/12/2026): "Pronto llegará EL ÁLBUM". Al abrir la app, una vez por móvil, el álbum entra en pantalla, se enseña unos segundos y se esconde. Tocar lo salta. Se vuelve a ver con #album-pronto o con el botón de Jugadores (solo beta). -->
+<style>
+#ap{position:fixed;inset:0;z-index:95;display:none;overflow:hidden;background:radial-gradient(90% 60% at 50% 42%,#1a3a7a 0,#0a1224 58%,#05080f 100%);color:#fff;-webkit-user-select:none;user-select:none;touch-action:none;opacity:0;transition:opacity .45s ease}
+#ap.on{display:block}
+#ap.ver{opacity:1}
+#ap.sale{opacity:0;transition:opacity .6s ease .35s}
+#ap .ap-x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;z-index:9;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:17px}
+#ap .ap-escena{position:absolute;left:50%;top:40%;width:var(--W);aspect-ratio:3/4;margin-left:calc(var(--W)/-2);transform:translateY(-50%)}
+#ap .ap-mueve{position:absolute;inset:0;transform:translateY(130vh) rotate(-16deg);transition:transform .95s cubic-bezier(.18,1.25,.4,1)}
+#ap.entra .ap-mueve{transform:none}
+#ap.sale .ap-mueve{transform:translateY(130vh) rotate(12deg);transition:transform .7s cubic-bezier(.55,0,.9,.45)}
+#ap .ap-flota{position:absolute;inset:0}
+#ap.quieto .ap-flota{animation:apFlota 2.6s ease-in-out infinite}
+@keyframes apFlota{50%{transform:translateY(-8px) rotate(-1deg)}}
+/* Cromos boca abajo que asoman por detrás */
+#ap .ap-c{position:absolute;left:50%;top:50%;width:52%;aspect-ratio:5/7;margin:calc(var(--W)*-.36) 0 0 -26%;border-radius:5%/3.6%;background:repeating-linear-gradient(90deg,#1d4fb8 0 6px,#0a0d14 6px 12px);box-shadow:0 10px 26px rgba(0,0,0,.55);transform:none;transition:transform .7s cubic-bezier(.2,1.4,.4,1)}
+#ap .ap-c::before{content:"";position:absolute;inset:6%;border:1.5px solid rgba(255,255,255,.85);border-radius:4%}
+#ap .ap-c::after{content:"PUFF";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#0a0d14;border:1.5px solid #fff;padding:5px 7px 4px;font:700 calc(var(--W)*.07)/1 "Oswald",Impact,sans-serif;letter-spacing:1px}
+#ap.abanico .ap-c1{transform:translate(-62%,-36%) rotate(-24deg)}
+#ap.abanico .ap-c2{transform:translate(-22%,-58%) rotate(-8deg);transition-delay:.06s}
+#ap.abanico .ap-c3{transform:translate(22%,-58%) rotate(8deg);transition-delay:.12s}
+#ap.abanico .ap-c4{transform:translate(62%,-36%) rotate(24deg);transition-delay:.18s}
+/* El álbum */
+#ap .ap-album{position:absolute;inset:0;border-radius:3px 12px 12px 3px;overflow:hidden;background:repeating-linear-gradient(90deg,#1d4fb8 0 calc(var(--W)*.075),#0a0d14 calc(var(--W)*.075) calc(var(--W)*.15));box-shadow:0 28px 60px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.12)}
+#ap .ap-album::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9%;background:linear-gradient(90deg,#05070c,#1b2333 55%,#0a0d14);box-shadow:2px 0 6px rgba(0,0,0,.5);z-index:2}
+#ap .ap-marco{position:absolute;inset:7% 7% 7% 15%;border:2px solid rgba(255,255,255,.9);border-radius:6px;z-index:2}
+#ap .ap-placa{position:absolute;left:56%;top:50%;transform:translate(-50%,-50%);z-index:3;background:#0a0d14;border:2px solid #fff;padding:calc(var(--W)*.05) calc(var(--W)*.07) calc(var(--W)*.04);text-align:center;white-space:nowrap}
+#ap .ap-placa b{display:block;font:700 calc(var(--W)*.17)/1 "Oswald",Impact,sans-serif;letter-spacing:.04em}
+#ap .ap-placa span{display:block;margin-top:calc(var(--W)*.025);font:600 calc(var(--W)*.045)/1 "Oswald",Impact,sans-serif;letter-spacing:.3em;opacity:.85}
+#ap .ap-brillo{position:absolute;inset:0;z-index:4;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);background-size:260% 100%;background-position:160% 0;pointer-events:none}
+#ap.brilla .ap-brillo{animation:apBrillo 1.1s ease-in-out}
+@keyframes apBrillo{to{background-position:-60% 0}}
+#ap .ap-halo{position:absolute;left:50%;top:40%;width:calc(var(--W)*2);height:calc(var(--W)*2);margin:calc(var(--W)*-1) 0 0 calc(var(--W)*-1);border-radius:50%;background:radial-gradient(circle,rgba(120,170,255,.4),transparent 65%);opacity:0;transition:opacity .8s}
+#ap.quieto .ap-halo{opacity:1}
+/* Texto */
+#ap .ap-txt{position:absolute;left:0;right:0;top:calc(40% + var(--W)*.72);text-align:center;padding:0 16px}
+#ap .ap-txt p{margin:0;font:600 13px/1.2 -apple-system,BlinkMacSystemFont,var(--f-texto),sans-serif;letter-spacing:.32em;color:#ffd166;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s}
+#ap .ap-txt h2{margin:8px 0 0;font:700 46px/1 "Oswald",Impact,sans-serif;letter-spacing:.03em;color:#fff;opacity:0;transform:scale(.85);transition:opacity .4s,transform .55s cubic-bezier(.2,1.5,.4,1)}
+#ap.t1 .ap-txt p{opacity:1;transform:none}
+#ap.t2 .ap-txt h2{opacity:1;transform:none}
+#ap.sale .ap-txt{opacity:0;transition:opacity .3s}
+#ap .ap-pista{position:absolute;left:0;right:0;bottom:calc(4% + env(safe-area-inset-bottom));text-align:center;font:500 12px var(--f-texto);opacity:.45}
+@media (prefers-reduced-motion:reduce){#ap .ap-mueve,#ap .ap-c{transition:none}#ap.quieto .ap-flota{animation:none}}
+.ap-entrada{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:12px 14px;border:0;border-radius:16px;background:linear-gradient(135deg,#0a0d14,#1d4fb8);color:#fff;text-align:left;font:inherit;box-shadow:0 6px 20px rgba(11,79,174,.25)}
+.ap-entrada b{display:block;font-size:16px}.ap-entrada small{opacity:.8;font-size:12.5px}
+.ap-entrada .ap-ic{font-size:26px}.ap-entrada .ap-fl{margin-left:auto;font-size:22px;opacity:.7}
+</style>
+<script>
+(function(){
+if(!window.PUFF_BETA)return;
+const K="album-pronto-v1";               // una vez por móvil
+const T={entra:120,abanico:950,t1:1250,t2:1650,sale:4900,fin:5900}; // ms
+const ap=document.createElement("div");ap.id="ap";ap.setAttribute("role","dialog");ap.setAttribute("aria-label","Pronto llegará el álbum");
+ap.innerHTML=`<button class="ap-x" aria-label="Cerrar">✕</button><div class="ap-halo"></div>
+<div class="ap-escena"><div class="ap-mueve"><div class="ap-flota">
+ <div class="ap-c ap-c1"></div><div class="ap-c ap-c2"></div><div class="ap-c ap-c3"></div><div class="ap-c ap-c4"></div>
+ <div class="ap-album"><div class="ap-marco"></div><div class="ap-placa"><b>ÁLBUM</b><span>PUFF FC · 26/27</span></div><div class="ap-brillo"></div></div>
+</div></div></div>
+<div class="ap-txt"><p>PRONTO LLEGARÁ</p><h2>EL ÁLBUM</h2></div>
+<p class="ap-pista">Toca para cerrar</p>`;
+document.body.appendChild(ap);
+let tiempos=[],activo=false;
+const medir=()=>{const w=Math.min(innerWidth*.56,innerHeight*.36,260);ap.style.setProperty("--W",w+"px")};
+const en=(ms,f)=>tiempos.push(setTimeout(f,ms));
+function limpiar(){tiempos.forEach(clearTimeout);tiempos=[]}
+function empezar(){
+  limpiar();activo=true;medir();
+  ap.className="on";document.body.style.overflow="hidden";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>ap.classList.add("ver")));
+  en(T.entra,()=>ap.classList.add("entra"));
+  en(T.abanico,()=>{ap.classList.add("abanico","quieto");try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}});
+  en(T.t1,()=>ap.classList.add("t1"));
+  en(T.t2,()=>ap.classList.add("t2","brilla"));
+  en(T.sale,esconder);
+}
+function esconder(){
+  if(!activo)return;limpiar();
+  ap.classList.remove("abanico","quieto");ap.classList.add("sale");
+  en(T.fin-T.sale,()=>{activo=false;ap.className="";document.body.style.overflow="";if(location.hash==="#album-pronto")history.replaceState(null,"",location.pathname+location.search)});
+}
+ap.addEventListener("click",esconder);
+addEventListener("resize",()=>{if(activo)medir()});
+/* Al abrir: una vez por móvil, sin pisar la previa, el seguimiento ni el trineo */
+function toca(){let v=false;try{v=localStorage.getItem(K)==="1"}catch(e){}
+  if(v||["#previa","#seguimiento","#campeon"].includes(location.hash))return false;
+  if(document.querySelector("#pv.on,#po.on,#tr.on"))return false;return true}
+function auto(){if(location.hash==="#album-pronto"){empezar();return}
+  if(toca()){try{localStorage.setItem(K,"1")}catch(e){}empezar()}}
+setTimeout(auto,700);
+addEventListener("hashchange",()=>{if(location.hash==="#album-pronto")empezar()});
+/* Botón para repetirlo en Jugadores (solo beta) */
+const vj=document.getElementById("v-jugadores");
+function entrada(){if(!vj||vj.querySelector(".ap-entrada"))return;
+  const h=`<button class="ap-entrada" data-ap-abrir><span class="ap-ic">📖</span><span><b>Pronto llegará el álbum</b><small>Prueba de la beta · ver el anuncio otra vez</small></span><span class="ap-fl">›</span></button>`;
+  const a=vj.querySelector(".tr-entrada")||vj.querySelector(".po-entrada")||vj.querySelector(".album-entrada");if(a)a.insertAdjacentHTML("afterend",h);else vj.insertAdjacentHTML("afterbegin",h)}
+if(vj){new MutationObserver(entrada).observe(vj,{childList:true});entrada()}
+document.addEventListener("click",e=>{if(e.target.closest("[data-ap-abrir]"))empezar()});
+window.PUFF_ANUNCIO=empezar;
+})();
+</script>
+
 </body>
 </html>
