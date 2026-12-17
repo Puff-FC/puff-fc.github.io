@@ -1317,8 +1317,10 @@ const f1=x=>(Math.round(x*10)/10).toString().replace(".",",");
 function dorso(c,i){
   const n=c.nombre,por=POS[n]==="Portero",t=suma(F_NUEVA,n),h=suma(F_TODO,n);
   const g=a=>a.map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join("");
-  const temp=por?[[t.pj,"PJ"],[t.ge,"ENCAJ."],[t.pp?f1(t.ge/t.pp):"–","ENC/PJ"],[f1(t.p0),"A CERO"]]:[[t.pj,"PJ"],[t.g,"GOLES"],[t.a,"ASIST."],[t.g+t.a,"G+A"]];
-  const hist=por?[[h.pj,"PJ"],[f1(h.pp),"BAJO PALOS"],[f1(h.p0),"A CERO"],[h.t,"TARJ."]]:[[h.pj,"PJ"],[h.g,"GOLES"],[h.a,"ASIST."],[h.t,"TARJ."]];
+  /* Mismas columnas en las dos filas. Campo: PJ, goles, asist., G+A. Porteros: PJ, encajados, encajados por partido y una cuarta propia de cada uno (PORT_EXTRA). */
+  const PORT_EXTRA={"Mikel":["p0","A CERO"],"Juan":["a","ASIST."],"Alberto":["pp","BAJO PALOS"]},px=PORT_EXTRA[n]||["p0","A CERO"];
+  const fila=r=>por?[[r.pj,"PJ"],[r.ge,"ENCAJ."],[r.pp?f1(r.ge/r.pp):"–","ENC/PJ"],[px[0]==="a"?r.a:f1(r[px[0]]),px[1]]]:[[r.pj,"PJ"],[r.g,"GOLES"],[r.a,"ASIST."],[r.g+r.a,"G+A"]];
+  const temp=fila(t),hist=fila(h);
   const pal=palmares(n),tap=tapado()?" do-tapa":"";
   const dor=(c.sub.match(/Dorsal (\S+)/)||[])[1]||"";
   return `<div class="do-cab"><span class="do-num">${esc(dor||"–")}</span><span class="do-nom"><b>${esc(n)}</b><small>${esc(POS[n]||"")}</small></span></div>
