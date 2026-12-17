@@ -1225,7 +1225,7 @@ body.album-abierto{overflow:hidden}
 .ad-giro{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.25,.4,1)}
 .ad-carta.girada .ad-giro{transform:rotateY(180deg)}
 .ad-cara,.ad-dorso{position:absolute;inset:0;border-radius:4.5%/3.2%;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.ad-dorso{transform:rotateY(180deg);container-type:inline-size;background:#0b1220;color:#fff;display:flex;flex-direction:column;padding:4.5cqw;gap:2.6cqw;box-shadow:inset 0 0 0 1.6cqw #0a0d14,inset 0 0 0 2.3cqw #2a5fc9}
+.ad-dorso{transform:rotateY(180deg);container-type:inline-size;background:#0b1220;color:#fff;display:flex;flex-direction:column;padding:5cqw;gap:4.6cqw;box-shadow:inset 0 0 0 1.6cqw #0a0d14,inset 0 0 0 2.3cqw #2a5fc9}
 .do-cab{display:flex;align-items:center;gap:3.5cqw;border-radius:2.5cqw;padding:2.5cqw 3.5cqw;background:repeating-linear-gradient(90deg,#1d4fb8 0 2.6cqw,#0a0d14 2.6cqw 5.2cqw)}
 .do-num{font:700 15cqw/1 "Oswald",Impact,sans-serif;background:#0a0d14;border:.6cqw solid #fff;border-radius:1.6cqw;padding:1cqw 2.6cqw .4cqw;min-width:17cqw;text-align:center}
 .do-nom{background:#0a0d14;border-radius:1.6cqw;padding:1.6cqw 3cqw;min-width:0}
@@ -1233,13 +1233,13 @@ body.album-abierto{overflow:hidden}
 .do-nom small{display:block;font-size:3.6cqw;letter-spacing:.18em;color:#9fc2ff;text-transform:uppercase;margin-top:.6cqw}
 .do-frase{font-style:italic;font-size:4.1cqw;line-height:1.3;opacity:.9;text-align:center;margin:0 1cqw;min-height:10.5cqw;display:flex;align-items:center;justify-content:center}
 .do-frase.vacia{opacity:.35}
-.do-sec h4{margin:0 0 1.4cqw;font-size:3.2cqw;letter-spacing:.22em;text-transform:uppercase;color:#ffd166;font-weight:700}
+.do-sec h4{margin:0 0 2cqw;font-size:3.5cqw;letter-spacing:.22em;text-transform:uppercase;color:#ffd166;font-weight:700}
 .do-g{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqw}
-.do-g div{background:rgba(255,255,255,.07);border-radius:2cqw;padding:2cqw 0 1.6cqw;text-align:center}
-.do-g b{display:block;font:700 7.6cqw/1 "Oswald",Impact,sans-serif}
-.do-g small{display:block;font-size:2.9cqw;opacity:.7;margin-top:.8cqw;letter-spacing:.05em}
-.do-pal{display:flex;flex-direction:column;gap:1.3cqw}
-.do-pal p{margin:0;font-size:3.6cqw;line-height:1.25;display:flex;gap:2cqw;align-items:baseline}
+.do-g div{background:rgba(255,255,255,.07);border-radius:2.4cqw;padding:3cqw 0 2.4cqw;text-align:center}
+.do-g b{display:block;font:700 9cqw/1 "Oswald",Impact,sans-serif}
+.do-g small{display:block;font-size:3.1cqw;opacity:.7;margin-top:.8cqw;letter-spacing:.05em}
+.do-pal{display:flex;flex-direction:column;gap:2.4cqw}
+.do-pal p{margin:0;font-size:4.2cqw;line-height:1.3;display:flex;gap:2cqw;align-items:baseline}
 .do-pal p i{font-style:normal;flex:0 0 auto}
 .do-pal .vacio{opacity:.45}
 .do-pie{margin-top:auto;display:flex;justify-content:space-between;font-size:2.9cqw;letter-spacing:.15em;opacity:.55}
@@ -1270,7 +1270,6 @@ function num(i){return "Nº "+String(i+1).padStart(3,"0")}
 /* DORSO: estadísticas (26/27 y total), frase y palmarés (récords de la historia y de la 25/26, premios de la gala 25/26). */
 let DT={actual:{jugadores:[],plantilla:[]},anterior:{jugadores:[]}};
 try{DT=JSON.parse(document.getElementById("datos").textContent)}catch(e){}
-const FRASES={/* nombre: "frase" (las escribe Pedro) */};
 const GALA={"César":"Premio Estrecho de Ormuz","Cañas":"Premio Estrecho de Ormuz","Alberto":"Premio al Presidente Vitalicio","Tito":"Premio Morata","Gabri":"Premio Marcar Mata","Juan":"Premio Como Pez en el Agua","Pedro":"Premio Moneyball","Diego":"Premio Costilla de Oro","Claudio":"Premio Haram Ball","Travis":"Rookie del Año"};
 const EXTRA={"Pedro":[["🏅","MVP de la temporada 25/26"]],"Manu":[["🏡","El hijo pródigo: vuelve tras un año fuera (estuvo en la 24/25)"]]};
 const F_NUEVA=DT.actual.jugadores||[],F_VIEJA=DT.anterior.jugadores||[],F_TODO=F_VIEJA.concat(F_NUEVA);
@@ -1300,7 +1299,6 @@ function dorso(c,i){
   const pal=palmares(n),tap=tapado()?" do-tapa":"";
   const dor=(c.sub.match(/Dorsal (\S+)/)||[])[1]||"";
   return `<div class="do-cab"><span class="do-num">${esc(dor||"–")}</span><span class="do-nom"><b>${esc(n)}</b><small>${esc(POS[n]||"")}</small></span></div>
-  <p class="do-frase${FRASES[n]?"":" vacia"}">${FRASES[n]?"“"+esc(FRASES[n])+"”":"Frase por escribir"}</p>
   <div class="do-sec"><h4>Temporada 26/27</h4><div class="do-g">${g(temp)}</div></div>
   <div class="do-sec${tap}"><div><h4>En Puff · 25/26 + 26/27</h4><div class="do-g">${g(hist)}</div></div></div>
   <div class="do-sec${tap}"><div><h4>Palmarés</h4><div class="do-pal">${pal.length?pal.map(([ic,tx])=>`<p><i>${ic}</i><span>${esc(tx)}</span></p>`).join(""):'<p class="vacio"><i>✨</i><span>Todo por ganar</span></p>'}</div></div></div>
