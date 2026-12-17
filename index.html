@@ -798,12 +798,13 @@ function fichaRival(eq){
 
 return {ULT_J,cabecera,ticker,vPortada,vPuff,vJugadores,vLiga,vRivales,jornadaHTML,
   setRival:e=>{rivalSel=e},setJug:n=>{jugSel=n},
+  albumDatos:()=>JUG.map(x=>({n:x.n,pos:x.pos,d:DORSAL[x.n]||""})),
   orden:k=>{ordenJug=ordenJug.k===k?{k,dir:-ordenJug.dir}:{k,dir:(k==="n"||k==="pos"||k==="gepp"||k==="ge")?1:-1}}};
 }
 /* ---------- Montaje y navegación ---------- */
 const VISTAS=[["portada","Portada"],["puff","Puff FC"],["jugadores","Jugadores"],["liga","Liga"],["rivales","Rivales"]];
 document.getElementById("menu").innerHTML=VISTAS.map(([k,l])=>`<button data-v="${k}">${l}</button>`).join("");
-const M=crearMotor(FULL);M.cabecera();M.ticker();let portadaJ=M.ULT_J;
+const M=crearMotor(FULL);window.PUFF_ALBUM=M.albumDatos;M.cabecera();M.ticker();let portadaJ=M.ULT_J;
 const FULL_J=[...new Set(FULL.liga.filter(m=>m.visitante!=="DESCANSA"&&m.goles_local!=null).map(m=>m.jornada))].sort((a,b)=>a-b);
 const MOTORES={};MOTORES[M.ULT_J]=M;
 const motorJ=J=>MOTORES[J]||(MOTORES[J]=crearMotor(recorte(FULL,J)));
@@ -1799,7 +1800,7 @@ window.PUFF_ANUNCIO=empezar;
 (function(){
 const v=document.getElementById("v-jugadores");if(!v)return;
 const TXT="Próximamente";
-function poner(){if(v.querySelector(".album-cerrado"))return;
+function poner(){if(v.querySelector(".album-cerrado")||(window.PUFF_ALBUM_ABIERTO&&window.PUFF_ALBUM_ABIERTO()))return;
   v.insertAdjacentHTML("afterbegin",`<button class="album-cerrado" aria-label="Álbum Puff, próximamente"><span class="ac-mini"><i></i><i></i><i></i></span><span><b>Álbum Puff</b><small>${TXT}</small></span><span class="ac-candado">🔒</span></button>`)}
 new MutationObserver(poner).observe(v,{childList:true});poner();
 let t=null;
@@ -1808,6 +1809,253 @@ document.addEventListener("click",e=>{const b=e.target.closest(".album-cerrado")
   try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}
   const s=b.querySelector("small");s.textContent="Todavía no se puede abrir";
   clearTimeout(t);t=setTimeout(()=>{s.textContent=TXT;b.classList.remove("no")},2200)});
+})();
+</script>
+
+<!-- ÁLBUM (estilo colección de TCG Pocket; en la app real desde el 18/12/2026 a las 8:00, vacío: los cromos llegan con los sobres). Cartas en ALBUM_CARTAS: para añadir momentos o rarezas, se añade una entrada. -->
+<style>
+.album-entrada{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:14px 16px;border:0;border-radius:18px;background:linear-gradient(135deg,#0d1420,#16305e);color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(13,20,32,.25)}
+.album-entrada .ae-mini{position:relative;width:62px;height:62px;flex:0 0 auto}
+.album-entrada .ae-mini img{position:absolute;width:38px;border-radius:4px;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.album-entrada .ae-mini img:nth-child(1){left:0;top:8px;transform:rotate(-12deg)}
+.album-entrada .ae-mini img:nth-child(2){left:12px;top:2px;z-index:1}
+.album-entrada .ae-mini img:nth-child(3){left:24px;top:8px;transform:rotate(12deg);z-index:2}
+.album-entrada b{display:block;font-size:17px}
+.album-entrada small{display:block;opacity:.8;font-size:14px;margin-top:2px}
+.album-entrada .ae-mini i{position:absolute;width:38px;height:53px;border-radius:4px;background:repeating-linear-gradient(90deg,#1d4fb8 0 4px,#0a0d14 4px 8px);box-shadow:0 3px 8px rgba(0,0,0,.45);outline:1px solid rgba(255,255,255,.5);outline-offset:-4px}
+.album-entrada .ae-mini i:nth-child(1){left:0;top:6px;transform:rotate(-12deg)}.album-entrada .ae-mini i:nth-child(2){left:12px;top:0;z-index:1}.album-entrada .ae-mini i:nth-child(3){left:24px;top:6px;transform:rotate(12deg);z-index:2}
+.album-entrada .ae-flecha{margin-left:auto;font-size:22px;opacity:.7}
+#album{position:fixed;inset:0;z-index:70;display:none;overflow-y:auto;background:radial-gradient(120% 60% at 50% 0,#1d3566 0,#0d1420 60%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",var(--f-texto),sans-serif;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(40px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#album.on{display:block}
+body.album-abierto{overflow:hidden}
+.al-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:720px;margin:0 auto}
+.al-cab h2{margin:0;font-size:28px;font-weight:800;letter-spacing:-.4px}
+.al-x{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
+.al-prog{max-width:720px;margin:14px auto 6px;background:rgba(255,255,255,.08);border-radius:16px;padding:14px 16px}
+.al-prog .fila{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;opacity:.85}
+.al-prog .fila b{font-size:22px;opacity:1}
+.al-barra{height:8px;border-radius:8px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}
+.al-barra i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#4f8cff,#9fd0ff)}
+.al-sec{max-width:720px;margin:22px auto 0}
+.al-sec:has(.al-grid:empty) .al-grid{display:none}
+.al-sec h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 12px;font-size:17px;font-weight:700}
+.al-sec h3 span{font-size:14px;font-weight:500;opacity:.7}
+.al-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}
+@media (min-width:600px){.al-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.al-carta{position:relative;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+.al-funda{position:relative;aspect-ratio:600/840;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.06);box-shadow:0 6px 16px rgba(0,0,0,.45);transition:transform .15s}
+.al-carta:active .al-funda{transform:scale(.96)}
+.al-funda img{width:100%;height:100%;object-fit:cover;display:block}
+.al-funda::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 60%);pointer-events:none}
+.al-pie{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px;opacity:.75;padding:0 2px}
+.al-rar{letter-spacing:1px;color:#9fd0ff}
+.al-nueva{position:absolute;top:-6px;right:-6px;z-index:2;background:#ff3b30;color:#fff;font-size:10px;font-weight:800;letter-spacing:.4px;padding:3px 6px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.al-vacia .al-funda{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.04);border:1.5px dashed rgba(255,255,255,.22);box-shadow:none;font-size:26px;opacity:.6}
+.al-vacia{cursor:default}
+.al-nota{font-size:13px;opacity:.65;margin:10px 0 0}
+#album-det{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,9,16,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",var(--f-texto),sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+#album-det.on{display:flex}
+.ad-escena{perspective:900px;touch-action:none}
+.ad-carta{position:relative;width:min(74vw,360px);aspect-ratio:600/840;border-radius:4.5%/3.2%;overflow:hidden;transform-style:preserve-3d;box-shadow:0 30px 60px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.2,.8,.2,1);animation:ad-entra .45s cubic-bezier(.2,.9,.25,1.2)}
+.ad-carta.mueve{transition:none}
+.ad-carta.flota{animation:ad-flota 6s ease-in-out infinite}
+.ad-carta img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
+.ad-brillo,.ad-holo{position:absolute;inset:0;pointer-events:none}
+.ad-brillo{background:radial-gradient(circle at var(--x,50%) var(--y,30%),rgba(255,255,255,.55),rgba(255,255,255,0) 45%);mix-blend-mode:soft-light;opacity:.9}
+.ad-holo{background:linear-gradient(115deg,transparent 20%,rgba(255,0,140,.25) 36%,rgba(0,220,255,.25) 46%,rgba(120,255,120,.22) 56%,transparent 72%);background-size:220% 220%;background-position:var(--hx,50%) var(--hy,50%);mix-blend-mode:color-dodge;opacity:.35}
+@keyframes ad-entra{from{transform:scale(.6) rotateY(-25deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes ad-flota{0%,100%{transform:rotateY(-6deg) rotateX(3deg)}50%{transform:rotateY(6deg) rotateX(-3deg)}}
+.ad-info{text-align:center;margin-top:22px}
+.ad-info h3{margin:0;font-size:24px;font-weight:800;letter-spacing:-.3px}
+.ad-info p{margin:4px 0 0;opacity:.7;font-size:14px}
+.ad-nav{display:flex;align-items:center;gap:22px;margin-top:18px}
+.ad-nav button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer}
+.ad-nav button:disabled{opacity:.25}
+.ad-x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:16px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
+.ad-pista{font-size:12px;opacity:.5;margin-top:12px}
+@media (prefers-reduced-motion:reduce){.ad-carta,.ad-carta.flota{animation:none}}
+
+/* DORSO del cromo (17/12/2026): estadística, frase y palmarés. Tocar la carta la gira. */
+.ad-carta{overflow:visible}
+.ad-giro{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.25,.4,1)}
+.ad-carta.girada .ad-giro{transform:rotateY(180deg)}
+.ad-cara,.ad-dorso{position:absolute;inset:0;border-radius:4.5%/3.2%;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.ad-dorso{transform:rotateY(180deg);container-type:inline-size;background:#0b1220;color:#fff;display:flex;flex-direction:column;padding:5cqw;gap:4.6cqw;box-shadow:inset 0 0 0 1.6cqw #0a0d14,inset 0 0 0 2.3cqw #2a5fc9}
+.do-cab{display:flex;align-items:center;gap:3.5cqw;border-radius:2.5cqw;padding:2.5cqw 3.5cqw;background:repeating-linear-gradient(90deg,#1d4fb8 0 2.6cqw,#0a0d14 2.6cqw 5.2cqw)}
+.do-num{font:700 15cqw/1 "Oswald",Impact,sans-serif;background:#0a0d14;border:.6cqw solid #fff;border-radius:1.6cqw;padding:1cqw 2.6cqw .4cqw;min-width:17cqw;text-align:center}
+.do-nom{background:#0a0d14;border-radius:1.6cqw;padding:1.6cqw 3cqw;min-width:0}
+.do-nom b{display:block;font:700 8.4cqw/1.05 "Oswald",Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.do-nom small{display:block;font-size:3.6cqw;letter-spacing:.18em;color:#9fc2ff;text-transform:uppercase;margin-top:.6cqw}
+.do-frase{font-style:italic;font-size:4.1cqw;line-height:1.3;opacity:.9;text-align:center;margin:0 1cqw;min-height:10.5cqw;display:flex;align-items:center;justify-content:center}
+.do-frase.vacia{opacity:.35}
+.do-sec h4{margin:0 0 2cqw;font-size:3.5cqw;letter-spacing:.22em;text-transform:uppercase;color:#ffd166;font-weight:700}
+.do-g{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqw}
+.do-g div{background:rgba(255,255,255,.07);border-radius:2.4cqw;padding:3cqw 0 2.4cqw;text-align:center}
+.do-g b{display:block;font:700 9cqw/1 "Oswald",Impact,sans-serif}
+.do-g small{display:block;font-size:3.1cqw;opacity:.7;margin-top:.8cqw;letter-spacing:.05em}
+.do-pal{display:flex;flex-direction:column;gap:2.4cqw}
+.do-pal p{margin:0;font-size:4.2cqw;line-height:1.3;display:flex;gap:2cqw;align-items:baseline}
+.do-pal p i{font-style:normal;flex:0 0 auto}
+.do-pal .vacio{opacity:.45}
+.do-pie{margin-top:auto;display:flex;justify-content:space-between;font-size:2.9cqw;letter-spacing:.15em;opacity:.55}
+.do-tapa{position:relative}
+.do-tapa>*{filter:blur(2.4cqw)}
+.do-tapa::after{content:"🎄 Oculto por el Adviento";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;background:#0a0d14;border:.4cqw solid rgba(255,255,255,.35);border-radius:9cqw;padding:1.4cqw 3cqw;font-size:3.3cqw}
+.ad-girar{margin-top:14px;border:0;border-radius:20px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:14px;padding:9px 16px;cursor:pointer}
+</style>
+<script>
+(function(){
+const datos=window.PUFF_ALBUM?window.PUFF_ALBUM():[];
+if(!datos.length)return;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const arch=n=>String(n).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"");
+const ORDEN={"Portero":0,"Defensa":1,"Medio":2,"Delantero":3};
+/* Colección. Rareza: 1 a 3 rombos (◆), 4 estrella (★). Tipo: "jugador" o "momento". */
+const ALBUM_CARTAS=datos.slice().sort((a,b)=>(ORDEN[a.pos]??9)-(ORDEN[b.pos]??9)||(parseInt(a.d)||0)-(parseInt(b.d)||0))
+  .map(j=>({id:"j-"+arch(j.n),tipo:"jugador",nombre:j.n,sub:[j.pos,j.d?"Dorsal "+j.d:""].filter(Boolean).join(" · "),img:(window.PUFF_BETA?"../":"")+"cromos/web/"+arch(j.n)+".jpg?v=20261211",rareza:1}));
+const SECCIONES=[["jugador","Plantilla 26/27"],["momento","Momentos"]];
+const K="album-vistas";
+let vistas=[];try{vistas=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){}
+const marcar=id=>{if(!vistas.includes(id)){vistas.push(id);try{localStorage.setItem(K,JSON.stringify(vistas))}catch(e){}}};
+const rar=r=>r>=4?"★":"◆".repeat(r);
+const TOTAL=ALBUM_CARTAS.length;
+function num(i){return "Nº "+String(i+1).padStart(3,"0")}
+/* COLECCIÓN (17/12/2026): cada móvil baraja los 12 cromos la primera vez y recibe 3 al día (un sobre), 4 sobres en total.
+   Sobre nuevo cada día a las 8:00 (Madrid) desde el 18/12/2026; si alguien se salta un día, se le acumulan. Nunca hay repetidos. */
+const KC="cromos-v1",POR_SOBRE=3,SOBRES=Math.ceil(ALBUM_CARTAS.length/POR_SOBRE);
+const INICIO=window.PUFF_BETA?Date.UTC(2026,11,17,7,0):Date.UTC(2026,11,19,7,0); // primer sobre: 19/12/2026 8:00 en Madrid (en la beta, el 17 para probar)
+const ABRE=window.PUFF_BETA?0:Date.UTC(2026,11,18,7,0); // el álbum se abre (vacío) el 18/12/2026 a las 8:00
+const albumAbierto=()=>Date.now()>=ABRE;
+function azar(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}
+function cole(){
+  let c=null;try{c=JSON.parse(localStorage.getItem(KC)||"null")}catch(e){}
+  const ids=ALBUM_CARTAS.map(x=>x.id);
+  if(!c||!Array.isArray(c.orden)||c.orden.length!==ids.length||!ids.every(x=>c.orden.includes(x))){
+    const o=ids.slice();for(let k=o.length-1;k>0;k--){const j=azar(k+1);[o[k],o[j]]=[o[j],o[k]]}
+    c={orden:o,abiertos:0,creado:Date.now()};try{localStorage.setItem(KC,JSON.stringify(c))}catch(e){}
+  }return c}
+function extraBeta(){if(!window.PUFF_BETA)return 0;try{return +localStorage.getItem("cromos-beta-dias")||0}catch(e){return 0}}
+function disponibles(){const d=Date.now()<INICIO?0:Math.floor((Date.now()-INICIO)/864e5)+1;return Math.min(SOBRES,d+extraBeta())}
+function estadoCole(){const c=cole(),disp=disponibles(),ab=Math.min(c.abiertos,disp);return{orden:c.orden,abiertos:ab,disp,pendientes:disp-ab,tengo:c.orden.slice(0,ab*POR_SOBRE),total:c.orden.length,sobres:SOBRES}}
+window.PUFF_COLE={
+  estado:estadoCole,
+  proximo:()=>{const e=estadoCole();return e.pendientes>0?e.orden.slice(e.abiertos*POR_SOBRE,(e.abiertos+1)*POR_SOBRE).map(id=>ALBUM_CARTAS.find(x=>x.id===id)):[]},
+  abrir:()=>{const c=cole(),e=estadoCole();if(e.pendientes<=0)return;c.abiertos=e.abiertos+1;try{localStorage.setItem(KC,JSON.stringify(c))}catch(e){}},
+  reset:()=>{try{localStorage.removeItem(KC);localStorage.removeItem("cromos-beta-dias");localStorage.removeItem(K)}catch(e){}},
+  simularDia:()=>{try{localStorage.setItem("cromos-beta-dias",String(extraBeta()+1))}catch(e){}}
+};
+const tengo=id=>estadoCole().tengo.includes(id);
+
+
+/* DORSO: estadísticas (26/27 y total) y palmarés: MVP, récords de la historia (goles, asistencias, partidos, tarjetas) y premios de la gala 25/26. */
+let DT={actual:{jugadores:[],plantilla:[]},anterior:{jugadores:[]}};
+try{DT=JSON.parse(document.getElementById("datos").textContent)}catch(e){}
+const GALA={"César":"Premio Estrecho de Ormuz","Cañas":"Premio Estrecho de Ormuz","Alberto":"Premio al Presidente Vitalicio","Tito":"Premio Morata","Gabri":"Premio Marcar Mata","Juan":"Premio Como Pez en el Agua","Pedro":"Premio Moneyball","Diego":"Premio Costilla de Oro","Claudio":"Premio Haram Ball","Travis":"Rookie del Año"};
+const EXTRA={"Pedro":[["🏅","MVP de la temporada 25/26"]],"Mikel":[["🧤","Primera portería a cero de la historia"]],"Manu":[["🏡","El hijo pródigo: vuelve tras un año fuera (estuvo en la 24/25)"]]};
+const F_NUEVA=DT.actual.jugadores||[],F_VIEJA=DT.anterior.jugadores||[],F_TODO=F_VIEJA.concat(F_NUEVA);
+const POS={};(DT.actual.plantilla||[]).forEach(p=>POS[p.jugador]=p.posicion);
+const nn=x=>+x||0;
+function suma(filas,n){const r={pj:0,g:0,a:0,t:0,pp:0,ge:0,p0:0,hat:0};filas.forEach(f=>{if(f.jugador!==n)return;r.pj+=nn(f.jugado);r.g+=nn(f.goles);r.a+=nn(f.asistencias);r.t+=nn(f.amarillas)+nn(f.rojas);r.pp+=nn(f.partes_porteria);if(nn(f.partes_porteria)>0){r.ge+=nn(f.goles_encajados);r.p0+=nn(f.porteria_a_0)}if(nn(f.goles)>=3)r.hat++});return r}
+function lideres(filas,k){const ns=[...new Set(filas.map(f=>f.jugador))];let m=0;const v={};ns.forEach(n=>{v[n]=suma(filas,n)[k];if(v[n]>m)m=v[n]});return m>0?ns.filter(n=>v[n]===m):[]}
+const REC=[["g","⚽","Máximo goleador"],["a","🎯","Máximo asistente"],["pj","🏃","Más partidos"],["t","🟨","Más tarjetas"]];
+const LID_H={},LID_V={};REC.forEach(([k])=>{LID_H[k]=lideres(F_TODO,k);LID_V[k]=lideres(F_VIEJA,k)});
+const MAX_HAT=Math.max(0,...[...new Set(F_TODO.map(f=>f.jugador))].map(n=>suma(F_TODO,n).hat));
+const PRIMERA_P0=(()=>{for(const filas of [F_VIEJA,F_NUEVA]){const js=[...new Set(filas.map(f=>f.jornada))].sort((x,y)=>x-y);for(const j of js){const k=filas.filter(f=>f.jornada===j&&nn(f.partes_porteria)>0);if(k.length&&k.reduce((x,f)=>x+nn(f.porteria_a_0),0)>=1)return k.filter(f=>nn(f.porteria_a_0)>0).map(f=>f.jugador)}}return[]})();
+function palmares(n){
+  const out=(EXTRA[n]||[]).slice();
+  REC.forEach(([k,ic,t])=>{if(LID_H[k].includes(n))out.push([ic,t+" de la historia de Puff"+(LID_H[k].length>1?" (empatado)":"")])});
+  /* Solo grandes títulos (Pedro, 17/12): MVP, récords de la historia y premios de la gala 25/26 */
+  if(GALA[n])out.push(["🏆",GALA[n]+" (gala 25/26)"]);return out}
+/* Adviento: las casillas 18 (tarjetas) y 19 (partidos) tienen la respuesta en el dorso */
+function tapado(){try{const t=new Date(Date.now()-8*36e5),p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:"numeric",month:"numeric",day:"numeric"}).formatToParts(t).map(x=>[x.type,x.value]));return p.year==="2026"&&p.month==="12"&&[18,19].includes(+p.day)}catch(e){return false}}
+const f1=x=>(Math.round(x*10)/10).toString().replace(".",",");
+function dorso(c,i){
+  const n=c.nombre,por=POS[n]==="Portero",t=suma(F_NUEVA,n),h=suma(F_TODO,n);
+  const g=a=>a.map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join("");
+  /* Mismas columnas en las dos filas. Campo: PJ, goles, asist., G+A. Porteros: PJ, encajados, encajados por partido y una cuarta propia de cada uno (PORT_EXTRA). */
+  const PORT_EXTRA={"Mikel":["p0","A CERO"],"Juan":["a","ASIST."],"Alberto":["pp","BAJO PALOS"]},px=PORT_EXTRA[n]||["p0","A CERO"];
+  const fila=r=>por?[[r.pj,"PJ"],[r.ge,"ENCAJ."],[r.pp?f1(r.ge/r.pp):"–","ENC/PJ"],[px[0]==="a"?r.a:f1(r[px[0]]),px[1]]]:[[r.pj,"PJ"],[r.g,"GOLES"],[r.a,"ASIST."],[r.g+r.a,"G+A"]];
+  const temp=fila(t),hist=fila(h);
+  const pal=palmares(n),tap=tapado()?" do-tapa":"";
+  const dor=(c.sub.match(/Dorsal (\S+)/)||[])[1]||"";
+  return `<div class="do-cab"><span class="do-num">${esc(dor||"–")}</span><span class="do-nom"><b>${esc(n)}</b><small>${esc(POS[n]||"")}</small></span></div>
+  <div class="do-sec"><h4>Temporada 26/27</h4><div class="do-g">${g(temp)}</div></div>
+  <div class="do-sec${tap}"><div><h4>En Puff · 25/26 + 26/27</h4><div class="do-g">${g(hist)}</div></div></div>
+  <div class="do-sec${tap}"><div><h4>Palmarés</h4><div class="do-pal">${pal.length?pal.map(([ic,tx])=>`<p><i>${ic}</i><span>${esc(tx)}</span></p>`).join(""):'<p class="vacio"><i>✨</i><span>Todo por ganar</span></p>'}</div></div></div>
+  <div class="do-pie"><span>PUFF FC · 26/27</span><span>${num(i)}</span></div>`}
+window.PUFF_DORSO=(n)=>{const i=ALBUM_CARTAS.findIndex(c=>c.nombre===n);return i<0?"":dorso(ALBUM_CARTAS[i],i)};
+/* Entrada en la pestaña Jugadores */
+function entrada(){
+  const v=document.getElementById("v-jugadores");if(!v||v.querySelector(".album-entrada")||!albumAbierto())return;
+  v.querySelectorAll(".album-cerrado").forEach(x=>x.remove());
+  const E=estadoCole(),nuevas=ALBUM_CARTAS.filter(c=>tengo(c.id)&&!vistas.includes(c.id)).length;
+  const mi=ALBUM_CARTAS.filter(c=>tengo(c.id)).slice(0,3),m=mi.length?mi.map(c=>`<img src="${esc(c.img)}" alt="">`).join(""):"<i></i><i></i><i></i>";
+  v.insertAdjacentHTML("afterbegin",`<button class="album-entrada" data-album-abrir><span class="ae-mini">${m}</span><span><b>Álbum Puff</b><small>${E.tengo.length} de ${TOTAL} cromos${E.tengo.length?(nuevas?` · ${nuevas} sin ver`:""):" · los sobres, muy pronto"}</small></span><span class="ae-flecha">›</span></button>`);
+}
+new MutationObserver(entrada).observe(document.getElementById("v-jugadores"),{childList:true});
+entrada();
+setInterval(entrada,60000);
+window.PUFF_ALBUM_ABIERTO=albumAbierto;
+window.PUFF_ALBUM_REPINTA=()=>{const e=document.querySelector(".album-entrada");if(e){e.remove();entrada()}};
+
+/* Vista del álbum */
+const al=document.createElement("div");al.id="album";al.setAttribute("role","dialog");al.setAttribute("aria-label","Álbum Puff");document.body.appendChild(al);
+function pintar(){
+  try{vistas=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){}
+  let h=`<div class="al-cab"><h2>Álbum Puff</h2><button class="al-x" data-album-cerrar aria-label="Cerrar">✕</button></div>`;
+  SECCIONES.forEach(([t,tit])=>{
+    const cs=ALBUM_CARTAS.map((c,i)=>[c,i]).filter(([c])=>c.tipo===t);
+    h+=`<section class="al-sec"><h3>${esc(tit)}<span>${cs.length?(t==="jugador"?estadoCole().tengo.length+" de "+cs.length:cs.length+" cartas"):"Próximamente"}</span></h3><div class="al-grid">`;
+    cs.forEach(([c,i])=>{if(c.tipo==="jugador"&&!tengo(c.id)){h+=`<div class="al-carta al-vacia"><div class="al-funda">?</div><div class="al-pie"><span></span><span>${num(i)}</span></div></div>`;return}h+=`<button class="al-carta" data-album-carta="${i}" aria-label="${esc(c.nombre)}">${vistas.includes(c.id)?"":'<span class="al-nueva">NUEVA</span>'}<div class="al-funda"><img src="${esc(c.img)}" alt="" loading="lazy" decoding="async"></div><div class="al-pie"><span class="al-rar">${rar(c.rareza)}</span><span>${num(i)}</span></div></button>`});
+    h+=`</div>${!cs.length?'<p class="al-nota">Aquí irán los momentos de la temporada.</p>':""}</section>`;
+  });
+  al.innerHTML=h;
+}
+function abrir(){pintar();al.classList.add("on");al.scrollTop=0;document.body.classList.add("album-abierto")}
+function cerrar(){al.classList.remove("on");document.body.classList.remove("album-abierto");const e=document.querySelector(".album-entrada");if(e){e.remove();entrada()}}
+
+/* Carta en grande: se inclina con el dedo y brilla */
+const det=document.createElement("div");det.id="album-det";det.setAttribute("role","dialog");document.body.appendChild(det);
+let actual=0;
+const mios=()=>ALBUM_CARTAS.map((c,k)=>k).filter(k=>tengo(ALBUM_CARTAS[k].id));
+function verCarta(i){
+  actual=i;const c=ALBUM_CARTAS[i];marcar(c.id);
+  det.innerHTML=`<button class="ad-x" data-det-cerrar aria-label="Cerrar">✕</button>
+  <div class="ad-escena"><div class="ad-carta flota" id="ad-carta"><div class="ad-giro"><div class="ad-cara"><img src="${esc(c.img)}" alt="Carta de ${esc(c.nombre)}"><div class="ad-holo"></div><div class="ad-brillo"></div></div><div class="ad-dorso">${dorso(c,i)}</div></div></div></div>
+  <div class="ad-info"><h3>${esc(c.nombre)}</h3><p>${esc(c.sub)}</p><p><span class="al-rar">${rar(c.rareza)}</span> · ${num(i)}</p></div>
+  <div class="ad-nav"><button data-det-mover="-1" aria-label="Anterior"${mios().indexOf(i)<=0?" disabled":""}>‹</button><button data-det-mover="1" aria-label="Siguiente"${mios().indexOf(i)>=mios().length-1?" disabled":""}>›</button></div>
+  <button class="ad-girar" data-det-girar>↻ Dar la vuelta</button>
+  <p class="ad-pista">Toca la carta para darle la vuelta · arrástrala para inclinarla</p>`;
+  const b=det.querySelector(".ad-girar");if(b)b.insertAdjacentHTML("beforebegin","");
+  det.classList.add("on");
+  const card=document.getElementById("ad-carta");
+  const mover=e=>{const r=card.getBoundingClientRect(),px=Math.min(Math.max((e.clientX-r.left)/r.width,0),1),py=Math.min(Math.max((e.clientY-r.top)/r.height,0),1);
+    card.classList.remove("flota");card.classList.add("mueve");
+    card.style.transform=`rotateY(${(px-.5)*28}deg) rotateX(${(.5-py)*28}deg) scale(1.03)`;
+    card.style.setProperty("--x",px*100+"%");card.style.setProperty("--y",py*100+"%");card.style.setProperty("--hx",(100-px*100)+"%");card.style.setProperty("--hy",(100-py*100)+"%")};
+  const soltar=()=>{card.classList.remove("mueve");card.style.transform="";setTimeout(()=>{if(!card.classList.contains("mueve"))card.classList.add("flota")},500)};
+  let ini=null;
+  card.addEventListener("pointerdown",e=>{ini=[e.clientX,e.clientY];card.setPointerCapture&&card.setPointerCapture(e.pointerId);mover(e)});
+  card.addEventListener("pointerup",e=>{if(ini&&Math.hypot(e.clientX-ini[0],e.clientY-ini[1])<10)card.classList.toggle("girada");ini=null});
+  card.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)mover(e)});
+  card.addEventListener("pointerup",soltar);card.addEventListener("pointercancel",soltar);card.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")soltar()});
+}
+function cerrarDet(){det.classList.remove("on");pintar()}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest&&e.target.closest("[data-album-abrir],[data-album-cerrar],[data-album-carta],[data-det-cerrar],[data-det-mover],[data-det-girar]");
+  if(!t){if(e.target===det)cerrarDet();return}
+  if(t.hasAttribute("data-album-abrir"))abrir();
+  else if(t.hasAttribute("data-album-cerrar"))cerrar();
+  else if(t.hasAttribute("data-album-carta"))verCarta(+t.dataset.albumCarta);
+  else if(t.hasAttribute("data-det-cerrar"))cerrarDet();
+  else if(t.hasAttribute("data-det-girar")){const k=document.getElementById("ad-carta");if(k)k.classList.toggle("girada")}
+  else if(t.hasAttribute("data-det-mover")){const M=mios(),k=M.indexOf(actual)+ +t.dataset.detMover;if(k>=0&&k<M.length)verCarta(M[k])}
+});
+document.addEventListener("keydown",e=>{
+  if(det.classList.contains("on")){if(e.key==="Escape")cerrarDet();const M=mios(),k=M.indexOf(actual);if(e.key==="ArrowRight"&&k<M.length-1)verCarta(M[k+1]);if(e.key==="ArrowLeft"&&k>0)verCarta(M[k-1]);return}
+  if(al.classList.contains("on")&&e.key==="Escape")cerrar();
+});
 })();
 </script>
 

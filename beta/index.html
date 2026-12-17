@@ -1159,7 +1159,7 @@ if(SEG){vistaSeguimiento();sheet.classList.add("on");document.body.style.overflo
 if(vp&&on&&st.dia){obs.observe(vp,{childList:true});ponerTarjeta();enviar();setTimeout(etiquetar,4000);}
 })();
 </script>
-<!-- ÁLBUM (estilo colección de TCG Pocket). Cartas en ALBUM_CARTAS: para añadir momentos o rarezas, se añade una entrada. -->
+<!-- ÁLBUM (estilo colección de TCG Pocket; en la app real desde el 18/12/2026 a las 8:00, vacío: los cromos llegan con los sobres). Cartas en ALBUM_CARTAS: para añadir momentos o rarezas, se añade una entrada. -->
 <style>
 .album-entrada{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:14px 16px;border:0;border-radius:18px;background:linear-gradient(135deg,#0d1420,#16305e);color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(13,20,32,.25)}
 .album-entrada .ae-mini{position:relative;width:62px;height:62px;flex:0 0 auto}
@@ -1169,6 +1169,8 @@ if(vp&&on&&st.dia){obs.observe(vp,{childList:true});ponerTarjeta();enviar();setT
 .album-entrada .ae-mini img:nth-child(3){left:24px;top:8px;transform:rotate(12deg);z-index:2}
 .album-entrada b{display:block;font-size:17px}
 .album-entrada small{display:block;opacity:.8;font-size:14px;margin-top:2px}
+.album-entrada .ae-mini i{position:absolute;width:38px;height:53px;border-radius:4px;background:repeating-linear-gradient(90deg,#1d4fb8 0 4px,#0a0d14 4px 8px);box-shadow:0 3px 8px rgba(0,0,0,.45);outline:1px solid rgba(255,255,255,.5);outline-offset:-4px}
+.album-entrada .ae-mini i:nth-child(1){left:0;top:6px;transform:rotate(-12deg)}.album-entrada .ae-mini i:nth-child(2){left:12px;top:0;z-index:1}.album-entrada .ae-mini i:nth-child(3){left:24px;top:6px;transform:rotate(12deg);z-index:2}
 .album-entrada .ae-flecha{margin-left:auto;font-size:22px;opacity:.7}
 #album{position:fixed;inset:0;z-index:70;display:none;overflow-y:auto;background:radial-gradient(120% 60% at 50% 0,#1d3566 0,#0d1420 60%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",var(--f-texto),sans-serif;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(40px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
 #album.on{display:block}
@@ -1257,7 +1259,7 @@ const arch=n=>String(n).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().re
 const ORDEN={"Portero":0,"Defensa":1,"Medio":2,"Delantero":3};
 /* Colección. Rareza: 1 a 3 rombos (◆), 4 estrella (★). Tipo: "jugador" o "momento". */
 const ALBUM_CARTAS=datos.slice().sort((a,b)=>(ORDEN[a.pos]??9)-(ORDEN[b.pos]??9)||(parseInt(a.d)||0)-(parseInt(b.d)||0))
-  .map(j=>({id:"j-"+arch(j.n),tipo:"jugador",nombre:j.n,sub:[j.pos,j.d?"Dorsal "+j.d:""].filter(Boolean).join(" · "),img:"../cromos/web/"+arch(j.n)+".jpg?v=20261211",rareza:1}));
+  .map(j=>({id:"j-"+arch(j.n),tipo:"jugador",nombre:j.n,sub:[j.pos,j.d?"Dorsal "+j.d:""].filter(Boolean).join(" · "),img:(window.PUFF_BETA?"../":"")+"cromos/web/"+arch(j.n)+".jpg?v=20261211",rareza:1}));
 const SECCIONES=[["jugador","Plantilla 26/27"],["momento","Momentos"]];
 const K="album-vistas";
 let vistas=[];try{vistas=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){}
@@ -1268,7 +1270,9 @@ function num(i){return "Nº "+String(i+1).padStart(3,"0")}
 /* COLECCIÓN (17/12/2026): cada móvil baraja los 12 cromos la primera vez y recibe 3 al día (un sobre), 4 sobres en total.
    Sobre nuevo cada día a las 8:00 (Madrid) desde el 18/12/2026; si alguien se salta un día, se le acumulan. Nunca hay repetidos. */
 const KC="cromos-v1",POR_SOBRE=3,SOBRES=Math.ceil(ALBUM_CARTAS.length/POR_SOBRE);
-const INICIO=window.PUFF_BETA?Date.UTC(2026,11,17,7,0):Date.UTC(2026,11,18,7,0); // 18/12/2026 8:00 en Madrid (en la beta, un día antes para probar)
+const INICIO=window.PUFF_BETA?Date.UTC(2026,11,17,7,0):Date.UTC(2026,11,19,7,0); // primer sobre: 19/12/2026 8:00 en Madrid (en la beta, el 17 para probar)
+const ABRE=window.PUFF_BETA?0:Date.UTC(2026,11,18,7,0); // el álbum se abre (vacío) el 18/12/2026 a las 8:00
+const albumAbierto=()=>Date.now()>=ABRE;
 function azar(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}
 function cole(){
   let c=null;try{c=JSON.parse(localStorage.getItem(KC)||"null")}catch(e){}
@@ -1329,13 +1333,16 @@ function dorso(c,i){
 window.PUFF_DORSO=(n)=>{const i=ALBUM_CARTAS.findIndex(c=>c.nombre===n);return i<0?"":dorso(ALBUM_CARTAS[i],i)};
 /* Entrada en la pestaña Jugadores */
 function entrada(){
-  const v=document.getElementById("v-jugadores");if(!v||v.querySelector(".album-entrada"))return;
+  const v=document.getElementById("v-jugadores");if(!v||v.querySelector(".album-entrada")||!albumAbierto())return;
+  v.querySelectorAll(".album-cerrado").forEach(x=>x.remove());
   const E=estadoCole(),nuevas=ALBUM_CARTAS.filter(c=>tengo(c.id)&&!vistas.includes(c.id)).length;
-  const m=ALBUM_CARTAS.filter(c=>tengo(c.id)).slice(0,3).map(c=>`<img src="${esc(c.img)}" alt="">`).join("");
-  v.insertAdjacentHTML("afterbegin",`<button class="album-entrada" data-album-abrir><span class="ae-mini">${m}</span><span><b>Álbum Puff</b><small>${E.tengo.length} de ${TOTAL} cromos${nuevas?` · ${nuevas} sin ver`:""}</small></span><span class="ae-flecha">›</span></button>`);
+  const mi=ALBUM_CARTAS.filter(c=>tengo(c.id)).slice(0,3),m=mi.length?mi.map(c=>`<img src="${esc(c.img)}" alt="">`).join(""):"<i></i><i></i><i></i>";
+  v.insertAdjacentHTML("afterbegin",`<button class="album-entrada" data-album-abrir><span class="ae-mini">${m}</span><span><b>Álbum Puff</b><small>${E.tengo.length} de ${TOTAL} cromos${E.tengo.length?(nuevas?` · ${nuevas} sin ver`:""):" · los sobres, muy pronto"}</small></span><span class="ae-flecha">›</span></button>`);
 }
 new MutationObserver(entrada).observe(document.getElementById("v-jugadores"),{childList:true});
 entrada();
+setInterval(entrada,60000);
+window.PUFF_ALBUM_ABIERTO=albumAbierto;
 window.PUFF_ALBUM_REPINTA=()=>{const e=document.querySelector(".album-entrada");if(e){e.remove();entrada()}};
 
 /* Vista del álbum */
