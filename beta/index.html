@@ -1785,6 +1785,9 @@ body.po-abierto{overflow:hidden}
 .po-ctrl .g{background:rgba(255,255,255,.16);color:#fff}
 .po-ctrl .s{background:#fff;color:#0a1224}
 #po .po-pie2{display:none}
+.po-acum{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 58px);z-index:5;margin:0;text-align:center;color:#ffd166;font:600 17px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;opacity:0;transition:opacity .4s}
+.po-acum small{color:rgba(255,255,255,.7);font-size:13px;font-weight:500}
+#po.s-sobre .po-acum:not(:empty){opacity:1}
 .po-texto{bottom:calc(env(safe-area-inset-bottom) + 84px)}
 .po-res .po-rgrid.tres{grid-template-columns:repeat(3,minmax(0,1fr));width:min(84vw,330px)}
 .po-res .po-rgrid.cuatro{grid-template-columns:repeat(4,minmax(0,1fr));width:min(92vw,400px)}
@@ -1835,6 +1838,7 @@ po.innerHTML=`<button class="po-x" data-po-cerrar aria-label="Cerrar">✕</butto
     <div class="po-corte"><i></i></div>
   </div>
 </div>
+<p class="po-acum"></p>
 <p class="po-pista">Desliza el dedo por la línea para abrirlo</p>
 <div class="po-texto"></div>
 <div class="po-ctrl"><button class="g" data-po-girar>↻ Dar la vuelta</button><button class="s" data-po-sig>Siguiente cromo ›</button></div>
@@ -1862,6 +1866,8 @@ function empezar(){
   pila.innerHTML=cartas.map((c,k)=>`<div class="pc vuelta espera${k===cartas.length-1?" ultima":""}"><div class="pc-in"><div class="po-cara po-frente"><img src="${esc(c.img)}" alt="Cromo de ${esc(c.nombre)}"></div><div class="po-cara ad-dorso">${window.PUFF_DORSO?window.PUFF_DORSO(c.nombre):""}</div></div></div>`).join("");
   els=[...pila.children];i=0;
   $(".po-pie").innerHTML=`SOBRE ${nSobre}<i>·</i>${cartas.length} CROMOS`;
+  /* Sobres acumulados: que se vea que no se ha perdido ninguno */
+  $(".po-acum").innerHTML=E.pendientes>1?`Tienes <b>${E.pendientes} sobres</b> esperándote<br><small>Ábrelos uno detrás de otro: no se pierde ninguno</small>`:"";
   prog=0;x0=null;toques=0;fill.style.width="0";corte.classList.remove("toca");
   texto.innerHTML="";res.innerHTML="";$(".po-chispas").innerHTML="";cont.textContent="";
   fase("sobre");document.body.classList.add("po-abierto");
@@ -1903,7 +1909,7 @@ function resumen(){
   <div class="po-prog">${Array.from({length:E.sobres},(_,k)=>`<i class="${k<E.abiertos?"si":""}"></i>`).join("")}</div>
   <p>Llevas ${E.tengo.length} de ${E.total} en tu álbum${lleno?"":E.pendientes>0?` · tienes ${E.pendientes} sobre${E.pendientes>1?"s":""} más`:" · mañana a las 8:00, otro sobre"}</p>
   <div class="po-rgrid ${cartas.length>3?"cuatro":"tres"}">${cartas.map((c,k)=>`<div class="po-rc" style="animation-delay:${(k*.1).toFixed(2)}s"><img src="${esc(c.img)}" alt=""><b>${esc(c.nombre)}</b></div>`).join("")}</div>
-  <div class="po-botones">${E.pendientes>0?'<button class="po-b1" data-po-otro>Abrir el siguiente</button>':""}<button class="${E.pendientes>0?"po-b2":"po-b1"}" data-po-album>Ver el álbum</button></div>`;
+  <div class="po-botones">${E.pendientes>0?`<button class="po-b1" data-po-otro>Abrir el siguiente${E.pendientes>1?" ("+E.pendientes+" más)":""}</button>`:""}<button class="${E.pendientes>0?"po-b2":"po-b1"}" data-po-album>Ver el álbum</button></div>`;
   fase("resumen");vib(30);
 }
 function chispas(n,col){const c=$(".po-chispas");let h="";
