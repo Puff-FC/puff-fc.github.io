@@ -1237,6 +1237,16 @@ body.album-abierto{overflow:hidden}
 .ad-nav button:disabled{opacity:.25}
 .ad-x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:16px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
 .ad-pista{font-size:12px;opacity:.5;margin-top:12px}
+/* Detalle compacto: el cromo manda; controles en una sola fila */
+.ad-carta{width:min(86vw,440px,calc((100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*600/840))}
+.ad-info{margin-top:12px}
+.ad-info h3{font-size:19px}
+.ad-info p{font-size:12.5px;margin-top:2px}
+.ad-barra{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;margin-bottom:env(safe-area-inset-bottom)}
+.ad-barra .ad-ver{margin:0}
+.ad-barra .ad-ver button{padding:8px 14px;min-height:34px;font-size:13px}
+.ad-flecha,.ad-barra .ad-girar{width:40px;height:40px;margin:0;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:19px;line-height:1;cursor:pointer}
+.ad-flecha:disabled{opacity:.25}
 @media (prefers-reduced-motion:reduce){.ad-carta,.ad-carta.flota{animation:none}}
 
 /* DORSO del cromo (17/12/2026): estadística, frase y palmarés. Tocar la carta la gira. */
@@ -1407,14 +1417,11 @@ const mios=()=>ALBUM_CARTAS.map((c,k)=>k).filter(k=>visible(ALBUM_CARTAS[k]));
 function verCarta(i,ver){
   actual=i;const c=ALBUM_CARTAS[i];marcar(c.id);
   const mo=c.tipo==="momento",v=ver||verDe(c),cara=imgDe(c,v),dor=mo?(c.rev?`<img src="${esc(c.rev)}" alt="Dorso del cromo">`:""):(v==="v2"?`<img src="${esc(REV2)}" alt="Dorso del cromo">`:dorso(c,i));
-  const elegir=ambos(c)?`<div class="ad-ver" role="group" aria-label="Qué cromo va delante"><button data-det-ver="v1" aria-pressed="${v==="v1"}"${v==="v1"?' class="sel"':""}>Clásico</button><button data-det-ver="v2" aria-pressed="${v==="v2"}"${v==="v2"?' class="sel"':""}>Nuevo</button></div><p class="ad-ver-nota">El que elijas es el que va delante en tu álbum</p>`:"";
+  const elegir=ambos(c)?`<div class="ad-ver" role="group" aria-label="Qué cromo va delante en tu álbum" title="El que elijas va delante en tu álbum"><button data-det-ver="v1" aria-pressed="${v==="v1"}"${v==="v1"?' class="sel"':""}>Clásico</button><button data-det-ver="v2" aria-pressed="${v==="v2"}"${v==="v2"?' class="sel"':""}>Nuevo</button></div>`:"";
   det.innerHTML=`<button class="ad-x" data-det-cerrar aria-label="Cerrar">✕</button>
   <div class="ad-escena"><div class="ad-carta flota" id="ad-carta"><div class="ad-giro"><div class="ad-cara"><img src="${esc(cara)}" alt="Carta de ${esc(c.nombre)}"><div class="ad-holo"></div><div class="ad-brillo"></div></div><div class="ad-dorso${v==="v2"||mo?" v2":""}">${dor}</div></div></div></div>
-  <div class="ad-info"><h3>${esc(c.nombre)}</h3><p>${esc(c.sub)}</p><p><span class="al-rar">${rar(c.rareza)}</span> · ${num(i)}</p></div>
-  ${elegir}
-  <div class="ad-nav"><button data-det-mover="-1" aria-label="Anterior"${mios().indexOf(i)<=0?" disabled":""}>‹</button><button data-det-mover="1" aria-label="Siguiente"${mios().indexOf(i)>=mios().length-1?" disabled":""}>›</button></div>
-  <button class="ad-girar" data-det-girar>↻ Dar la vuelta</button>
-  <p class="ad-pista">Toca la carta para darle la vuelta · arrástrala para inclinarla</p>`;
+  <div class="ad-info"><h3>${esc(c.nombre)}</h3><p>${esc(c.sub)} · <span class="al-rar">${rar(c.rareza)}</span> · ${num(i)}</p></div>
+  <div class="ad-barra"><button class="ad-flecha" data-det-mover="-1" aria-label="Anterior"${mios().indexOf(i)<=0?" disabled":""}>‹</button>${elegir}<button class="ad-girar" data-det-girar aria-label="Dar la vuelta" title="Dar la vuelta">↻</button><button class="ad-flecha" data-det-mover="1" aria-label="Siguiente"${mios().indexOf(i)>=mios().length-1?" disabled":""}>›</button></div>`;
   const b=det.querySelector(".ad-girar");if(b)b.insertAdjacentHTML("beforebegin","");
   det.classList.add("on");
   const card=document.getElementById("ad-carta");
