@@ -1928,10 +1928,10 @@ const marcar=id=>{if(!vistas.includes(id)){vistas.push(id);try{localStorage.setI
 const rar=r=>r>=4?"★":"◆".repeat(r);
 const TOTAL=ALBUM_CARTAS.length;
 function num(i){return "Nº "+String(i+1).padStart(3,"0")}
-/* COLECCIÓN (17/12/2026): cada móvil baraja los 12 cromos la primera vez y recibe 3 al día (un sobre), 4 sobres en total.
-   Sobre nuevo cada día a las 8:00 (Madrid) desde el 18/12/2026; si alguien se salta un día, se le acumulan. Nunca hay repetidos. */
-const KC="cromos-v1",POR_SOBRE=3,SOBRES=Math.ceil(ALBUM_CARTAS.length/POR_SOBRE);
-const INICIO=window.PUFF_BETA?Date.UTC(2026,11,17,7,0):Date.UTC(2026,11,19,7,0); // primer sobre: 19/12/2026 8:00 en Madrid (en la beta, el 17 para probar)
+/* COLECCIÓN (17/12/2026; 20/12: 4 por sobre): cada móvil baraja los 12 cromos la primera vez y recibe 4 al día (un sobre), 3 sobres en total.
+   Sobre nuevo cada día a las 8:00 (Madrid) del 21 al 23/12/2026; si alguien se salta un día, se le acumulan. Nunca hay repetidos. */
+const KC="cromos-v1",POR_SOBRE=4,SOBRES=Math.ceil(ALBUM_CARTAS.length/POR_SOBRE);
+const INICIO=window.PUFF_BETA?Date.UTC(2026,11,17,7,0):Date.UTC(2026,11,21,7,0); // primer sobre: 21/12/2026 8:00 en Madrid; 4 cromos por sobre, 3 sobres (21, 22 y 23). En la beta, desde el 17 para probar
 const ABRE=window.PUFF_BETA?0:Date.UTC(2026,11,18,7,0); // el álbum se abre (vacío) el 18/12/2026 a las 8:00
 const albumAbierto=()=>Date.now()>=ABRE;
 function azar(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}
@@ -1944,7 +1944,7 @@ function cole(){
   }return c}
 function extraBeta(){if(!window.PUFF_BETA)return 0;try{return +localStorage.getItem("cromos-beta-dias")||0}catch(e){return 0}}
 function disponibles(){const d=Date.now()<INICIO?0:Math.floor((Date.now()-INICIO)/864e5)+1;return Math.min(SOBRES,d+extraBeta())}
-function estadoCole(){const c=cole(),disp=disponibles(),ab=Math.min(c.abiertos,disp);return{orden:c.orden,abiertos:ab,disp,pendientes:disp-ab,tengo:c.orden.slice(0,ab*POR_SOBRE),total:c.orden.length,sobres:SOBRES}}
+function estadoCole(){const c=cole(),disp=disponibles(),ab=Math.min(c.abiertos,disp);return{orden:c.orden,abiertos:ab,disp,pendientes:disp-ab,tengo:c.orden.slice(0,ab*POR_SOBRE),total:c.orden.length,sobres:SOBRES,porSobre:POR_SOBRE}}
 window.PUFF_COLE={
   estado:estadoCole,
   proximo:()=>{const e=estadoCole();return e.pendientes>0?e.orden.slice(e.abiertos*POR_SOBRE,(e.abiertos+1)*POR_SOBRE).map(id=>ALBUM_CARTAS.find(x=>x.id===id)):[]},
@@ -2066,6 +2066,309 @@ document.addEventListener("keydown",e=>{
   if(det.classList.contains("on")){if(e.key==="Escape")cerrarDet();const M=mios(),k=M.indexOf(actual);if(e.key==="ArrowRight"&&k<M.length-1)verCarta(M[k+1]);if(e.key==="ArrowLeft"&&k>0)verCarta(M[k-1]);return}
   if(al.classList.contains("on")&&e.key==="Escape")cerrar();
 });
+})();
+</script>
+
+<!-- SOBRE DIARIO (desde el 21/12/2026 en la app real): un sobre de 4 cromos al día del 21 al 23/12 (ver COLECCIÓN en el bloque ÁLBUM). Se rasga, los cromos salen de cara uno a uno, se pueden girar para ver el dorso, y al final resumen con el progreso. Si hay sobre pendiente, sale solo al abrir la app. En la beta, botones para simular días y empezar de cero. -->
+<style>
+.po-entrada{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:14px 16px;border:0;border-radius:18px;background:linear-gradient(135deg,#0a0d14,#0b2a6b 55%,#1d4fb8);color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(13,20,32,.25);position:relative;overflow:hidden}
+.po-entrada::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);background-size:250% 100%;animation:po-barrido 3.2s ease-in-out infinite}
+.po-entrada .pe-mini{width:40px;height:56px;flex:0 0 auto;border-radius:4px;background:repeating-linear-gradient(90deg,#1d4fb8 0 4px,#0a0d14 4px 8px);box-shadow:0 4px 10px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font:700 9px/1 "Oswald",Impact,sans-serif;letter-spacing:.5px;transform:rotate(-8deg)}
+.po-entrada b{display:block;font-size:17px}
+.po-entrada small{display:block;opacity:.8;font-size:14px;margin-top:2px}
+.po-entrada .pe-fl{margin-left:auto;font-size:22px;opacity:.7}
+@keyframes po-barrido{0%{background-position:150% 0}60%,100%{background-position:-50% 0}}
+
+#po{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(90% 60% at 50% 45%,#1a3a7a 0,#0a1224 55%,#05080f 100%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",var(--f-texto),sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);-webkit-user-select:none;user-select:none;--W:min(64vw,290px)}
+#po.on{display:flex}
+body.po-abierto{overflow:hidden}
+#po::before{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s;pointer-events:none}
+#po.s-pila::before,#po.s-walk::before,#po.s-revela::before,#po.s-ultima::before,#po.s-resumen::before{opacity:.55}
+.po-x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:16px;z-index:6;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
+.po-cont{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:18px;z-index:6;font:700 15px/1 "Oswald",Impact,sans-serif;letter-spacing:2px;opacity:0;transition:opacity .4s}
+#po.s-pila .po-cont,#po.s-walk .po-cont,#po.s-revela .po-cont,#po.s-ultima .po-cont{opacity:.8}
+
+/* Rayos de luz (walkout del último) */
+.po-rayos{position:absolute;left:50%;top:44%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(120,170,255,0) 0deg 9deg,rgba(120,170,255,.32) 11deg 13deg,rgba(120,170,255,0) 15deg 24deg);-webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 18%,transparent 48%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.6) 18%,transparent 48%);opacity:0;transform:scale(.4);transition:opacity .8s,transform 1.2s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#po.s-walk .po-rayos,#po.s-revela .po-rayos,#po.s-ultima .po-rayos{opacity:1;transform:scale(1);animation:po-gira 16s linear infinite}
+#po.s-revela .po-rayos,#po.s-ultima .po-rayos{background:repeating-conic-gradient(from 0deg,rgba(255,214,120,0) 0deg 9deg,rgba(255,214,120,.34) 11deg 13deg,rgba(255,214,120,0) 15deg 24deg)}
+@keyframes po-gira{to{transform:scale(1) rotate(360deg)}}
+.po-halo{position:absolute;left:50%;top:44%;width:calc(var(--W)*1.6);height:calc(var(--W)*1.6);margin:calc(var(--W)*-.8) 0 0 calc(var(--W)*-.8);border-radius:50%;background:radial-gradient(circle,rgba(120,170,255,.45),transparent 65%);opacity:0;transition:opacity .8s;pointer-events:none}
+#po.s-pila .po-halo{opacity:.5}
+#po.s-walk .po-halo{opacity:1;animation:po-late 1.1s ease-in-out infinite}
+#po.s-revela .po-halo,#po.s-ultima .po-halo{opacity:1;background:radial-gradient(circle,rgba(255,214,120,.55),transparent 65%)}
+@keyframes po-late{50%{transform:scale(1.12)}}
+.po-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+.po-flash.va{animation:po-flash .9s ease-out}
+.po-flash.suave{animation:po-flash2 .45s ease-out}
+@keyframes po-flash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+@keyframes po-flash2{0%{opacity:0}20%{opacity:.35}100%{opacity:0}}
+
+/* Escena: sobre + pila de cromos */
+.po-escena{position:relative;width:var(--W);height:calc(var(--W)*1.55);touch-action:none;perspective:1000px;z-index:2;margin-top:-6vh}
+.po-pila{position:absolute;left:7%;top:17%;width:86%;aspect-ratio:600/840;z-index:1;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.pc{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1),opacity .5s}
+.pc.fuera{transform:translate(-150vw,-8vh) rotate(-28deg)!important;opacity:.6}
+.pc-in{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(180deg);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.pc.vuelta .pc-in{transform:rotateY(0)}
+.pc.ultima .pc-in{transition-duration:1s}
+.pc.late{animation:po-tiembla .35s ease-in-out infinite}
+@keyframes po-tiembla{25%{margin-left:-2px}75%{margin-left:2px}}
+.po-cara{position:absolute;inset:0;border-radius:4.5%/3.2%;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.pc.ultima.vuelta .po-frente{box-shadow:0 0 0 2px rgba(255,214,120,.8),0 0 50px rgba(255,214,120,.55),0 24px 50px rgba(0,0,0,.6)}
+.po-frente img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-touch-callout:none}
+.po-frente::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.35) 42%,transparent 58%);background-size:300% 100%;background-position:120% 0;pointer-events:none}
+.pc.vuelta .po-frente::after{animation:po-reflejo 1s .25s ease-out}
+@keyframes po-reflejo{to{background-position:-60% 0}}
+.po-dorso{transform:rotateY(180deg);background:repeating-linear-gradient(90deg,#1d4fb8 0 7px,#0a0d14 7px 14px);display:flex;align-items:center;justify-content:center}
+.po-dorso::before{content:"";position:absolute;inset:5%;border:2px solid rgba(255,255,255,.85);border-radius:3%}
+.po-dorso span{position:relative;background:#0a0d14;padding:10px 14px 8px;border:2px solid #fff;font:700 calc(var(--W)*.13)/1 "Oswald",Impact,sans-serif;letter-spacing:2px;text-align:center}
+.po-dorso small{display:block;font-size:.32em;letter-spacing:3px;margin-top:6px;opacity:.85}
+
+/* Fases de la pila */
+#po.s-saca .po-pila{transform:translateY(-6%) scale(1.08);transition:transform .9s cubic-bezier(.25,.8,.25,1) .1s}
+#po.s-pila .po-pila,#po.s-walk .po-pila,#po.s-revela .po-pila,#po.s-ultima .po-pila{transform:translateY(-6%) scale(1.08)}
+#po.s-resumen .po-pila{opacity:0;pointer-events:none}
+
+/* Sobre */
+.po-sobre{position:absolute;inset:0;z-index:2;filter:drop-shadow(0 26px 40px rgba(0,0,0,.6));animation:po-flota 3.4s ease-in-out infinite;transition:transform .8s cubic-bezier(.5,0,.8,.45),opacity .25s .6s}
+@keyframes po-flota{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-8px) rotate(1.2deg)}}
+.po-sobre.tiembla{animation:po-agita .25s linear 3}
+@keyframes po-agita{25%{transform:translateX(-5px) rotate(-2deg)}75%{transform:translateX(5px) rotate(2deg)}}
+.po-tapa,.po-cuerpo{position:absolute;left:0;right:0;overflow:hidden;background:repeating-linear-gradient(90deg,#1d4fb8 0 9px,#0a0d14 9px 18px)}
+.po-tapa{top:0;height:15%;transition:transform .7s cubic-bezier(.3,.7,.3,1),opacity .7s}
+.po-cuerpo{top:15%;bottom:0}
+.po-tapa::before,.po-cuerpo::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 30%,rgba(0,0,0,.25) 70%,rgba(255,255,255,.08))}
+.po-tapa::after,.po-cuerpo::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.35) 45%,rgba(160,210,255,.2) 52%,transparent 64%);background-size:260% 100%;animation:po-barrido 3.4s ease-in-out infinite;mix-blend-mode:screen}
+.po-crimp{position:absolute;left:0;right:0;height:9%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 1px,transparent 1px 4px)}
+.po-tapa .po-crimp{top:0;height:45%}
+.po-cuerpo .po-crimp{bottom:0}
+.po-placa{position:absolute;left:12%;right:12%;top:20%;padding:16px 8px 14px;background:#0a0d14;border:2px solid #fff;text-align:center;z-index:1}
+.po-placa b{display:block;font:700 calc(var(--W)*.2)/1 "Oswald",Impact,sans-serif;letter-spacing:3px}
+.po-placa span{display:block;font:600 calc(var(--W)*.05)/1.3 "Oswald",Impact,sans-serif;letter-spacing:4px;margin-top:8px;opacity:.9}
+.po-pie{position:absolute;left:0;right:0;bottom:14%;text-align:center;z-index:1;font:600 calc(var(--W)*.048)/1 "Oswald",Impact,sans-serif;letter-spacing:5px;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.po-pie i{display:inline-block;margin:0 8px;font-style:normal;opacity:.6}
+.po-corte{position:absolute;left:4%;right:4%;top:15%;height:2px;margin-top:-1px;z-index:3;background:repeating-linear-gradient(90deg,rgba(255,255,255,.7) 0 6px,transparent 6px 11px)}
+.po-corte i{position:absolute;left:0;top:-2px;height:6px;width:0;border-radius:6px;background:#fff;box-shadow:0 0 10px #fff,0 0 22px #9fd0ff,0 0 40px #4f8cff}
+.po-corte::after{content:"";position:absolute;top:-7px;left:0;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 16px #9fd0ff;animation:po-guia 1.8s ease-in-out infinite}
+.po-corte.toca::after{display:none}
+@keyframes po-guia{0%{left:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:calc(100% - 16px);opacity:0}}
+#po:not(.s-sobre) .po-tapa{transform:translate(40%,-160%) rotate(28deg);opacity:0}
+#po:not(.s-sobre) .po-corte{opacity:0;transition:opacity .2s}
+#po:not(.s-sobre) .po-sobre{animation:none}
+#po.s-saca .po-sobre,#po.s-pila .po-sobre,#po.s-walk .po-sobre,#po.s-revela .po-sobre,#po.s-ultima .po-sobre,#po.s-resumen .po-sobre{transform:translateY(130%) rotate(6deg);opacity:0}
+
+/* Textos */
+.po-pista{position:relative;z-index:2;margin-top:28px;font-size:15px;opacity:.8;text-align:center;transition:opacity .3s}
+#po:not(.s-sobre) .po-pista{opacity:0}
+.po-texto{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12vh);z-index:3;text-align:center;pointer-events:none}
+.po-texto .t{display:inline-block;animation:po-pop .5s cubic-bezier(.2,.9,.25,1.3)}
+.po-texto small{display:block;font:600 13px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:4px;opacity:.7;margin-bottom:8px}
+.po-texto b{display:block;font:700 54px/1 "Oswald",Impact,sans-serif;letter-spacing:3px;text-shadow:0 0 24px rgba(120,170,255,.9)}
+.po-texto h3,.po-res h3{color:#fff}
+.po-texto p,.po-res p,.po-rc b{color:rgba(255,255,255,.85)}
+.po-texto h3{margin:0;font:700 30px/1 "Oswald",Impact,sans-serif;letter-spacing:2px;text-transform:uppercase}
+.po-texto h3.oro{font-size:40px;text-shadow:0 0 24px rgba(255,214,120,.7)}
+.po-texto p{margin:6px 0 0;font-size:14px;opacity:.75}
+@keyframes po-pop{from{transform:scale(2.4);opacity:0;filter:blur(6px)}to{transform:none;opacity:1;filter:none}}
+.po-texto .sube{animation:po-sube .35s ease-out}
+@keyframes po-sube{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.po-chip{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:10px;font-size:11px;font-weight:800;letter-spacing:.6px;background:#ff3b30;color:#fff}
+.po-chip.rep{background:rgba(255,255,255,.18)}
+.po-pie2{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 16px);left:0;right:0;z-index:5;display:flex;justify-content:center;align-items:center;gap:14px;font-size:12px;opacity:0;transition:opacity .4s;pointer-events:none}
+#po.s-pila .po-pie2,#po.s-walk .po-pie2,#po.s-ultima .po-pie2{opacity:.6;pointer-events:auto}
+.po-pie2 button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:7px 12px;font:600 12px/1 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer}
+#po.s-walk .po-pie2 button,#po.s-ultima .po-pie2 button{display:none}
+/* Chispas */
+.po-chispas{position:absolute;left:50%;top:40%;z-index:3;pointer-events:none}
+.po-chispas i{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:po-chispa 1.1s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes po-chispa{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+/* Resumen: la plantilla completa */
+.po-res{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 56px) 16px calc(env(safe-area-inset-bottom) + 20px);overflow-y:auto}
+#po.s-resumen .po-res{display:flex}
+.po-res h3{margin:0;font:700 34px/1 "Oswald",Impact,sans-serif;letter-spacing:2px;text-transform:uppercase;text-align:center;animation:po-pop .5s cubic-bezier(.2,.9,.25,1.3)}
+.po-res>p{margin:6px 0 16px;font-size:14px;opacity:.75;text-align:center}
+.po-rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;width:min(92vw,420px)}
+.po-rc{position:relative;opacity:0;animation:po-entra .45s cubic-bezier(.2,.9,.25,1.25) forwards}
+.po-rc img{width:100%;aspect-ratio:600/840;object-fit:cover;display:block;border-radius:5px;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.po-rc span{position:absolute;top:-5px;right:-5px;background:#ff3b30;font-size:8px;font-weight:800;padding:2px 4px;border-radius:6px}
+.po-rc b{display:block;text-align:center;font-size:11px;font-weight:600;margin-top:4px;opacity:.85}
+@keyframes po-entra{from{opacity:0;transform:translateY(16px) scale(.8)}to{opacity:1;transform:none}}
+.po-botones{display:flex;gap:10px;justify-content:center;margin-top:20px}
+.po-botones button{border:0;border-radius:999px;padding:12px 18px;font:600 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer}
+.po-b1{background:#fff;color:#0a1224}
+.po-b2{background:rgba(255,255,255,.16);color:#fff}
+@media (prefers-reduced-motion:reduce){.po-sobre,.po-rayos,.po-halo,.po-entrada::after{animation:none!important}}
+</style>
+<style>
+/* SOBRE DIARIO: 4 cromos por sobre, salen de cara uno a uno; se pueden girar para ver el dorso */
+.pc.vuelta.girada .pc-in{transform:rotateY(180deg)}
+.pc .ad-dorso{box-shadow:inset 0 0 0 1.6cqw #0a0d14,inset 0 0 0 2.3cqw #2a5fc9,0 18px 40px rgba(0,0,0,.55)}
+.pc.espera{opacity:0!important;transform:translateY(30px) scale(.85)!important}
+.pc.entra{animation:po-sale .6s cubic-bezier(.2,.9,.25,1.2)}
+@keyframes po-sale{from{transform:translateY(40%) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.po-ctrl{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:6;display:flex;justify-content:center;gap:10px;opacity:0;pointer-events:none;transition:opacity .4s}
+#po.s-pila .po-ctrl,#po.s-ultima .po-ctrl{opacity:1;pointer-events:auto}
+.po-ctrl button{border:0;border-radius:999px;padding:13px 18px;font:600 15px/1 -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer}
+.po-ctrl .g{background:rgba(255,255,255,.16);color:#fff}
+.po-ctrl .s{background:#fff;color:#0a1224}
+#po .po-pie2{display:none}
+.po-texto{bottom:calc(env(safe-area-inset-bottom) + 84px)}
+.po-res .po-rgrid.tres{grid-template-columns:repeat(3,minmax(0,1fr));width:min(84vw,330px)}
+.po-res .po-rgrid.cuatro{grid-template-columns:repeat(4,minmax(0,1fr));width:min(92vw,400px)}
+.po-prog{display:flex;gap:4px;justify-content:center;margin:2px 0 4px}
+.po-prog i{width:22px;height:5px;border-radius:3px;background:rgba(255,255,255,.2)}
+.po-prog i.si{background:#ffd166}
+.po-entrada.espera{background:linear-gradient(135deg,#0d1420,#16305e)}
+.po-entrada.espera::after{display:none}
+.po-beta{display:flex;gap:8px;margin:-6px 0 14px}
+.po-beta button{flex:1;border:1px dashed #ff9500;background:#fff7ec;color:#9a5500;border-radius:12px;padding:9px 6px;font:600 12.5px/1.2 inherit;cursor:pointer}
+</style>
+<script>
+(function(){
+if(!window.PUFF_COLE)return;
+const BETA=!!window.PUFF_BETA;
+let MARCO=false;try{MARCO=window.self!==window.top}catch(e){MARCO=true}
+const C=window.PUFF_COLE;
+const vj=document.getElementById("v-jugadores");if(!vj)return;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const K="album-vistas";
+const marcar=id=>{let v=[];try{v=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){}if(!v.includes(id)){v.push(id);try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}}};
+
+/* Entrada en Jugadores, debajo del Álbum */
+function entrada(){
+  vj.querySelectorAll(".po-entrada,.po-beta").forEach(e=>e.remove());
+  const E=C.estado();let h;
+  if(E.pendientes>0)h=`<button class="po-entrada" data-po-abrir><span class="pe-mini">PUFF</span><span><b>${E.pendientes>1?"Tienes "+E.pendientes+" sobres":"Abre tu sobre de hoy"}</b><small>Sobre ${E.abiertos+1} de ${E.sobres} · ${E.porSobre} cromos · llevas ${E.tengo.length} de ${E.total}</small></span><span class="pe-fl">›</span></button>`;
+  else if(E.tengo.length>=E.total)h=`<button class="po-entrada espera" data-po-completo><span class="pe-mini">PUFF</span><span><b>Álbum completo</b><small>Los ${E.total} cromos de la plantilla</small></span><span class="pe-fl">✓</span></button>`;
+  else h=`<button class="po-entrada espera" data-po-espera><span class="pe-mini">PUFF</span><span><b>Próximo sobre</b><small>${E.disp===0?"El primero, mañana a las 8:00":"Mañana a las 8:00"} · llevas ${E.tengo.length} de ${E.total}</small></span><span class="pe-fl">🔒</span></button>`;
+  if(BETA)h+=`<div class="po-beta"><button data-po-dia>⏭ Simular día siguiente (beta)</button><button data-po-reset>↺ Empezar de cero (beta)</button></div>`;
+  const a=vj.querySelector(".album-entrada");
+  if(a)a.insertAdjacentHTML("afterend",h);else vj.insertAdjacentHTML("afterbegin",h);
+}
+new MutationObserver(()=>{if(!vj.querySelector(".po-entrada"))entrada()}).observe(vj,{childList:true});
+entrada();
+const refrescar=()=>{entrada();window.PUFF_ALBUM_REPINTA&&window.PUFF_ALBUM_REPINTA()};
+
+/* Capa */
+const po=document.createElement("div");po.id="po";po.setAttribute("role","dialog");po.setAttribute("aria-label","Abrir sobre");
+po.innerHTML=`<button class="po-x" data-po-cerrar aria-label="Cerrar">✕</button><div class="po-cont"></div>
+<div class="po-rayos"></div><div class="po-halo"></div><div class="po-flash"></div><div class="po-chispas"></div>
+<div class="po-escena">
+  <div class="po-pila"></div>
+  <div class="po-sobre">
+    <div class="po-tapa"><div class="po-crimp"></div></div>
+    <div class="po-cuerpo"><div class="po-placa"><b>PUFF FC</b><span>CROMOS 26/27</span></div><div class="po-pie"></div><div class="po-crimp"></div></div>
+    <div class="po-corte"><i></i></div>
+  </div>
+</div>
+<p class="po-pista">Desliza el dedo por la línea para abrirlo</p>
+<div class="po-texto"></div>
+<div class="po-ctrl"><button class="g" data-po-girar>↻ Dar la vuelta</button><button class="s" data-po-sig>Siguiente cromo ›</button></div>
+<div class="po-res"></div>`;
+document.body.appendChild(po);
+const $=s=>po.querySelector(s);
+const sobre=$(".po-sobre"),corte=$(".po-corte"),fill=$(".po-corte i"),pila=$(".po-pila"),texto=$(".po-texto"),res=$(".po-res"),cont=$(".po-cont");
+function sierra(arriba){const n=22,a="7px",p=[];
+  if(arriba){for(let i=0;i<=n;i++)p.push(`${(i/n*100).toFixed(2)}% ${i%2?"0px":a}`);p.push("100% 100%","0% 100%")}
+  else{p.push("0% 0%","100% 0%");for(let i=n;i>=0;i--)p.push(`${(i/n*100).toFixed(2)}% ${i%2?"100%":`calc(100% - ${a})`}`)}
+  return `polygon(${p.join(",")})`}
+$(".po-tapa").style.clipPath=sierra(true);$(".po-cuerpo").style.clipPath=sierra(false);
+
+let estado="",tm=[],prog=0,x0=null,cartas=[],i=0,els=[],toques=0,nSobre=0;
+const fase=s=>{estado=s;po.className="on s-"+s};
+const luego=(f,ms)=>tm.push(setTimeout(f,ms));
+const limpiar=()=>{tm.forEach(clearTimeout);tm=[]};
+const sub=c=>c.sub||"";
+
+function empezar(){
+  limpiar();
+  cartas=C.proximo();if(!cartas.length){refrescar();return}
+  const E=C.estado();nSobre=E.abiertos+1;
+  cartas.forEach(c=>{const im=new Image();im.src=c.img});
+  pila.innerHTML=cartas.map((c,k)=>`<div class="pc vuelta espera${k===cartas.length-1?" ultima":""}"><div class="pc-in"><div class="po-cara po-frente"><img src="${esc(c.img)}" alt="Cromo de ${esc(c.nombre)}"></div><div class="po-cara ad-dorso">${window.PUFF_DORSO?window.PUFF_DORSO(c.nombre):""}</div></div></div>`).join("");
+  els=[...pila.children];i=0;
+  $(".po-pie").innerHTML=`SOBRE ${nSobre}<i>·</i>${cartas.length} CROMOS`;
+  prog=0;x0=null;toques=0;fill.style.width="0";corte.classList.remove("toca");
+  texto.innerHTML="";res.innerHTML="";$(".po-chispas").innerHTML="";cont.textContent="";
+  fase("sobre");document.body.classList.add("po-abierto");
+}
+function cerrar(){limpiar();po.className="";document.body.classList.remove("po-abierto");refrescar()}
+
+/* Rasgar: arrastrar el dedo de lado a lado (o tocar 4 veces) */
+sobre.addEventListener("pointerdown",e=>{if(estado!=="sobre")return;x0=e.clientX;corte.classList.add("toca");sobre.setPointerCapture&&sobre.setPointerCapture(e.pointerId)});
+sobre.addEventListener("pointermove",e=>{if(estado!=="sobre"||x0===null)return;
+  const w=sobre.getBoundingClientRect().width;prog=Math.max(prog,Math.min(1,Math.abs(e.clientX-x0)/(w*.7)));
+  fill.style.width=(prog*100)+"%";if(prog>=1)abrirSobre()});
+sobre.addEventListener("pointerup",()=>{if(estado!=="sobre")return;x0=null;
+  if(prog<.08){toques++;sobre.classList.remove("tiembla");void sobre.offsetWidth;sobre.classList.add("tiembla");vib(15);if(toques>=4)abrirSobre()}});
+function abrirSobre(){
+  if(estado!=="sobre")return;vib([20,30,20]);
+  C.abrir();                     // el sobre cuenta como abierto en cuanto se rasga
+  fase("abierto");luego(()=>fase("saca"),380);luego(()=>mostrar(0),1200);
+}
+/* Enseñar el cromo k, de cara */
+function mostrar(k){
+  i=k;const c=cartas[i],e=els[i],ult=i===cartas.length-1;
+  els.forEach((x,n)=>{if(n<i)x.classList.add("fuera")});
+  e.classList.remove("espera","girada");void e.offsetWidth;e.classList.add("entra");e.style.zIndex=10+i;
+  marcar(c.id);vib(ult?[40,40,80]:20);
+  fase(ult?"ultima":"pila");
+  const f=$(".po-flash");f.className="po-flash";void f.offsetWidth;f.classList.add(ult?"va":"suave");
+  chispas(ult?40:14,ult?["#fff","#9fd0ff","#ffd678","#ffb43a"]:["#fff","#9fd0ff","#4f8cff"]);
+  cont.textContent=`${i+1} / ${cartas.length}`;
+  texto.innerHTML=`<div class="sube"><h3${ult?' class="oro"':""}>${esc(c.nombre)}</h3><p>${esc(sub(c))}</p><span class="po-chip">NUEVO</span></div>`;
+  $("[data-po-sig]").textContent=ult?"Terminar ›":"Siguiente cromo ›";
+  $("[data-po-girar]").textContent="↻ Dar la vuelta";
+}
+function girar(){if(estado!=="pila"&&estado!=="ultima")return;const e=els[i];e.classList.toggle("girada");vib(10);
+  $("[data-po-girar]").textContent=e.classList.contains("girada")?"↻ Ver el cromo":"↻ Dar la vuelta"}
+function siguiente(){if(estado!=="pila"&&estado!=="ultima")return;if(i<cartas.length-1){texto.innerHTML="";mostrar(i+1)}else resumen()}
+function resumen(){
+  limpiar();texto.innerHTML="";cont.textContent="";const E=C.estado(),lleno=E.tengo.length>=E.total;
+  res.innerHTML=`<h3>${lleno?"¡Álbum completo!":"¡"+cartas.length+" cromos nuevos!"}</h3>
+  <div class="po-prog">${Array.from({length:E.sobres},(_,k)=>`<i class="${k<E.abiertos?"si":""}"></i>`).join("")}</div>
+  <p>Llevas ${E.tengo.length} de ${E.total} en tu álbum${lleno?"":E.pendientes>0?` · tienes ${E.pendientes} sobre${E.pendientes>1?"s":""} más`:" · mañana a las 8:00, otro sobre"}</p>
+  <div class="po-rgrid ${cartas.length>3?"cuatro":"tres"}">${cartas.map((c,k)=>`<div class="po-rc" style="animation-delay:${(k*.1).toFixed(2)}s"><img src="${esc(c.img)}" alt=""><b>${esc(c.nombre)}</b></div>`).join("")}</div>
+  <div class="po-botones">${E.pendientes>0?'<button class="po-b1" data-po-otro>Abrir el siguiente</button>':""}<button class="${E.pendientes>0?"po-b2":"po-b1"}" data-po-album>Ver el álbum</button></div>`;
+  fase("resumen");vib(30);
+}
+function chispas(n,col){const c=$(".po-chispas");let h="";
+  for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,d=(n>20?120:70)+Math.random()*(n>20?220:120);
+    h+=`<i style="--c:${col[k%col.length]};--dx:${(Math.cos(a)*d).toFixed(0)}px;--dy:${(Math.sin(a)*d).toFixed(0)}px;animation-delay:${(Math.random()*.15).toFixed(2)}s"></i>`}
+  c.innerHTML=h}
+
+/* Gestos: tocar la carta = darle la vuelta; deslizar = siguiente */
+let px0=null,py0=null;
+po.addEventListener("pointerdown",e=>{px0=e.clientX;py0=e.clientY});
+po.addEventListener("pointerup",e=>{
+  if(px0===null)return;const dx=e.clientX-px0,dy=e.clientY-py0;px0=null;
+  if(e.target.closest("button"))return;
+  if(estado==="pila"||estado==="ultima"){
+    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))siguiente();
+    else if(Math.hypot(dx,dy)<10&&e.target.closest(".pc"))girar();
+  }
+});
+document.addEventListener("click",e=>{
+  const t=e.target.closest&&e.target.closest("[data-po-abrir],[data-po-cerrar],[data-po-otro],[data-po-album],[data-po-girar],[data-po-sig],[data-po-dia],[data-po-reset],[data-po-espera],[data-po-completo]");if(!t)return;
+  if(t.hasAttribute("data-po-abrir")||t.hasAttribute("data-po-otro"))empezar();
+  else if(t.hasAttribute("data-po-cerrar"))cerrar();
+  else if(t.hasAttribute("data-po-girar"))girar();
+  else if(t.hasAttribute("data-po-sig"))siguiente();
+  else if(t.hasAttribute("data-po-album")||t.hasAttribute("data-po-completo")){cerrar();const a=document.querySelector("[data-album-abrir]");if(a)a.click()}
+  else if(t.hasAttribute("data-po-espera")){t.animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:300});vib(20)}
+  else if(t.hasAttribute("data-po-dia")){C.simularDia();refrescar()}
+  else if(t.hasAttribute("data-po-reset")){if(confirm("¿Empezar la colección de cero en este móvil? (solo beta)")){C.reset();refrescar()}}
+});
+document.addEventListener("keydown",e=>{if(!po.classList.contains("on"))return;if(e.key==="Escape")cerrar();else if(e.key==="ArrowRight")siguiente();else if(e.key===" ")girar()});
+
+/* Al abrir la app: si hay sobre pendiente, sale el sobre (sin pisar el anuncio, la previa ni otras pantallas) */
+let intentos=0;
+function auto(){if(MARCO||(location.hash&&location.hash!=="#"))return;const E=C.estado();if(E.pendientes<=0)return;
+  if(document.querySelector("#ap.on,#pv.on,#tr.on,#album.on,#album-det.on,#adv-sheet.on,#adv-clas.on")){if(++intentos<20)setTimeout(auto,2000);return}
+  empezar()}
+setTimeout(auto,1200);
 })();
 </script>
 

@@ -1275,10 +1275,10 @@ const marcar=id=>{if(!vistas.includes(id)){vistas.push(id);try{localStorage.setI
 const rar=r=>r>=4?"★":"◆".repeat(r);
 const TOTAL=ALBUM_CARTAS.length;
 function num(i){return "Nº "+String(i+1).padStart(3,"0")}
-/* COLECCIÓN (17/12/2026): cada móvil baraja los 12 cromos la primera vez y recibe 3 al día (un sobre), 4 sobres en total.
-   Sobre nuevo cada día a las 8:00 (Madrid) desde el 18/12/2026; si alguien se salta un día, se le acumulan. Nunca hay repetidos. */
-const KC="cromos-v1",POR_SOBRE=3,SOBRES=Math.ceil(ALBUM_CARTAS.length/POR_SOBRE);
-const INICIO=window.PUFF_BETA?Date.UTC(2026,11,17,7,0):Date.UTC(2026,11,19,7,0); // primer sobre: 19/12/2026 8:00 en Madrid (en la beta, el 17 para probar)
+/* COLECCIÓN (17/12/2026; 20/12: 4 por sobre): cada móvil baraja los 12 cromos la primera vez y recibe 4 al día (un sobre), 3 sobres en total.
+   Sobre nuevo cada día a las 8:00 (Madrid) del 21 al 23/12/2026; si alguien se salta un día, se le acumulan. Nunca hay repetidos. */
+const KC="cromos-v1",POR_SOBRE=4,SOBRES=Math.ceil(ALBUM_CARTAS.length/POR_SOBRE);
+const INICIO=window.PUFF_BETA?Date.UTC(2026,11,17,7,0):Date.UTC(2026,11,21,7,0); // primer sobre: 21/12/2026 8:00 en Madrid; 4 cromos por sobre, 3 sobres (21, 22 y 23). En la beta, desde el 17 para probar
 const ABRE=window.PUFF_BETA?0:Date.UTC(2026,11,18,7,0); // el álbum se abre (vacío) el 18/12/2026 a las 8:00
 const albumAbierto=()=>Date.now()>=ABRE;
 function azar(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}
@@ -1291,7 +1291,7 @@ function cole(){
   }return c}
 function extraBeta(){if(!window.PUFF_BETA)return 0;try{return +localStorage.getItem("cromos-beta-dias")||0}catch(e){return 0}}
 function disponibles(){const d=Date.now()<INICIO?0:Math.floor((Date.now()-INICIO)/864e5)+1;return Math.min(SOBRES,d+extraBeta())}
-function estadoCole(){const c=cole(),disp=disponibles(),ab=Math.min(c.abiertos,disp);return{orden:c.orden,abiertos:ab,disp,pendientes:disp-ab,tengo:c.orden.slice(0,ab*POR_SOBRE),total:c.orden.length,sobres:SOBRES}}
+function estadoCole(){const c=cole(),disp=disponibles(),ab=Math.min(c.abiertos,disp);return{orden:c.orden,abiertos:ab,disp,pendientes:disp-ab,tengo:c.orden.slice(0,ab*POR_SOBRE),total:c.orden.length,sobres:SOBRES,porSobre:POR_SOBRE}}
 window.PUFF_COLE={
   estado:estadoCole,
   proximo:()=>{const e=estadoCole();return e.pendientes>0?e.orden.slice(e.abiertos*POR_SOBRE,(e.abiertos+1)*POR_SOBRE).map(id=>ALBUM_CARTAS.find(x=>x.id===id)):[]},
@@ -1641,7 +1641,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cap.classList.conta
 cargar().then(d=>{if(!d)return;DEMO=d.demo;ultCarga=performance.now();T=modelo(d.filas,24);M=modelo(d.filas,ent.c);if(!T.L.length)return;ponerTabla()});
 })();
 </script>
-<!-- SOBRE (solo beta; sobre diario desde el 17/12/2026): 3 cromos por sobre, uno al día del 18 al 21/12 (ver COLECCIÓN en el bloque ÁLBUM). Se rasga, los cromos salen de cara uno a uno, se pueden girar para ver el dorso, y al final resumen con el progreso. Si hay sobre pendiente, sale solo al abrir la app. -->
+<!-- SOBRE DIARIO (desde el 21/12/2026 en la app real): un sobre de 4 cromos al día del 21 al 23/12 (ver COLECCIÓN en el bloque ÁLBUM). Se rasga, los cromos salen de cara uno a uno, se pueden girar para ver el dorso, y al final resumen con el progreso. Si hay sobre pendiente, sale solo al abrir la app. En la beta, botones para simular días y empezar de cero. -->
 <style>
 .po-entrada{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:14px 16px;border:0;border-radius:18px;background:linear-gradient(135deg,#0a0d14,#0b2a6b 55%,#1d4fb8);color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(13,20,32,.25);position:relative;overflow:hidden}
 .po-entrada::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);background-size:250% 100%;animation:po-barrido 3.2s ease-in-out infinite}
@@ -1773,7 +1773,7 @@ body.po-abierto{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.po-sobre,.po-rayos,.po-halo,.po-entrada::after{animation:none!important}}
 </style>
 <style>
-/* SOBRE DIARIO (17/12/2026): 3 cromos por sobre, salen de cara uno a uno; se pueden girar para ver el dorso */
+/* SOBRE DIARIO: 4 cromos por sobre, salen de cara uno a uno; se pueden girar para ver el dorso */
 .pc.vuelta.girada .pc-in{transform:rotateY(180deg)}
 .pc .ad-dorso{box-shadow:inset 0 0 0 1.6cqw #0a0d14,inset 0 0 0 2.3cqw #2a5fc9,0 18px 40px rgba(0,0,0,.55)}
 .pc.espera{opacity:0!important;transform:translateY(30px) scale(.85)!important}
@@ -1787,6 +1787,7 @@ body.po-abierto{overflow:hidden}
 #po .po-pie2{display:none}
 .po-texto{bottom:calc(env(safe-area-inset-bottom) + 84px)}
 .po-res .po-rgrid.tres{grid-template-columns:repeat(3,minmax(0,1fr));width:min(84vw,330px)}
+.po-res .po-rgrid.cuatro{grid-template-columns:repeat(4,minmax(0,1fr));width:min(92vw,400px)}
 .po-prog{display:flex;gap:4px;justify-content:center;margin:2px 0 4px}
 .po-prog i{width:22px;height:5px;border-radius:3px;background:rgba(255,255,255,.2)}
 .po-prog i.si{background:#ffd166}
@@ -1797,7 +1798,9 @@ body.po-abierto{overflow:hidden}
 </style>
 <script>
 (function(){
-if(!window.PUFF_BETA||!window.PUFF_COLE)return;
+if(!window.PUFF_COLE)return;
+const BETA=!!window.PUFF_BETA;
+let MARCO=false;try{MARCO=window.self!==window.top}catch(e){MARCO=true}
 const C=window.PUFF_COLE;
 const vj=document.getElementById("v-jugadores");if(!vj)return;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -1809,10 +1812,10 @@ const marcar=id=>{let v=[];try{v=JSON.parse(localStorage.getItem(K)||"[]")}catch
 function entrada(){
   vj.querySelectorAll(".po-entrada,.po-beta").forEach(e=>e.remove());
   const E=C.estado();let h;
-  if(E.pendientes>0)h=`<button class="po-entrada" data-po-abrir><span class="pe-mini">PUFF</span><span><b>${E.pendientes>1?"Tienes "+E.pendientes+" sobres":"Abre tu sobre de hoy"}</b><small>Sobre ${E.abiertos+1} de ${E.sobres} · 3 cromos · llevas ${E.tengo.length} de ${E.total}</small></span><span class="pe-fl">›</span></button>`;
+  if(E.pendientes>0)h=`<button class="po-entrada" data-po-abrir><span class="pe-mini">PUFF</span><span><b>${E.pendientes>1?"Tienes "+E.pendientes+" sobres":"Abre tu sobre de hoy"}</b><small>Sobre ${E.abiertos+1} de ${E.sobres} · ${E.porSobre} cromos · llevas ${E.tengo.length} de ${E.total}</small></span><span class="pe-fl">›</span></button>`;
   else if(E.tengo.length>=E.total)h=`<button class="po-entrada espera" data-po-completo><span class="pe-mini">PUFF</span><span><b>Álbum completo</b><small>Los ${E.total} cromos de la plantilla</small></span><span class="pe-fl">✓</span></button>`;
   else h=`<button class="po-entrada espera" data-po-espera><span class="pe-mini">PUFF</span><span><b>Próximo sobre</b><small>${E.disp===0?"El primero, mañana a las 8:00":"Mañana a las 8:00"} · llevas ${E.tengo.length} de ${E.total}</small></span><span class="pe-fl">🔒</span></button>`;
-  h+=`<div class="po-beta"><button data-po-dia>⏭ Simular día siguiente (beta)</button><button data-po-reset>↺ Empezar de cero (beta)</button></div>`;
+  if(BETA)h+=`<div class="po-beta"><button data-po-dia>⏭ Simular día siguiente (beta)</button><button data-po-reset>↺ Empezar de cero (beta)</button></div>`;
   const a=vj.querySelector(".album-entrada");
   if(a)a.insertAdjacentHTML("afterend",h);else vj.insertAdjacentHTML("afterbegin",h);
 }
@@ -1896,10 +1899,10 @@ function girar(){if(estado!=="pila"&&estado!=="ultima")return;const e=els[i];e.c
 function siguiente(){if(estado!=="pila"&&estado!=="ultima")return;if(i<cartas.length-1){texto.innerHTML="";mostrar(i+1)}else resumen()}
 function resumen(){
   limpiar();texto.innerHTML="";cont.textContent="";const E=C.estado(),lleno=E.tengo.length>=E.total;
-  res.innerHTML=`<h3>${lleno?"¡Álbum completo!":"¡3 cromos nuevos!"}</h3>
+  res.innerHTML=`<h3>${lleno?"¡Álbum completo!":"¡"+cartas.length+" cromos nuevos!"}</h3>
   <div class="po-prog">${Array.from({length:E.sobres},(_,k)=>`<i class="${k<E.abiertos?"si":""}"></i>`).join("")}</div>
   <p>Llevas ${E.tengo.length} de ${E.total} en tu álbum${lleno?"":E.pendientes>0?` · tienes ${E.pendientes} sobre${E.pendientes>1?"s":""} más`:" · mañana a las 8:00, otro sobre"}</p>
-  <div class="po-rgrid tres">${cartas.map((c,k)=>`<div class="po-rc" style="animation-delay:${(k*.1).toFixed(2)}s"><img src="${esc(c.img)}" alt=""><b>${esc(c.nombre)}</b></div>`).join("")}</div>
+  <div class="po-rgrid ${cartas.length>3?"cuatro":"tres"}">${cartas.map((c,k)=>`<div class="po-rc" style="animation-delay:${(k*.1).toFixed(2)}s"><img src="${esc(c.img)}" alt=""><b>${esc(c.nombre)}</b></div>`).join("")}</div>
   <div class="po-botones">${E.pendientes>0?'<button class="po-b1" data-po-otro>Abrir el siguiente</button>':""}<button class="${E.pendientes>0?"po-b2":"po-b1"}" data-po-album>Ver el álbum</button></div>`;
   fase("resumen");vib(30);
 }
@@ -1934,8 +1937,8 @@ document.addEventListener("keydown",e=>{if(!po.classList.contains("on"))return;i
 
 /* Al abrir la app: si hay sobre pendiente, sale el sobre (sin pisar el anuncio, la previa ni otras pantallas) */
 let intentos=0;
-function auto(){if(location.hash&&location.hash!=="#")return;const E=C.estado();if(E.pendientes<=0)return;
-  if(document.querySelector("#ap.on,#pv.on,#tr.on,#album.on,#album-det.on")){if(++intentos<20)setTimeout(auto,2000);return}
+function auto(){if(MARCO||(location.hash&&location.hash!=="#"))return;const E=C.estado();if(E.pendientes<=0)return;
+  if(document.querySelector("#ap.on,#pv.on,#tr.on,#album.on,#album-det.on,#adv-sheet.on,#adv-clas.on")){if(++intentos<20)setTimeout(auto,2000);return}
   empezar()}
 setTimeout(auto,1200);
 })();
