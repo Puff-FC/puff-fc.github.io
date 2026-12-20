@@ -1641,7 +1641,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cap.classList.conta
 cargar().then(d=>{if(!d)return;DEMO=d.demo;ultCarga=performance.now();T=modelo(d.filas,24);M=modelo(d.filas,ent.c);if(!T.L.length)return;ponerTabla()});
 })();
 </script>
-<!-- LANZAMIENTO ÁLBUM (21/12/2026 10:00): continuación del "Próximamente". Una vez por móvil desde el 21/12 a las 10:00: "YA ESTÁ AQUÍ", el álbum cae con impacto, se abre (12 huecos vacíos), sale el primer sobre y "TU PRIMER SOBRE TE ESPERA · el álbum, en Jugadores". Al terminar se abre solo el sobre. Unos 13 s, no se puede quitar. Se repite con #album-ya. -->
+<!-- LANZAMIENTO ÁLBUM (21/12/2026 10:00): continuación del "Próximamente". Una vez por móvil desde el 21/12 a las 10:00: "YA ESTÁ AQUÍ", el álbum cae con impacto, se abre (12 huecos vacíos), sale el primer sobre y "TU PRIMER SOBRE TE ESPERA · el álbum, en Jugadores". Al final se queda el sobre brillando: tocar la pantalla lleva directamente a abrirlo. Hasta ahí no se puede quitar. Se repite con #album-ya. -->
 <style>
 #ay{position:fixed;inset:0;z-index:96;display:none;overflow:hidden;background:radial-gradient(90% 60% at 50% 42%,#1a3a7a 0,#0a1224 58%,#05080f 100%);color:#fff;-webkit-user-select:none;user-select:none;touch-action:none;opacity:0;transition:opacity .45s}
 #ay.on{display:block}#ay.ver{opacity:1}#ay.sale{opacity:0;transition:opacity .6s ease .3s}
@@ -1718,6 +1718,12 @@ cargar().then(d=>{if(!d)return;DEMO=d.demo;ultCarga=performance.now();T=modelo(d
 #ay .y-txt small b{color:#fff;background:rgba(255,255,255,.14);border-radius:8px;padding:2px 8px}
 #ay.t1 .y-txt p{opacity:1}#ay.t2 .y-txt h2{opacity:1;transform:none}#ay.t3 .y-txt small{opacity:.85}
 #ay.sale .y-txt{opacity:0;transition:opacity .3s}
+#ay .y-toca{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 34px);margin:0;text-align:center;font:600 15px -apple-system,BlinkMacSystemFont,sans-serif;opacity:0;transition:opacity .5s;z-index:6}
+#ay.toca .y-toca{opacity:1;animation:ayLate 1.6s ease-in-out infinite}
+@keyframes ayLate{50%{opacity:.4}}
+#ay.toca{cursor:pointer}
+#ay.vamos .y-sobre{animation:none;opacity:0;transform:translate(-50%,-50%) scale(2.4) rotate(0);transition:transform .55s cubic-bezier(.5,0,.2,1),opacity .55s}
+#ay.vamos .y-txt,#ay.vamos .y-toca,#ay.vamos .y-esc{opacity:0;transition:opacity .3s}
 @media (prefers-reduced-motion:reduce){#ay.golpe .y-todo,#ay.retumba .y-todo,#ay.quieto .y-sobre{animation:none}}
 </style>
 <script>
@@ -1728,7 +1734,7 @@ const BETA=!!window.PUFF_BETA;
 const K=BETA?"album-ya-beta-v1":"album-ya-v1";              // una vez por móvil
 const DESDE=BETA?0:Date.UTC(2026,11,21,9,0);                   // 21/12/2026 10:00 en Madrid
 const HASTA=Date.UTC(2027,0,15,0,0);                            // después de esto ya no sale sola
-const T={ya:400,fuera:3300,tension:3500,cae:3800,retumba:4700,golpe:5550,abre:6500,sobre:7900,t1:8300,t2:8650,t3:9300,brilla:9500,sale:13300,fin:14200};
+const T={ya:400,fuera:3300,tension:3500,cae:3800,retumba:4700,golpe:5550,abre:6500,sobre:7900,t1:8300,t2:8650,t3:9300,brilla:9500,toca:10300};
 const PAL="YA ESTÁ AQUÍ";
 const letras=[...PAL].map((c,i)=>c===" "?"<i>&nbsp;</i>":`<i style="transition-delay:${i*.1}s">${c}</i>`).join("");
 const chis=Array.from({length:26},(_,i)=>{const a=Math.random()*Math.PI*2,r=90+Math.random()*150,c=["#fff","#ffd166","#ffb43a","#9fd0ff"][i%4];return `<i style="--c:${c};--dx:${(Math.cos(a)*r).toFixed(0)}px;--dy:${(Math.sin(a)*r).toFixed(0)}px"></i>`}).join("");
@@ -1741,7 +1747,7 @@ ay.innerHTML=`<div class="y-osc"></div><div class="y-todo"><div class="y-luz"></
 </div></div></div>
 <div class="y-chis">${chis}</div>
 <div class="y-sobre"><div class="y-splaca"><b>PUFF FC</b><span>CROMOS 26/27</span></div><div class="y-spie">SOBRE 1 · 4 CROMOS</div><div class="y-brillo"></div></div>
-<div class="y-txt"><p>YA PUEDES ABRIR</p><h2>TU PRIMER SOBRE</h2><small>Y el álbum, siempre en <b>Jugadores</b></small></div></div>
+<div class="y-txt"><p>YA PUEDES ABRIR</p><h2>TU PRIMER SOBRE</h2><small>Y el álbum, siempre en <b>Jugadores</b></small></div><p class="y-toca">Toca para abrirlo</p></div>
 <div class="y-flash"></div>`;
 document.body.appendChild(ay);
 let tm=[],activo=false;
@@ -1759,11 +1765,19 @@ function empezar(){
   en(T.abre,()=>{ay.classList.remove("golpe");add("abre")});
   en(T.sobre,()=>{add("sobre","fsob");vib([30,30,60])});
   en(T.t1,()=>add("t1"));en(T.t2,()=>add("t2"));en(T.t3,()=>add("t3","quieto"));en(T.brilla,()=>add("brilla"));
-  en(T.sale,()=>{ay.classList.remove("quieto");add("sale")});
-  en(T.fin,()=>{activo=false;ay.className="";document.body.style.overflow="";
-    if(location.hash==="#album-ya")history.replaceState(null,"",location.pathname+location.search);
-    window.dispatchEvent(new Event("puff-album-ya-fin"))});
+  en(T.toca,()=>add("toca"));
 }
+/* Al final, tocar la pantalla lleva directamente al primer sobre */
+function irAlSobre(){
+  if(!ay.classList.contains("toca")||ay.classList.contains("vamos"))return;
+  add("vamos");vib(25);
+  en(520,()=>{activo=false;ay.className="";document.body.style.overflow="";
+    if(location.hash==="#album-ya")history.replaceState(null,"",location.pathname+location.search);
+    const C=window.PUFF_COLE;
+    if(C&&C.estado().pendientes>0&&window.PUFF_SOBRE_ABRIR)window.PUFF_SOBRE_ABRIR();
+    else{const j=[...document.querySelectorAll("button")].find(x=>/Jugadores/.test(x.textContent));if(j)j.click();const a=document.querySelector("[data-album-abrir]");if(a)setTimeout(()=>a.click(),200)}});
+}
+ay.addEventListener("click",irAlSobre);
 window.PUFF_LANZAMIENTO=empezar;
 window.PUFF_LANZAMIENTO_ACTIVO=()=>activo||ay.classList.contains("on");
 addEventListener("resize",()=>{if(activo)medir()});
@@ -2088,7 +2102,7 @@ function auto(){if(MARCO||(location.hash&&location.hash!=="#"))return;const E=C.
   if(document.querySelector("#ap.on,#ay.on,#pv.on,#tr.on,#album.on,#album-det.on,#adv-sheet.on,#adv-clas.on")){if(++intentos<20)setTimeout(auto,2000);return}
   empezar()}
 setTimeout(auto,1200);
-addEventListener("puff-album-ya-fin",()=>{intentos=0;setTimeout(auto,300)});
+window.PUFF_SOBRE_ABRIR=empezar;
 })();
 </script>
 <!-- TRINEO (solo beta, prueba 15/12/2026): revelado del cromo del campeón del Adviento. El trineo da dos vueltas al cromo, en la tercera se cierra sobre él y el cromo gira muchas veces hasta quedar de cara. Se abre con el botón de Jugadores o con #campeon. -->
