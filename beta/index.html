@@ -1318,8 +1318,8 @@ const KF="cromo-delante";
 let delante={};try{delante=JSON.parse(localStorage.getItem(KF)||"{}")||{}}catch(e){}
 const tieneV2=c=>V2&&c.tipo==="jugador";
 const visible=c=>tengo(c.id)||tieneV2(c);
-const ambos=c=>tengo(c.id)&&tieneV2(c);
-const verDe=c=>tieneV2(c)&&(!tengo(c.id)||delante[c.id]==="v2")?"v2":"v1";
+const ambos=c=>tieneV2(c)&&(tengo(c.id)||!!window.PUFF_BETA); // en la beta se ven los dos aunque no se haya abierto el sobre
+const verDe=c=>tieneV2(c)&&(!ambos(c)||delante[c.id]==="v2")?"v2":"v1";
 const imgDe=(c,v)=>v==="v2"?IMG2(c.nombre):c.img;
 function ponerDelante(c,v){delante[c.id]=v;try{localStorage.setItem(KF,JSON.stringify(delante))}catch(e){}}
 
