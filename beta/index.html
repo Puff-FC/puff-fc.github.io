@@ -1207,6 +1207,15 @@ body.album-abierto{overflow:hidden}
 .al-nueva{position:absolute;top:-6px;right:-6px;z-index:2;background:#ff3b30;color:#fff;font-size:10px;font-weight:800;letter-spacing:.4px;padding:3px 6px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .al-vacia .al-funda{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.04);border:1.5px dashed rgba(255,255,255,.22);box-shadow:none;font-size:26px;opacity:.6}
 .al-vacia{cursor:default}
+/* Versión 2: el otro cromo asoma detrás */
+.al-doble .al-funda{z-index:1}
+.al-doble .al-funda.al-detras{position:absolute;left:0;right:0;top:0;z-index:0;transform:translate(7%,-4%) rotate(5deg);opacity:.85}
+.ad-dorso.v2{padding:0;box-shadow:none;background:#2f66c4}
+.ad-dorso.v2 img{width:100%;height:100%;object-fit:cover;display:block}
+.ad-ver{display:flex;gap:4px;margin-top:14px;padding:4px;border-radius:999px;background:rgba(255,255,255,.1)}
+.ad-ver button{border:0;border-radius:999px;background:none;color:#fff;font:600 14px/1 inherit;padding:9px 18px;min-height:36px;cursor:pointer;opacity:.75}
+.ad-ver button.sel{background:#fff;color:#0a1224;opacity:1}
+.ad-ver-nota{font-size:12px;opacity:.55;margin:6px 0 0}
 .al-nota{font-size:13px;opacity:.65;margin:10px 0 0}
 #album-det{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,9,16,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",var(--f-texto),sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
 #album-det.on{display:flex}
@@ -1275,10 +1284,10 @@ const marcar=id=>{if(!vistas.includes(id)){vistas.push(id);try{localStorage.setI
 const rar=r=>r>=4?"★":"◆".repeat(r);
 const TOTAL=ALBUM_CARTAS.length;
 function num(i){return "Nº "+String(i+1).padStart(3,"0")}
-/* COLECCIÓN (17/12/2026; 20/12: 4 por sobre): cada móvil baraja los 12 cromos la primera vez y recibe 4 al día (un sobre), 3 sobres en total.
-   Sobre nuevo cada día a las 10:00 (Madrid) del 21 al 23/12/2026; si alguien se salta un día, se le acumulan. Nunca hay repetidos. */
-const KC="cromos-v1",POR_SOBRE=4,SOBRES=Math.ceil(ALBUM_CARTAS.length/POR_SOBRE);
-const INICIO=window.PUFF_BETA?Date.UTC(2026,11,17,7,0):Date.UTC(2026,11,21,9,0); // primer sobre: 21/12/2026 10:00 en Madrid (Pedro, 20/12: no antes de las 10); 4 cromos por sobre, 3 sobres (21, 22 y 23). En la beta, desde el 17 para probar
+/* COLECCIÓN (17/12/2026; 20/12 noche, Pedro: los 12 clásicos en un solo sobre): el 21/12/2026 a las 10:00 (Madrid) sale un sobre con los 12 cromos clásicos.
+   Los cromos nuevos (versión 2, risografía) van aparte: de momento solo en la beta; cómo se reparten (sobres de los martes u otra cosa) está por decidir. */
+const KC="cromos-v1",POR_SOBRE=12,SOBRES=Math.ceil(ALBUM_CARTAS.length/POR_SOBRE);
+const INICIO=window.PUFF_BETA?Date.UTC(2026,11,17,7,0):Date.UTC(2026,11,21,9,0); // sobre único: 21/12/2026 10:00 en Madrid (Pedro, 20/12: no antes de las 10), con los 12 cromos. En la beta, desde el 17 para probar
 const ABRE=window.PUFF_BETA?0:Date.UTC(2026,11,18,7,0); // el álbum se abre (vacío) el 18/12/2026 a las 8:00
 const albumAbierto=()=>Date.now()>=ABRE;
 function azar(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}
@@ -1300,6 +1309,19 @@ window.PUFF_COLE={
   simularDia:()=>{try{localStorage.setItem("cromos-beta-dias",String(extraBeta()+1))}catch(e){}}
 };
 const tengo=id=>estadoCole().tengo.includes(id);
+/* CROMOS VERSIÓN 2 (20/12/2026, risografía): cada jugador tiene el clásico y el nuevo. De momento solo en la beta, y ahí se ven todos.
+   Al tocar un jugador en el álbum se elige cuál va delante; lo decide cada uno en su móvil (localStorage "cromo-delante"). Dorso del nuevo: la pista con PUFF. */
+const V2=!!window.PUFF_BETA;
+const IMG2=n=>(window.PUFF_BETA?"../":"")+"cromos/v2/"+arch(n)+".jpg?v=20261220";
+const REV2=(window.PUFF_BETA?"../":"")+"cromos/v2/reverso.jpg?v=20261220";
+const KF="cromo-delante";
+let delante={};try{delante=JSON.parse(localStorage.getItem(KF)||"{}")||{}}catch(e){}
+const tieneV2=c=>V2&&c.tipo==="jugador";
+const visible=c=>tengo(c.id)||tieneV2(c);
+const ambos=c=>tengo(c.id)&&tieneV2(c);
+const verDe=c=>tieneV2(c)&&(!tengo(c.id)||delante[c.id]==="v2")?"v2":"v1";
+const imgDe=(c,v)=>v==="v2"?IMG2(c.nombre):c.img;
+function ponerDelante(c,v){delante[c.id]=v;try{localStorage.setItem(KF,JSON.stringify(delante))}catch(e){}}
 
 
 /* DORSO: estadísticas (26/27 y total) y palmarés: MVP, récords de la historia (goles, asistencias, partidos, tarjetas) y premios de la gala 25/26. */
@@ -1363,7 +1385,7 @@ function pintar(){
   SECCIONES.forEach(([t,tit])=>{
     const cs=ALBUM_CARTAS.map((c,i)=>[c,i]).filter(([c])=>c.tipo===t);
     h+=`<section class="al-sec"><h3>${esc(tit)}<span>${cs.length?(t==="jugador"?estadoCole().tengo.length+" de "+cs.length:cs.length+" cartas"):"Próximamente"}</span></h3><div class="al-grid">`;
-    cs.forEach(([c,i])=>{if(c.tipo==="jugador"&&!tengo(c.id)){h+=`<div class="al-carta al-vacia"><div class="al-funda">?</div><div class="al-pie"><span></span><span>${num(i)}</span></div></div>`;return}h+=`<button class="al-carta" data-album-carta="${i}" aria-label="${esc(c.nombre)}">${vistas.includes(c.id)?"":'<span class="al-nueva">NUEVA</span>'}<div class="al-funda"><img src="${esc(c.img)}" alt="" loading="lazy" decoding="async"></div><div class="al-pie"><span class="al-rar">${rar(c.rareza)}</span><span>${num(i)}</span></div></button>`});
+    cs.forEach(([c,i])=>{if(c.tipo==="jugador"&&!visible(c)){h+=`<div class="al-carta al-vacia"><div class="al-funda">?</div><div class="al-pie"><span></span><span>${num(i)}</span></div></div>`;return}const v=verDe(c),otra=v==="v2"?"v1":"v2";h+=`<button class="al-carta${ambos(c)?" al-doble":""}" data-album-carta="${i}" aria-label="${esc(c.nombre)}">${vistas.includes(c.id)?"":'<span class="al-nueva">NUEVA</span>'}${ambos(c)?`<div class="al-funda al-detras"><img src="${esc(imgDe(c,otra))}" alt="" loading="lazy" decoding="async"></div>`:""}<div class="al-funda"><img src="${esc(imgDe(c,v))}" alt="" loading="lazy" decoding="async"></div><div class="al-pie"><span class="al-rar">${rar(c.rareza)}</span><span>${num(i)}</span></div></button>`});
     h+=`</div>${!cs.length?'<p class="al-nota">Aquí irán los momentos de la temporada.</p>':""}</section>`;
   });
   al.innerHTML=h;
@@ -1374,12 +1396,15 @@ function cerrar(){al.classList.remove("on");document.body.classList.remove("albu
 /* Carta en grande: se inclina con el dedo y brilla */
 const det=document.createElement("div");det.id="album-det";det.setAttribute("role","dialog");document.body.appendChild(det);
 let actual=0;
-const mios=()=>ALBUM_CARTAS.map((c,k)=>k).filter(k=>tengo(ALBUM_CARTAS[k].id));
-function verCarta(i){
+const mios=()=>ALBUM_CARTAS.map((c,k)=>k).filter(k=>visible(ALBUM_CARTAS[k]));
+function verCarta(i,ver){
   actual=i;const c=ALBUM_CARTAS[i];marcar(c.id);
+  const v=ver||verDe(c),cara=imgDe(c,v),dor=v==="v2"?`<img src="${esc(REV2)}" alt="Dorso del cromo">`:dorso(c,i);
+  const elegir=ambos(c)?`<div class="ad-ver" role="group" aria-label="Qué cromo va delante"><button data-det-ver="v1" aria-pressed="${v==="v1"}"${v==="v1"?' class="sel"':""}>Clásico</button><button data-det-ver="v2" aria-pressed="${v==="v2"}"${v==="v2"?' class="sel"':""}>Nuevo</button></div><p class="ad-ver-nota">El que elijas es el que va delante en tu álbum</p>`:"";
   det.innerHTML=`<button class="ad-x" data-det-cerrar aria-label="Cerrar">✕</button>
-  <div class="ad-escena"><div class="ad-carta flota" id="ad-carta"><div class="ad-giro"><div class="ad-cara"><img src="${esc(c.img)}" alt="Carta de ${esc(c.nombre)}"><div class="ad-holo"></div><div class="ad-brillo"></div></div><div class="ad-dorso">${dorso(c,i)}</div></div></div></div>
+  <div class="ad-escena"><div class="ad-carta flota" id="ad-carta"><div class="ad-giro"><div class="ad-cara"><img src="${esc(cara)}" alt="Carta de ${esc(c.nombre)}"><div class="ad-holo"></div><div class="ad-brillo"></div></div><div class="ad-dorso${v==="v2"?" v2":""}">${dor}</div></div></div></div>
   <div class="ad-info"><h3>${esc(c.nombre)}</h3><p>${esc(c.sub)}</p><p><span class="al-rar">${rar(c.rareza)}</span> · ${num(i)}</p></div>
+  ${elegir}
   <div class="ad-nav"><button data-det-mover="-1" aria-label="Anterior"${mios().indexOf(i)<=0?" disabled":""}>‹</button><button data-det-mover="1" aria-label="Siguiente"${mios().indexOf(i)>=mios().length-1?" disabled":""}>›</button></div>
   <button class="ad-girar" data-det-girar>↻ Dar la vuelta</button>
   <p class="ad-pista">Toca la carta para darle la vuelta · arrástrala para inclinarla</p>`;
@@ -1400,12 +1425,13 @@ function verCarta(i){
 function cerrarDet(){det.classList.remove("on");pintar()}
 
 document.addEventListener("click",e=>{
-  const t=e.target.closest&&e.target.closest("[data-album-abrir],[data-album-cerrar],[data-album-carta],[data-det-cerrar],[data-det-mover],[data-det-girar]");
+  const t=e.target.closest&&e.target.closest("[data-album-abrir],[data-album-cerrar],[data-album-carta],[data-det-cerrar],[data-det-mover],[data-det-girar],[data-det-ver]");
   if(!t){if(e.target===det)cerrarDet();return}
   if(t.hasAttribute("data-album-abrir"))abrir();
   else if(t.hasAttribute("data-album-cerrar"))cerrar();
   else if(t.hasAttribute("data-album-carta"))verCarta(+t.dataset.albumCarta);
   else if(t.hasAttribute("data-det-cerrar"))cerrarDet();
+  else if(t.hasAttribute("data-det-ver")){const c=ALBUM_CARTAS[actual];ponerDelante(c,t.dataset.detVer);verCarta(actual,t.dataset.detVer)}
   else if(t.hasAttribute("data-det-girar")){const k=document.getElementById("ad-carta");if(k)k.classList.toggle("girada")}
   else if(t.hasAttribute("data-det-mover")){const M=mios(),k=M.indexOf(actual)+ +t.dataset.detMover;if(k>=0&&k<M.length)verCarta(M[k])}
 });
@@ -1738,7 +1764,7 @@ const T={ya:400,fuera:3300,tension:3500,cae:3800,retumba:4700,golpe:5550,abre:65
 const PAL="YA ESTÁ AQUÍ";
 const letras=[...PAL].map((c,i)=>c===" "?"<i>&nbsp;</i>":`<i style="transition-delay:${i*.1}s">${c}</i>`).join("");
 const chis=Array.from({length:26},(_,i)=>{const a=Math.random()*Math.PI*2,r=90+Math.random()*150,c=["#fff","#ffd166","#ffb43a","#9fd0ff"][i%4];return `<i style="--c:${c};--dx:${(Math.cos(a)*r).toFixed(0)}px;--dy:${(Math.sin(a)*r).toFixed(0)}px"></i>`}).join("");
-const ay=document.createElement("div");ay.id="ay";ay.setAttribute("role","dialog");ay.setAttribute("aria-label","Ya está aquí el álbum: abre tu primer sobre");
+const ay=document.createElement("div");ay.id="ay";ay.setAttribute("role","dialog");ay.setAttribute("aria-label","Ya está aquí el álbum: abre tu sobre");
 ay.innerHTML=`<div class="y-osc"></div><div class="y-todo"><div class="y-luz"></div><div class="y-onda"></div><div class="y-onda o2"></div>
 <div class="y-ya"><h3>${letras}</h3><small>EL ÁLBUM PUFF</small></div>
 <div class="y-esc"><div class="y-mueve"><div class="y-libro">
@@ -1746,8 +1772,8 @@ ay.innerHTML=`<div class="y-osc"></div><div class="y-todo"><div class="y-luz"></
  <div class="y-tapa"><div class="y-cara"><div class="y-marco"></div><div class="y-placa"><b>ÁLBUM</b><span>PUFF FC · 26/27</span></div></div><div class="y-revs"></div></div>
 </div></div></div>
 <div class="y-chis">${chis}</div>
-<div class="y-sobre"><div class="y-splaca"><b>PUFF FC</b><span>CROMOS 26/27</span></div><div class="y-spie">SOBRE 1 · 4 CROMOS</div><div class="y-brillo"></div></div>
-<div class="y-txt"><p>YA PUEDES ABRIR</p><h2>TU PRIMER SOBRE</h2><small>Y el álbum, siempre en <b>Jugadores</b></small></div><p class="y-toca">Toca para abrirlo</p></div>
+<div class="y-sobre"><div class="y-splaca"><b>PUFF FC</b><span>CROMOS 26/27</span></div><div class="y-spie">12 CROMOS</div><div class="y-brillo"></div></div>
+<div class="y-txt"><p>YA PUEDES ABRIR</p><h2>TU SOBRE</h2><small>Y el álbum, siempre en <b>Jugadores</b></small></div><p class="y-toca">Toca para abrirlo</p></div>
 <div class="y-flash"></div>`;
 document.body.appendChild(ay);
 let tm=[],activo=false;
@@ -1796,7 +1822,7 @@ setInterval(()=>{if(!activo&&toca()&&!document.querySelector("#po.on"))auto()},6
 })();
 </script>
 
-<!-- SOBRE DIARIO (desde el 21/12/2026 en la app real): un sobre de 4 cromos al día del 21 al 23/12 (ver COLECCIÓN en el bloque ÁLBUM). Se rasga, los cromos salen de cara uno a uno, se pueden girar para ver el dorso, y al final resumen con el progreso. Si hay sobre pendiente, sale solo al abrir la app. En la beta, botones para simular días y empezar de cero. -->
+<!-- SOBRE (desde el 21/12/2026 en la app real): un único sobre con los 12 cromos clásicos (ver COLECCIÓN en el bloque ÁLBUM). Se rasga, los cromos salen de cara uno a uno, se pueden girar para ver el dorso, y al final resumen con el progreso. Si hay sobre pendiente, sale solo al abrir la app. En la beta, botones para simular días y empezar de cero. -->
 <style>
 .po-entrada{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:14px 16px;border:0;border-radius:18px;background:linear-gradient(135deg,#0a0d14,#0b2a6b 55%,#1d4fb8);color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(13,20,32,.25);position:relative;overflow:hidden}
 .po-entrada::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);background-size:250% 100%;animation:po-barrido 3.2s ease-in-out infinite}
@@ -1928,7 +1954,7 @@ body.po-abierto{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.po-sobre,.po-rayos,.po-halo,.po-entrada::after{animation:none!important}}
 </style>
 <style>
-/* SOBRE DIARIO: 4 cromos por sobre, salen de cara uno a uno; se pueden girar para ver el dorso */
+/* SOBRE: los cromos salen de cara uno a uno; se pueden girar para ver el dorso */
 .pc.vuelta.girada .pc-in{transform:rotateY(180deg)}
 .pc .ad-dorso{box-shadow:inset 0 0 0 1.6cqw #0a0d14,inset 0 0 0 2.3cqw #2a5fc9,0 18px 40px rgba(0,0,0,.55)}
 .pc.espera{opacity:0!important;transform:translateY(30px) scale(.85)!important}
@@ -1970,9 +1996,9 @@ const marcar=id=>{let v=[];try{v=JSON.parse(localStorage.getItem(K)||"[]")}catch
 function entrada(){
   vj.querySelectorAll(".po-entrada,.po-beta").forEach(e=>e.remove());
   const E=C.estado();let h;
-  if(E.pendientes>0)h=`<button class="po-entrada" data-po-abrir><span class="pe-mini">PUFF</span><span><b>${E.pendientes>1?"Tienes "+E.pendientes+" sobres":"Abre tu sobre de hoy"}</b><small>Sobre ${E.abiertos+1} de ${E.sobres} · ${E.porSobre} cromos · llevas ${E.tengo.length} de ${E.total}</small></span><span class="pe-fl">›</span></button>`;
+  if(E.pendientes>0)h=`<button class="po-entrada" data-po-abrir><span class="pe-mini">PUFF</span><span><b>${E.pendientes>1?"Tienes "+E.pendientes+" sobres":E.sobres>1?"Abre tu sobre de hoy":"Abre tu sobre"}</b><small>${E.sobres>1?"Sobre "+(E.abiertos+1)+" de "+E.sobres+" · ":""}${E.porSobre} cromos · llevas ${E.tengo.length} de ${E.total}</small></span><span class="pe-fl">›</span></button>`;
   else if(E.tengo.length>=E.total)h=`<button class="po-entrada espera" data-po-completo><span class="pe-mini">PUFF</span><span><b>Álbum completo</b><small>Los ${E.total} cromos de la plantilla</small></span><span class="pe-fl">✓</span></button>`;
-  else h=`<button class="po-entrada espera" data-po-espera><span class="pe-mini">PUFF</span><span><b>Próximo sobre</b><small>${E.disp===0?"El primero, mañana a las 10:00":"Mañana a las 10:00"} · llevas ${E.tengo.length} de ${E.total}</small></span><span class="pe-fl">🔒</span></button>`;
+  else h=`<button class="po-entrada espera" data-po-espera><span class="pe-mini">PUFF</span><span><b>Próximo sobre</b><small>${E.disp===0&&E.sobres>1?"El primero, mañana a las 10:00":"Mañana a las 10:00"} · llevas ${E.tengo.length} de ${E.total}</small></span><span class="pe-fl">🔒</span></button>`;
   if(BETA)h+=`<div class="po-beta"><button data-po-dia>⏭ Simular día siguiente (beta)</button><button data-po-reset>↺ Empezar de cero (beta)</button></div>`;
   const a=vj.querySelector(".album-entrada");
   if(a)a.insertAdjacentHTML("afterend",h);else vj.insertAdjacentHTML("afterbegin",h);
@@ -2020,7 +2046,7 @@ function empezar(){
   cartas.forEach(c=>{const im=new Image();im.src=c.img});
   pila.innerHTML=cartas.map((c,k)=>`<div class="pc vuelta espera${k===cartas.length-1?" ultima":""}"><div class="pc-in"><div class="po-cara po-frente"><img src="${esc(c.img)}" alt="Cromo de ${esc(c.nombre)}"></div><div class="po-cara ad-dorso">${window.PUFF_DORSO?window.PUFF_DORSO(c.nombre):""}</div></div></div>`).join("");
   els=[...pila.children];i=0;
-  $(".po-pie").innerHTML=`SOBRE ${nSobre}<i>·</i>${cartas.length} CROMOS`;
+  $(".po-pie").innerHTML=E.sobres>1?`SOBRE ${nSobre}<i>·</i>${cartas.length} CROMOS`:`${cartas.length} CROMOS`;
   /* Sobres acumulados: que se vea que no se ha perdido ninguno */
   $(".po-acum").innerHTML=E.pendientes>1?`Tienes <b>${E.pendientes} sobres</b> esperándote<br><small>Ábrelos uno detrás de otro: no se pierde ninguno</small>`:"";
   prog=0;x0=null;toques=0;fill.style.width="0";corte.classList.remove("toca");
@@ -2061,7 +2087,7 @@ function siguiente(){if(estado!=="pila"&&estado!=="ultima")return;if(i<cartas.le
 function resumen(){
   limpiar();texto.innerHTML="";cont.textContent="";const E=C.estado(),lleno=E.tengo.length>=E.total;
   res.innerHTML=`<h3>${lleno?"¡Álbum completo!":"¡"+cartas.length+" cromos nuevos!"}</h3>
-  <div class="po-prog">${Array.from({length:E.sobres},(_,k)=>`<i class="${k<E.abiertos?"si":""}"></i>`).join("")}</div>
+  ${E.sobres<2?"":`<div class="po-prog">${Array.from({length:E.sobres},(_,k)=>`<i class="${k<E.abiertos?"si":""}"></i>`).join("")}</div>`}
   <p>Llevas ${E.tengo.length} de ${E.total} en tu álbum${lleno?"":E.pendientes>0?` · tienes ${E.pendientes} sobre${E.pendientes>1?"s":""} más`:" · mañana a las 10:00, otro sobre"}</p>
   <div class="po-rgrid ${cartas.length>3?"cuatro":"tres"}">${cartas.map((c,k)=>`<div class="po-rc" style="animation-delay:${(k*.1).toFixed(2)}s"><img src="${esc(c.img)}" alt=""><b>${esc(c.nombre)}</b></div>`).join("")}</div>
   <div class="po-botones">${E.pendientes>0?`<button class="po-b1" data-po-otro>Abrir el siguiente${E.pendientes>1?" ("+E.pendientes+" más)":""}</button>`:""}<button class="${E.pendientes>0?"po-b2":"po-b1"}" data-po-album>Ver el álbum</button></div>`;
