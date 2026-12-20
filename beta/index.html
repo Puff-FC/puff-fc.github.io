@@ -1101,7 +1101,7 @@ function vistaPregunta(d){
   const [q,ops,ok,exp]=P[d-1],r=st.resp[d],hecha=r!==undefined,fuera=!hecha&&!puede(d),ver=hecha||fuera;
   return `<div class="adv-box"><p class="k">Casilla ${d} · ${d} de diciembre</p><h3>${esc(q)}</h3>
   ${ops.map((o,i)=>`<button class="adv-op${ver?(i===ok?" ok":(i===r?" mal":"")):""}" data-i="${i}"${ver?" disabled":""}>${esc(o)}</button>`).join("")}
-  ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>${d===st.dia&&sigTxt()?`<p class="adv-nota">Hasta mañana. ${sigTxt()}</p>`:""}`:(fuera?`<div class="adv-res"><b>Fuera de plazo. Era: ${esc(ops[ok])}</b>${esc(exp)}</div>`:(enRepesca(d)&&d!==st.real?`<p class="adv-nota">Pregunta de repesca, solo para ti. Tienes hasta el lunes 7 a las 8:00.</p>`:`<p class="adv-nota">Solo vale hoy: mañana a las 8:00 se cierra.</p>`))}</div>`;
+  ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>${d===st.dia&&sigTxt()?`<p class="adv-nota">Hasta mañana. ${sigTxt()}</p>`:""}${d===24?`<p class="adv-nota" id="adv-espera24">🏆 El campeón se sabrá cuando haya respondido todo el mundo.</p>`:""}`:(fuera?`<div class="adv-res"><b>Fuera de plazo. Era: ${esc(ops[ok])}</b>${esc(exp)}</div>`:(enRepesca(d)&&d!==st.real?`<p class="adv-nota">Pregunta de repesca, solo para ti. Tienes hasta el lunes 7 a las 8:00.</p>`:`<p class="adv-nota">Solo vale hoy: mañana a las 8:00 se cierra.</p>`))}</div>`;
 }
 function vistaCalendario(){
   let h=`<div class="adv-box"><p class="k">${esc(st.nombre||"")} · ${aciertos()} de ${respondidas()} acertadas</p><h3>Calendario</h3><div class="adv-grid">`;
@@ -1283,7 +1283,12 @@ let vistas=[];try{vistas=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){}
 const marcar=id=>{if(!vistas.includes(id)){vistas.push(id);try{localStorage.setItem(K,JSON.stringify(vistas))}catch(e){}}};
 const rar=r=>r>=4?"★":"◆".repeat(r);
 const TOTAL=ALBUM_CARTAS.length;
-function num(i){return "Nº "+String(i+1).padStart(3,"0")}
+/* MOMENTOS (20/12/2026): cartas especiales que se añaden desde otras partes de la app (p. ej. el campeón del Adviento).
+   Se guardan enteras en localStorage "momentos" ([{id,nombre,sub,img,rev,rareza}]) y van detrás de la plantilla, sin tocar los sobres. */
+const KM="momentos";
+function syncMomentos(){let m=[];try{m=JSON.parse(localStorage.getItem(KM)||"[]")||[]}catch(e){}
+  m.forEach(x=>{if(x&&x.id&&!ALBUM_CARTAS.some(c=>c.id===x.id))ALBUM_CARTAS.push({id:x.id,tipo:"momento",nombre:x.nombre,sub:x.sub||"",img:x.img,rev:x.rev||"",rareza:x.rareza||4})})}
+function num(i){const c=ALBUM_CARTAS[i];if(c&&c.tipo==="momento")return "M"+String(ALBUM_CARTAS.filter(x=>x.tipo==="momento").indexOf(c)+1).padStart(2,"0");return "Nº "+String(i+1).padStart(3,"0")}
 /* COLECCIÓN (17/12/2026; 20/12 noche, Pedro: los 12 clásicos en un solo sobre): el 21/12/2026 a las 10:00 (Madrid) sale un sobre con los 12 cromos clásicos.
    Los cromos nuevos (versión 2, risografía) van aparte: de momento solo en la beta; cómo se reparten (sobres de los martes u otra cosa) está por decidir. */
 const KC="cromos-v1",POR_SOBRE=12,SOBRES=Math.ceil(ALBUM_CARTAS.length/POR_SOBRE);
@@ -1293,7 +1298,7 @@ const albumAbierto=()=>Date.now()>=ABRE;
 function azar(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}
 function cole(){
   let c=null;try{c=JSON.parse(localStorage.getItem(KC)||"null")}catch(e){}
-  const ids=ALBUM_CARTAS.map(x=>x.id);
+  const ids=ALBUM_CARTAS.filter(x=>x.tipo==="jugador").map(x=>x.id);
   if(!c||!Array.isArray(c.orden)||c.orden.length!==ids.length||!ids.every(x=>c.orden.includes(x))){
     const o=ids.slice();for(let k=o.length-1;k>0;k--){const j=azar(k+1);[o[k],o[j]]=[o[j],o[k]]}
     c={orden:o,abiertos:0,creado:Date.now()};try{localStorage.setItem(KC,JSON.stringify(c))}catch(e){}
@@ -1317,7 +1322,7 @@ const REV2=(window.PUFF_BETA?"../":"")+"cromos/v2/reverso.jpg?v=20261220";
 const KF="cromo-delante";
 let delante={};try{delante=JSON.parse(localStorage.getItem(KF)||"{}")||{}}catch(e){}
 const tieneV2=c=>V2&&c.tipo==="jugador";
-const visible=c=>tengo(c.id)||tieneV2(c);
+const visible=c=>c.tipo==="momento"||tengo(c.id)||tieneV2(c);
 const ambos=c=>tieneV2(c)&&(tengo(c.id)||!!window.PUFF_BETA); // en la beta se ven los dos aunque no se haya abierto el sobre
 const verDe=c=>tieneV2(c)&&(!ambos(c)||delante[c.id]==="v2")?"v2":"v1";
 const imgDe=(c,v)=>v==="v2"?IMG2(c.nombre):c.img;
@@ -1375,12 +1380,14 @@ entrada();
 const sinFicha=()=>{if(albumAbierto())document.body.classList.add("sin-cromo-ficha")};sinFicha();
 setInterval(()=>{entrada();sinFicha()},60000);
 window.PUFF_ALBUM_ABIERTO=albumAbierto;
+window.PUFF_ALBUM_MOMENTOS=syncMomentos;
 window.PUFF_ALBUM_REPINTA=()=>{const e=document.querySelector(".album-entrada");if(e){e.remove();entrada()}};
 
 /* Vista del álbum */
 const al=document.createElement("div");al.id="album";al.setAttribute("role","dialog");al.setAttribute("aria-label","Álbum Puff");document.body.appendChild(al);
 function pintar(){
   try{vistas=JSON.parse(localStorage.getItem(K)||"[]")}catch(e){}
+  syncMomentos();
   let h=`<div class="al-cab"><h2>Álbum Puff</h2><button class="al-x" data-album-cerrar aria-label="Cerrar">✕</button></div>`;
   SECCIONES.forEach(([t,tit])=>{
     const cs=ALBUM_CARTAS.map((c,i)=>[c,i]).filter(([c])=>c.tipo===t);
@@ -1399,10 +1406,10 @@ let actual=0;
 const mios=()=>ALBUM_CARTAS.map((c,k)=>k).filter(k=>visible(ALBUM_CARTAS[k]));
 function verCarta(i,ver){
   actual=i;const c=ALBUM_CARTAS[i];marcar(c.id);
-  const v=ver||verDe(c),cara=imgDe(c,v),dor=v==="v2"?`<img src="${esc(REV2)}" alt="Dorso del cromo">`:dorso(c,i);
+  const mo=c.tipo==="momento",v=ver||verDe(c),cara=imgDe(c,v),dor=mo?(c.rev?`<img src="${esc(c.rev)}" alt="Dorso del cromo">`:""):(v==="v2"?`<img src="${esc(REV2)}" alt="Dorso del cromo">`:dorso(c,i));
   const elegir=ambos(c)?`<div class="ad-ver" role="group" aria-label="Qué cromo va delante"><button data-det-ver="v1" aria-pressed="${v==="v1"}"${v==="v1"?' class="sel"':""}>Clásico</button><button data-det-ver="v2" aria-pressed="${v==="v2"}"${v==="v2"?' class="sel"':""}>Nuevo</button></div><p class="ad-ver-nota">El que elijas es el que va delante en tu álbum</p>`:"";
   det.innerHTML=`<button class="ad-x" data-det-cerrar aria-label="Cerrar">✕</button>
-  <div class="ad-escena"><div class="ad-carta flota" id="ad-carta"><div class="ad-giro"><div class="ad-cara"><img src="${esc(cara)}" alt="Carta de ${esc(c.nombre)}"><div class="ad-holo"></div><div class="ad-brillo"></div></div><div class="ad-dorso${v==="v2"?" v2":""}">${dor}</div></div></div></div>
+  <div class="ad-escena"><div class="ad-carta flota" id="ad-carta"><div class="ad-giro"><div class="ad-cara"><img src="${esc(cara)}" alt="Carta de ${esc(c.nombre)}"><div class="ad-holo"></div><div class="ad-brillo"></div></div><div class="ad-dorso${v==="v2"||mo?" v2":""}">${dor}</div></div></div></div>
   <div class="ad-info"><h3>${esc(c.nombre)}</h3><p>${esc(c.sub)}</p><p><span class="al-rar">${rar(c.rareza)}</span> · ${num(i)}</p></div>
   ${elegir}
   <div class="ad-nav"><button data-det-mover="-1" aria-label="Anterior"${mios().indexOf(i)<=0?" disabled":""}>‹</button><button data-det-mover="1" aria-label="Siguiente"${mios().indexOf(i)>=mios().length-1?" disabled":""}>›</button></div>
@@ -1478,10 +1485,55 @@ body.clas-abierta{overflow:hidden}
 #adv-clas-box{scroll-margin-top:80px}
 .adv-clas-tabla td{padding:8px 4px}
 .adv-clas-tabla tr.yo td{background:#eaf1fc}
+/* Última foto (21/12) y campeón (24/12) */
+#ac-intro{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#0b1626;cursor:pointer}
+#ac-intro.on{display:flex;animation:ac-in .5s ease-out}
+#ac-intro .ai-cam{font-size:58px;line-height:1;animation:ac-pop .6s cubic-bezier(.2,1.4,.4,1) both}
+#ac-intro h2{margin:16px 0 0;font:800 34px/1.05 var(--f-titular);letter-spacing:.02em;text-transform:uppercase;animation:ac-in .6s .25s both}
+#ac-intro p{margin:14px auto 0;max-width:320px;font-size:16px;line-height:1.4;color:#c9dcf3;animation:ac-in .6s .6s both}
+#ac-intro small{margin-top:22px;font-size:12px;color:#85B7EB;opacity:.8;animation:ac-in .6s 1.2s both}
+.ac-flash{position:fixed;inset:0;z-index:3;background:#fff;pointer-events:none;animation:ac-flash .7s ease-out forwards}
+@keyframes ac-flash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+@keyframes ac-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes ac-pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.ac-ultima{display:inline-block;background:#fff;color:#0b1626;font-weight:700;border-radius:8px;padding:3px 8px;font-size:12px;letter-spacing:.04em}
+.adv-ciego{text-align:center}
+.adv-ciego .cand{font-size:34px;line-height:1;margin:2px 0 6px}
+.adv-ciego .faltan{display:inline-block;margin-top:8px;background:#fff4d6;color:#6b4a00;border-radius:10px;padding:6px 12px;font-weight:600;font-size:14px}
+#adv-camp{position:fixed;inset:0;z-index:95;display:none;overflow:hidden auto;color:#fff;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",var(--f-texto),sans-serif;background:radial-gradient(90% 60% at 50% 35%,#2a2208 0,#0b1626 55%,#05080f 100%);padding:calc(env(safe-area-inset-top) + 18px) 18px calc(30px + env(safe-area-inset-bottom))}
+#adv-camp.on{display:block}
+body.camp-abierto{overflow:hidden}
+#adv-camp canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.cp-in{position:relative;z-index:1;max-width:440px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cp-x{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
+.cp-k{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#e9c768;opacity:0;transition:opacity .6s}
+.cp-es{margin:10px 0 0;font:700 24px/1.2 var(--f-titular);opacity:0;transition:opacity .6s}
+.cp-es i{font-style:normal;display:inline-block;animation:cp-pt 1s infinite}
+.cp-es i:nth-child(2){animation-delay:.2s}.cp-es i:nth-child(3){animation-delay:.4s}
+@keyframes cp-pt{0%,100%{opacity:.2}50%{opacity:1}}
+.cp-nom{margin:8px 0 0;font:900 clamp(44px,15vw,72px)/1 var(--f-titular);letter-spacing:-.01em;text-transform:uppercase;background:linear-gradient(180deg,#fff3c4,#e9c768 45%,#b48a22 60%,#f3d77c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(233,199,104,.45));opacity:0;transform:scale(2.6)}
+.cp-nom.ver{opacity:1;transform:none;transition:transform .55s cubic-bezier(.2,1.3,.4,1),opacity .2s}
+.cp-ac{margin:8px 0 0;font-size:15px;color:#e9dcb4;opacity:0;transition:opacity .5s}
+.cp-esc{perspective:1000px;margin-top:20px}
+.cp-carta{position:relative;width:min(62vw,280px);aspect-ratio:750/1050;transform-style:preserve-3d;opacity:0;transform:translateY(60px) rotateY(180deg) scale(.7)}
+.cp-carta.ver{opacity:1;transform:none;transition:transform 1.3s cubic-bezier(.2,.9,.25,1),opacity .4s}
+.cp-carta.flota{animation:ad-flota 6s ease-in-out infinite}
+.cp-carta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:4.5%/3.2%;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 26px 60px rgba(0,0,0,.6),0 0 60px rgba(233,199,104,.25)}
+.cp-carta img.rev{transform:rotateY(180deg)}
+.cp-pod{margin-top:14px;font-size:13px;color:#c9d3e0;opacity:0;transition:opacity .5s}
+.cp-bt{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:18px;opacity:0;transition:opacity .5s}
+.cp-bt button{border:0;border-radius:980px;padding:13px 24px;min-height:46px;font:700 15px/1 var(--f-texto);cursor:pointer}
+.cp-add{background:linear-gradient(180deg,#f3d77c,#d9b04a);color:#2a1e00;box-shadow:0 6px 20px rgba(233,199,104,.35)}
+.cp-add.hecho{background:#1f9d4c;color:#fff;box-shadow:none}
+.cp-sec{background:rgba(255,255,255,.12);color:#fff}
+.cp-nota{font-size:12px;opacity:.6;margin:4px 0 0}
+.ver-o{opacity:1!important}
+@media (prefers-reduced-motion:reduce){.cp-carta.flota{animation:none}}
 .adv-clas-tabla .med{display:inline-block;width:22px;height:22px;border-radius:50%;line-height:22px;text-align:center;font-size:12px;font-weight:700}
 </style>
 <div id="adv-clas" role="dialog" aria-modal="true" aria-label="Clasificación del Adviento"><div class="ac-in">
   <div class="ac-cab"><div class="ac-tit"><b>Adviento Puff</b><small id="ac-sem">Clasificación</small></div><div class="ac-cont"><b id="ac-cas">0</b><small id="ac-de">de 7</small></div><button class="ac-x" id="ac-x" aria-label="Cerrar">×</button></div>
+  <div id="ac-intro" role="note"><div class="ai-cam" aria-hidden="true">📸</div><h2>La última foto</h2><p>Esta es la última foto de cómo vais. A partir de ahora no vais a saber cómo van los demás.</p><small>Toca para seguir</small></div>
   <svg id="ac-svg" aria-hidden="true"></svg>
   <div class="ac-tk" id="ac-tk"><span aria-hidden="true">🏁</span><span id="ac-tkt">Preparados…</span></div>
   <div id="ac-final" hidden>
@@ -1495,8 +1547,14 @@ body.clas-abierta{overflow:hidden}
 const BETA=!!window.PUFF_BETA;
 const SB="https://bdqjyzqnjrfaijxvsjcg.supabase.co",SBK="sb_publishable_evKdYzUmQz6ydWE1pCgYeA_2FEol1sE";
 /* Entregas: 8:00 de Madrid (7:00 UTC). c = casillas que entran */
-const ENT=[{n:1,t:Date.UTC(2026,11,8,7),c:7,txt:"martes 8"},{n:2,t:Date.UTC(2026,11,15,7),c:14,txt:"martes 15"},{n:3,t:Date.UTC(2026,11,22,7),c:21,txt:"martes 22"},{n:4,t:Date.UTC(2026,11,25,7),c:24,txt:"viernes 25"}];
-const ahora=Date.now();
+/* 20/12 (Pedro): la tercera entrega se adelanta al lunes 21 a las 8:00, cuando se abre la casilla 21, y es "la última foto" (casillas 1 a 20).
+   Desde ahí la clasificación queda oculta hasta que se desvela el campeón (ver FINAL DEL ADVIENTO más abajo). Ya no hay carrera el 25. */
+const ENT=[{n:1,t:Date.UTC(2026,11,8,7),c:7,txt:"martes 8"},{n:2,t:Date.UTC(2026,11,15,7),c:14,txt:"martes 15"},{n:3,t:Date.UTC(2026,11,21,7),c:20,txt:"lunes 21",ultima:true}];
+/* Solo beta: ?fin=foto (lunes 21), ?fin=espera (jueves 24, faltan por responder) o ?fin=campeon (ya se sabe el campeón), con datos de prueba en las dos últimas */
+const SIM=BETA?(new URLSearchParams(location.search).get("fin")||""):"";
+const SIMT={foto:Date.UTC(2026,11,21,8),espera:Date.UTC(2026,11,24,11),campeon:Date.UTC(2026,11,24,20)};
+const ahoraF=()=>SIMT[SIM]||Date.now();
+const ahora=ahoraF();
 if(ahora>Date.UTC(2026,11,31,23)&&!BETA)return;
 let ent=null;ENT.forEach(e=>{if(ahora>=e.t)ent=e});
 if(!ent&&BETA)ent=ENT[0];
@@ -1511,13 +1569,15 @@ const ini=n=>n.replace(AF,"").slice(0,2).toUpperCase();
 const MED=[["#EF9F27","#412402"],["#D3D1C7","#2C2C2A"],["#D85A30","#4A1B0C"]];
 
 /* Datos de prueba (solo beta, si la base de datos aún no tiene la función clasificacion) */
-function demo(){
+function demo(tope){
   let s=20261208;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   const gente=["Alberto","Cañas","César","Claudio","Diego","Gabri","Juan","Manu","Mikel","Pedro","Tito","Travis","Lucía (aficionado)"],f=[];
-  gente.forEach((n,k)=>{const nivel=.45+rnd()*.4;for(let c=1;c<=ent.c;c++){if(rnd()<.12)continue;f.push({nombre:n,casilla:c,ok:rnd()<nivel,creado:new Date(Date.UTC(2026,11,c,7)+rnd()*86e6).toISOString()})}});
+  gente.forEach((n,k)=>{const nivel=.45+rnd()*.4;for(let c=1;c<=(tope||ent.c);c++){if(c===24){if(SIM==="espera"&&k%4===1&&!simTodos)continue}else if(rnd()<.12)continue;f.push({nombre:n,casilla:c,ok:rnd()<nivel,creado:new Date(Date.UTC(2026,11,c,7)+rnd()*86e6).toISOString()})}});
   return f;
 }
+let simTodos=false;
 async function cargar(){
+  if(SIM==="espera"||SIM==="campeon")return{filas:demo(24),demo:true};
   try{const r=await fetch(SB+"/rest/v1/rpc/clasificacion",{headers:{apikey:SBK}});if(!r.ok)throw 0;const f=await r.json();if(!Array.isArray(f)||!f.length)throw 0;return{filas:f,demo:false}}
   catch(e){return BETA?{filas:demo(),demo:true}:null}
 }
@@ -1542,22 +1602,27 @@ let M=null,T=null,DEMO=false;
 
 /* ---------- Tabla fija bajo el calendario ---------- */
 function cajaTabla(){
-  const N=T.N,f=T.ord[N].map((i,k)=>{const p=T.L[i],y=p.n===yo;const pos=k<3?`<span class="med" style="background:${MED[k][0]};color:${MED[k][1]}">${k+1}</span>`:(k+1)+"º";
+  if(ciego())return cajaCiego();
+  const N=T.N,fin=FIN&&FIN.rev,f=T.ord[N].map((i,k)=>{const p=T.L[i],y=p.n===yo;const pos=k<3?`<span class="med" style="background:${MED[k][0]};color:${MED[k][1]}">${k+1}</span>`:(k+1)+"º";
     return `<tr class="${y?"yo":""}"><td style="width:40px">${pos}</td><td style="text-align:left">${esc(p.n)}${y?" <small style=\"color:#0b4fae\">(tú)</small>":""}</td><td>${T.sc[N][i]}</td></tr>`}).join("");
-  return `<div class="adv-box" id="adv-clas-box"><p class="k">En directo · casillas 1 a ${N}${DEMO?" · datos de prueba":""}</p><h3>Así va el Adviento</h3>
+  return `<div class="adv-box" id="adv-clas-box"><p class="k">${fin?"Clasificación final":"En directo"} · casillas 1 a ${N}${DEMO?" · datos de prueba":""}</p><h3>${fin?"Así acabó el Adviento":"Así va el Adviento"}</h3>
   <table class="adv-tabla adv-clas-tabla"><tr><td><b>#</b></td><td style="text-align:left"><b>Nombre</b></td><td><b>Aciertos</b></td></tr>${f}</table>
-  <p class="adv-nota">Se actualiza sola cada vez que alguien responde. A igualdad de aciertos va antes quien llegó antes a esa cifra.</p>
-  ${BETA?`<button class="adv-btn azul" id="adv-clas-otra" style="margin-top:10px">Ver la carrera otra vez (solo beta)</button>`:""}</div>`;
+  <p class="adv-nota">${fin?"":"Se actualiza sola cada vez que alguien responde. "}A igualdad de aciertos va antes quien llegó antes a esa cifra.</p>
+  ${fin?`<button class="adv-btn azul" id="adv-camp-otra" style="margin-top:10px">🏆 Ver otra vez el anuncio del campeón</button>`:""}
+  ${BETA&&!fin?`<button class="adv-btn azul" id="adv-clas-otra" style="margin-top:10px">Ver la carrera otra vez (solo beta)</button>`:""}${botonesBeta()}</div>`;
 }
 let ultCarga=0;
 function refrescar(){
   if(performance.now()-ultCarga<3000)return;ultCarga=performance.now();
-  cargar().then(d=>{if(!d)return;DEMO=d.demo;T=modelo(d.filas,24);M=modelo(d.filas,ent.c);const box=document.getElementById("adv-clas-box");if(box){box.outerHTML=cajaTabla();atar()}});
+  cargar().then(d=>{if(!d)return;DEMO=d.demo;T=modelo(d.filas,24);M=modelo(d.filas,ent.c);FIN=estadoFin(d.filas);const box=document.getElementById("adv-clas-box");if(box){box.outerHTML=cajaTabla();atar()}else espera24();comprobarCampeon()});
 }
-function atar(){const b=document.getElementById("adv-clas-otra");if(b)b.onclick=()=>abrir()}
+function atar(){const b=document.getElementById("adv-clas-otra");if(b)b.onclick=()=>abrir();
+  const c=document.getElementById("adv-camp-otra");if(c)c.onclick=()=>anunciar();
+  const s=document.getElementById("adv-sim-todos");if(s)s.onclick=()=>{simTodos=true;ultCarga=0;refrescar()};
+  espera24()}
 function ponerTabla(){
   const cont=document.getElementById("adv-in");if(!cont||!T)return;
-  const meter=()=>{if(cont.querySelector("#adv-clas-box")||!cont.querySelector(".adv-grid")||!T.L.length)return;
+  const meter=()=>{espera24();if(cont.querySelector("#adv-clas-box")||!cont.querySelector(".adv-grid")||!T.L.length)return;
     cont.querySelector(".adv-grid").closest(".adv-box").insertAdjacentHTML("afterend",cajaTabla());atar();
     refrescar();setTimeout(refrescar,4000)};
   new MutationObserver(meter).observe(cont,{childList:true});meter();
@@ -1578,9 +1643,12 @@ function abrir(luego){
   if(!M||!M.L.length)return false;
   despues=luego||null;
   cap.classList.add("on");document.body.classList.add("clas-abierta");cap.scrollTop=0;
-  $("ac-sem").textContent=ent.n===4?"Clasificación final":"Clasificación · semana "+ent.n;
+  $("ac-sem").textContent=ent.ultima?"La última foto · casillas 1 a "+ent.c:"Clasificación · semana "+ent.n;
   $("ac-de").textContent="de "+M.N;$("ac-cas").textContent="0";$("ac-tkt").textContent="Preparados…";
   $("ac-final").hidden=true;["ac-men","ac-fin"].forEach(i=>$(i).classList.remove("ver"));
+  if(ent.ultima){const it=$("ac-intro");it.classList.remove("on");void it.offsetWidth;it.classList.add("on");sv.innerHTML="";
+    let ya=false;const seguir=()=>{if(ya)return;ya=true;it.classList.remove("on");requestAnimationFrame(correr)};
+    it.onclick=seguir;tm.push(setTimeout(seguir,5200));return true}
   requestAnimationFrame(correr);
 }
 function correr(){
@@ -1642,7 +1710,8 @@ function correr(){
 }
 function final(){
   const {L,N,sc,rk,ord}=M;
-  $("ac-tkt").textContent=ent.n===4?"Así acaba el Adviento":"Así acaba la semana "+ent.n;
+  $("ac-tkt").textContent=ent.ultima?"📸 Así os queda la última foto":"Así acaba la semana "+ent.n;
+  if(ent.ultima){const f=document.createElement("div");f.className="ac-flash";cap.appendChild(f);tm.push(setTimeout(()=>f.remove(),800))}
   const pod=$("ac-pod");pod.innerHTML="";$("ac-final").hidden=false;
   const H=[58,80,42],orden=[1,0,2].filter(k=>k<L.length);
   orden.forEach(k=>{const i=ord[N][k],[bg,fg]=MED[k],c=document.createElement("div");c.className="ac-pc";c.dataset.k=k;
@@ -1651,7 +1720,7 @@ function final(){
   let si=0,sb=0;L.forEach((p,i)=>{let c=0,m=0;for(let s=1;s<=N;s++){c=p.ok[s]?c+1:0;m=Math.max(m,c)}if(m>sb){sb=m;si=i}});
   $("ac-m1").innerHTML=`<small>Mayor remontada</small><b>${esc(corto(L[bi].n))} <span style="color:#5DCAA5">▲${Math.max(0,bd)}</span></b>`;
   $("ac-m2").innerHTML=`<small>Mejor racha</small><b>${esc(corto(L[si].n))} · ${sb} seguidas</b>`;
-  $("ac-prox").textContent=sig?`Clasificación a ${ent.txt}. La próxima, el ${sig.txt} a las 8:00.`:"¡Enhorabuena al campeón del Adviento!";
+  $("ac-prox").innerHTML=ent.ultima?`<span class="ac-ultima">ÚLTIMA FOTO</span><br><br>Esta es la última foto de cómo vais: desde ahora la clasificación queda oculta y no vais a saber cómo van los demás. El campeón se desvela el día 24, cuando haya respondido todo el mundo.`:(sig?`Clasificación a ${ent.txt}. La próxima, el ${sig.txt} a las 8:00.`:"");
   [2,1,0].forEach((k,n)=>tm.push(setTimeout(()=>{const c=pod.querySelector(`[data-k="${k}"]`);if(c)c.classList.add("ver")},500+n*550)));
   tm.push(setTimeout(()=>$("ac-men").classList.add("ver"),2300));
   tm.push(setTimeout(()=>$("ac-fin").classList.add("ver"),2900));
@@ -1660,11 +1729,109 @@ $("ac-x").onclick=cerrar;
 $("ac-tabla").onclick=cerrar;
 /* La primera vez que se toca la tarjeta del Adviento tras una entrega, antes del calendario sale la carrera */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#adv-abrir");
-  if(!b||!M||!M.L.length||SIN_CARRERA.includes(ent.n)||visto===String(ent.n)||cap.classList.contains("on"))return;
+  if(!b||!M||!M.L.length||(FIN&&FIN.rev)||SIN_CARRERA.includes(ent.n)||visto===String(ent.n)||cap.classList.contains("on"))return;
   e.preventDefault();e.stopImmediatePropagation();abrir(()=>b.click())},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cap.classList.contains("on"))cerrar()});
 
-cargar().then(d=>{if(!d)return;DEMO=d.demo;ultCarga=performance.now();T=modelo(d.filas,24);M=modelo(d.filas,ent.c);if(!T.L.length)return;ponerTabla()});
+
+/* ---------- FINAL DEL ADVIENTO (20/12/2026, Pedro) ----------
+   Desde el lunes 21 a las 8:00 (la última foto) la clasificación queda oculta.
+   El jueves 24, tras responder la casilla 24, sale "El campeón se sabrá cuando haya respondido todo el mundo" y cuántos faltan.
+   "Todo el mundo" = los jugadores que han respondido alguna casilla (sin aficionados ni FUERA).
+   Cuando responde el último (o, como tarde, el 25 a las 8:00, cuando se cierra la 24) salta a todos el anuncio del campeón con su cromo
+   y el botón "Añadir a mis Momentos" (álbum). El campeón es el primero de la clasificación sin contar aficionados. */
+const FOTO=Date.UTC(2026,11,21,7),D24=Date.UTC(2026,11,24,7),CIERRE=Date.UTC(2026,11,25,7);
+/* Cromo de campeón de cada candidato: se preparan el 24 por la mañana con los que aún pueden ganar. */
+const CROMO_CAMPEON={};
+const CR=(BETA?"../":"")+"cromos/momentos/";
+const CROMO_PRUEBA=CR+"campeon_adviento_prueba.jpg?v=20261220",REV_CAMPEON=CR+"campeon_adviento_reverso.jpg?v=20261220";
+const KCV="adv-campeon-visto";
+let FIN=null,CAMP=null;
+const ciego=()=>ahoraF()>=FOTO&&!(FIN&&FIN.rev);
+function estadoFin(filas){
+  const t=ahoraF(),jug=n=>!FUERA.includes(n)&&!AF.test(n);
+  const part=[...new Set(filas.filter(f=>jug(f.nombre)).map(f=>f.nombre))];
+  const han=new Set(filas.filter(f=>+f.casilla===24).map(f=>f.nombre));
+  const faltan=t>=D24?part.filter(n=>!han.has(n)).length:part.length;
+  const rev=part.length>0&&(t>=CIERRE||(t>=D24&&faltan===0));
+  return{part:part.length,faltan,rev,t};
+}
+function campeon(){
+  if(!T||!T.L.length)return null;const N=T.N,o=T.ord[N].filter(i=>!AF.test(T.L[i].n));if(!o.length)return null;
+  const top=o.slice(0,3).map(i=>({n:T.L[i].n,v:T.sc[N][i]}));return{n:top[0].n,v:top[0].v,N,top};
+}
+function txtFaltan(){if(!FIN||FIN.t<D24)return"";
+  return FIN.faltan===1?"Falta 1 por responder la casilla 24.":`Faltan ${FIN.faltan} de ${FIN.part} por responder la casilla 24.`}
+function botonesBeta(){if(!BETA)return"";const u=q=>location.pathname+(q?"?fin="+q:"");
+  return `<p class="adv-nota" style="margin-top:12px"><b>Solo beta · probar el final:</b> <a href="${u("foto")}">lunes 21 (última foto)</a> · <a href="${u("espera")}">jueves 24 (esperando)</a> · <a href="${u("campeon")}">campeón</a>${SIM?` · <a href="${u("")}">volver a hoy</a>`:""}${SIM==="espera"&&!(FIN&&FIN.rev)?`<br><button class="adv-btn azul" id="adv-sim-todos" style="margin-top:8px">Simular que responden los que faltan</button>`:""}</p>`}
+function cajaCiego(){
+  const f=txtFaltan();
+  return `<div class="adv-box adv-ciego" id="adv-clas-box"><p class="k">Clasificación oculta${DEMO?" · datos de prueba":""}</p><div class="cand" aria-hidden="true">🔒</div><h3>Ya no se sabe cómo va nadie</h3>
+  <p class="adv-nota">La última foto fue con las casillas 1 a ${ENT[2].c}. El campeón se desvela el día 24, cuando haya respondido todo el mundo.</p>
+  ${f?`<span class="faltan">${f}</span>`:""}
+  ${M&&M.L.length&&ent.ultima?`<button class="adv-btn azul" id="adv-clas-otra" style="margin-top:12px">📸 Ver la última foto otra vez</button>`:""}${botonesBeta()}</div>`;
+}
+/* Nota bajo la casilla 24 respondida */
+function espera24(){const e=document.getElementById("adv-espera24");if(!e)return;
+  e.textContent=FIN&&FIN.rev?"🏆 Ya se sabe quién es el campeón del Adviento.":"🏆 El campeón se sabrá cuando haya respondido todo el mundo."+(txtFaltan()?" "+txtFaltan():"")}
+function comprobarCampeon(){
+  if(!FIN||!FIN.rev)return;CAMP=campeon();if(!CAMP)return;
+  let v=null;try{v=localStorage.getItem(KCV)}catch(e){}
+  if(v!==CAMP.n&&!document.getElementById("adv-camp")?.classList.contains("on"))anunciar();
+}
+/* Mientras se espera (del 24 a las 8:00 al 25 a las 8:00), se mira cada 45 s si ya han respondido todos */
+setInterval(()=>{const t=ahoraF();if(t>=D24&&t<CIERRE+36e5&&!(FIN&&FIN.rev)&&document.visibilityState==="visible"){ultCarga=0;refrescar()}},45000);
+
+let cpCap=null,cpRaf=0,cpTm=[];
+function cerrarCamp(){if(!cpCap)return;cpCap.classList.remove("on");document.body.classList.remove("camp-abierto");cancelAnimationFrame(cpRaf);cpTm.forEach(clearTimeout);cpTm=[];
+  try{localStorage.setItem(KCV,CAMP.n)}catch(e){}}
+function confeti(cv){
+  const x=cv.getContext("2d"),dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;x.scale(dpr,dpr);
+  const C=["#e9c768","#f3d77c","#b48a22","#c8202f","#378ADD","#ffffff"],P=[];
+  const tanda=(n,y0)=>{for(let k=0;k<n;k++)P.push({x:innerWidth/2+(Math.random()-.5)*60,y:y0,vx:(Math.random()-.5)*14,vy:-6-Math.random()*12,r:3+Math.random()*5,c:C[k%C.length],a:Math.random()*6,va:(Math.random()-.5)*.4})};
+  tanda(160,innerHeight*.32);cpTm.push(setTimeout(()=>tanda(90,innerHeight*.32),700));
+  const paso=()=>{x.clearRect(0,0,innerWidth,innerHeight);P.forEach(p=>{p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r)
+    ;x.restore()});for(let k=P.length-1;k>=0;k--)if(P[k].y>innerHeight+40)P.splice(k,1);if(P.length)cpRaf=requestAnimationFrame(paso)};
+  cpRaf=requestAnimationFrame(paso);
+}
+function anunciar(){
+  CAMP=CAMP||campeon();if(!CAMP)return;
+  const img=CROMO_CAMPEON[CAMP.n]?CR+CROMO_CAMPEON[CAMP.n]:(BETA?CROMO_PRUEBA:null);
+  if(!cpCap){cpCap=document.createElement("div");cpCap.id="adv-camp";cpCap.setAttribute("role","dialog");cpCap.setAttribute("aria-modal","true");cpCap.setAttribute("aria-label","Campeón del Adviento");document.body.appendChild(cpCap)}
+  const pod=CAMP.top.slice(1).map((p,k)=>`${k+2}º ${esc(p.n)} (${p.v})`).join(" · ");
+  const mom={id:"adviento-2026-campeon",nombre:"Campeón del Adviento",sub:CAMP.n+" · "+CAMP.v+" de "+CAMP.N+" acertadas",img,rev:REV_CAMPEON,rareza:4};
+  let ya=false;try{ya=(JSON.parse(localStorage.getItem("momentos")||"[]")||[]).some(m=>m.id===mom.id)}catch(e){}
+  cpCap.innerHTML=`<canvas aria-hidden="true"></canvas><button class="cp-x" aria-label="Cerrar">✕</button><div class="cp-in">
+   <p class="cp-k">Adviento Puff 2026${DEMO?" · datos de prueba":""}</p>
+   <p class="cp-es">El campeón del Adviento es<i>.</i><i>.</i><i>.</i></p>
+   <h2 class="cp-nom">${esc(CAMP.n)}</h2>
+   <p class="cp-ac">${CAMP.v} de ${CAMP.N} preguntas acertadas</p>
+   ${img?`<div class="cp-esc"><div class="cp-carta"><img class="rev" src="${esc(REV_CAMPEON)}" alt=""><img src="${esc(img)}" alt="Cromo de campeón de ${esc(CAMP.n)}"></div></div>`:""}
+   ${img&&BETA&&!CROMO_CAMPEON[CAMP.n]?`<p class="cp-nota cp-pod">Beta: cromo de prueba con la foto de Pedro</p>`:""}
+   ${pod?`<p class="cp-pod">${pod}</p>`:""}
+   <div class="cp-bt">${img?`<button class="cp-add${ya?" hecho":""}">${ya?"✓ En tus Momentos · ver álbum":"＋ Añadir a mis Momentos"}</button>`:""}<button class="cp-sec">Ver la clasificación final</button></div>
+  </div>`;
+  cpCap.classList.add("on");document.body.classList.add("camp-abierto");cpCap.scrollTop=0;
+  const q=s=>cpCap.querySelector(s);
+  q(".cp-x").onclick=cerrarCamp;
+  q(".cp-sec").onclick=()=>{cerrarCamp();const b=document.getElementById("adv-abrir");if(b&&!document.getElementById("adv-sheet")?.classList.contains("on"))b.click();setTimeout(()=>{const x=document.getElementById("adv-clas-box");if(x)x.scrollIntoView({behavior:"smooth"})},400)};
+  const add=q(".cp-add");if(add)add.onclick=()=>{
+    if(add.classList.contains("hecho")){cerrarCamp();const e=document.querySelector("[data-album-abrir]");if(e)e.click();return}
+    let m=[];try{m=JSON.parse(localStorage.getItem("momentos")||"[]")||[]}catch(e){}
+    if(!m.some(x=>x.id===mom.id))m.push(mom);try{localStorage.setItem("momentos",JSON.stringify(m))}catch(e){}
+    if(window.PUFF_ALBUM_MOMENTOS)window.PUFF_ALBUM_MOMENTOS();if(window.PUFF_ALBUM_REPINTA)window.PUFF_ALBUM_REPINTA();
+    add.classList.add("hecho");add.textContent="✓ En tus Momentos · ver álbum"};
+  /* Secuencia: redoble, nombre con confeti, cromo que se da la vuelta, botones */
+  const T0=[[200,()=>q(".cp-k").classList.add("ver-o")],[700,()=>q(".cp-es").classList.add("ver-o")],
+    [3000,()=>{q(".cp-es").innerHTML="El campeón del Adviento es";q(".cp-nom").classList.add("ver");confeti(q("canvas"));if(navigator.vibrate)try{navigator.vibrate([60,40,120])}catch(e){}}],
+    [3700,()=>q(".cp-ac").classList.add("ver-o")],
+    [4300,()=>{const c=q(".cp-carta");if(c)c.classList.add("ver")}],
+    [5700,()=>{const c=q(".cp-carta");if(c)c.classList.add("flota");cpCap.querySelectorAll(".cp-pod").forEach(p=>p.classList.add("ver-o"));q(".cp-bt").classList.add("ver-o")}]];
+  T0.forEach(([ms,f])=>cpTm.push(setTimeout(f,ms)));
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cpCap&&cpCap.classList.contains("on"))cerrarCamp()});
+
+cargar().then(d=>{if(!d)return;DEMO=d.demo;ultCarga=performance.now();T=modelo(d.filas,24);M=modelo(d.filas,ent.c);FIN=estadoFin(d.filas);if(!T.L.length)return;ponerTabla();comprobarCampeon()});
 })();
 </script>
 <!-- LANZAMIENTO ÁLBUM (21/12/2026 10:00): continuación del "Próximamente". Una vez por móvil desde el 21/12 a las 10:00: "YA ESTÁ AQUÍ", el álbum cae con impacto, se abre (12 huecos vacíos), sale el primer sobre y "TU PRIMER SOBRE TE ESPERA · el álbum, en Jugadores". Al final se queda el sobre brillando: tocar la pantalla lleva directamente a abrirlo. Hasta ahí no se puede quitar. Se repite con #album-ya. -->
