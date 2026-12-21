@@ -1049,12 +1049,16 @@ const respondidas=()=>Object.keys(st.resp).length;
 const OCULTA={20:10};
 const oculta=d=>{const k=st.real;return !!OCULTA[k]&&d<=OCULTA[k]&&st.resp[k]===undefined;};
 
+/* Pedro, 21/12: aviso general "a partir de ahora las preguntas valen doble" (del 21 a las 8:00 al 25 a las 8:00) y marca en cada pregunta doble */
+function x2Banner(mini){const r=st.real;if(r<22||r>24)return""; // Pedro: que salga desde el 22 a las 8:00
+  return `<div class="adv-x2" role="note"><b>⭐ x2</b><span>A PARTIR DE ${r<22?"MAÑANA":"AHORA"}, LAS PREGUNTAS VALEN DOBLE</span>${mini?"":`<small>Las casillas 22, 23 y 24 valen 2 puntos cada una.</small>`}</div>`}
 function tarjeta(){
   const d=st.dia,fin=st.real>24,hecha=fin||st.resp[d]!==undefined;
   return `<div class="adv-card" id="adv-card"><div class="adv-luces" aria-hidden="true"></div><p class="k">Calendario de Adviento</p>
   <div class="fila"><div><h2>${fin?"El Adviento ha terminado":(hecha?"Casilla de hoy resuelta":"Ya puedes abrir la casilla de hoy")}</h2>
   <p>${st.nombre?`${esc(st.nombre)}: ${aciertos()} de ${respondidas()} acertadas`:"24 preguntas sobre Puff, una cada día"}${hecha&&sigTxt()?`<br><small style="opacity:.85">${sigTxt()}</small>`:""}</p></div>
   <span class="num" aria-hidden="true">${d}<svg class="adv-estrella" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg></span></div>
+  ${x2Banner(true)}
   <button class="adv-btn" id="adv-abrir">${hecha?"Ver calendario":"Abrir casilla "+d}</button></div>`;
 }
 function ponerTarjeta(){
@@ -1087,7 +1091,7 @@ function etiquetar(intento=0){
 }
 function vistaPregunta(d){
   const [q,ops,ok,exp]=P[d-1],r=st.resp[d],hecha=r!==undefined,fuera=!hecha&&!puede(d),ver=hecha||fuera;
-  return `<div class="adv-box"><p class="k">Casilla ${d} · ${d} de diciembre</p><h3>${esc(q)}</h3>
+  return `<div class="adv-box${d>=22?" adv-doble":""}">${d>=22?`<span class="adv-x2p">⭐ x2 · Pregunta doble: vale 2 puntos</span>`:""}<p class="k">Casilla ${d} · ${d} de diciembre</p><h3>${esc(q)}</h3>
   ${ops.map((o,i)=>`<button class="adv-op${ver?(i===ok?" ok":(i===r?" mal":"")):""}" data-i="${i}"${ver?" disabled":""}>${esc(o)}</button>`).join("")}
   ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>${d===st.dia&&sigTxt()?`<p class="adv-nota">Hasta mañana. ${sigTxt()}</p>`:""}${d===24?`<p class="adv-nota" id="adv-espera24">🏆 El campeón se sabrá cuando haya respondido todo el mundo.</p>`:""}`:(fuera?`<div class="adv-res"><b>Fuera de plazo. Era: ${esc(ops[ok])}</b>${esc(exp)}</div>`:(enRepesca(d)&&d!==st.real?`<p class="adv-nota">Pregunta de repesca, solo para ti. Tienes hasta el lunes 7 a las 8:00.</p>`:`<p class="adv-nota">Solo vale hoy: mañana a las 8:00 se cierra.</p>`))}</div>`;
 }
@@ -1096,19 +1100,20 @@ function vistaCalendario(){
   for(let d=1;d<=24;d++){
     const r=st.resp[d],oc=oculta(d),ab=d<=st.dia&&!oc;
     let c="adv-c",t="";
-    if(d===24)c+=" d24";if(!ab){c+=" cerr";t="🎁"}else if(r!==undefined){const b=r===P[d-1][2];c+=b?" ok":" mal";t=b?"✓":"✗"}else if(!puede(d)){c+=" fuera";t="–"}
+    if(d===24)c+=" d24";if(d>=22&&st.real>=22)c+=" x2";if(!ab){c+=" cerr";t="🎁"}else if(r!==undefined){const b=r===P[d-1][2];c+=b?" ok":" mal";t=b?"✓":"✗"}else if(!puede(d)){c+=" fuera";t="–"}
     if(oc){c+=" oc";t=""}if(d===st.real)c+=" hoy";if(d===actual)c+=" act";
     h+=`<button class="${c}" data-d="${d}"${ab?"":" disabled"} aria-label="Casilla ${d}">${d}<small>${t}</small></button>`;
   }
   h+=`</div><div class="adv-leyenda"><span><i style="background:#1f9d4c"></i>Acertada</span><span><i style="background:#d64545"></i>Fallada</span><span><i style="background:rgba(118,118,128,.35)"></i>Fuera de plazo</span><span><i style="box-shadow:inset 0 0 0 2px #0b4fae"></i>Hoy</span></div>
   ${oculta(1)?`<p class="adv-nota">🎄 Las casillas 1 a ${OCULTA[st.real]} están emborronadas hasta que respondas la de hoy.</p>`:""}
+  ${st.real>=22&&st.real<=24?`<p class="adv-nota"><b>⭐ Las casillas 22, 23 y 24 valen doble: 2 puntos cada una.</b></p>`:""}
   <p class="adv-nota">Cada día a las 8:00 se abre una casilla nueva y solo se puede responder hasta que se abre la siguiente. Las preguntas de datos cuentan solo las temporadas registradas: 25/26 y 26/27.</p></div>`;
   return h;
 }
 function pintar(){
   if(!st.nombre){vistaNombre();return}
   if(actual&&oculta(actual))actual=null;
-  cont.innerHTML=(actual?vistaPregunta(actual):"")+vistaCalendario();
+  cont.innerHTML=x2Banner(false)+(actual?vistaPregunta(actual):"")+vistaCalendario();
   cont.querySelectorAll(".adv-op:not([disabled])").forEach(b=>b.onclick=()=>{st.resp[actual]=+b.dataset.i;if(!st.pend.includes(actual))st.pend.push(actual);guardar();pintar();ponerTarjeta();enviar();tapar();});
   cont.querySelectorAll(".adv-c:not([disabled])").forEach(b=>b.onclick=()=>{actual=+b.dataset.d;pintar();sheet.scrollTo({top:0,behavior:"smooth"});});
 }
@@ -1242,6 +1247,21 @@ body.camp-abierto{overflow:hidden}
 #adv-camp.fin .cp-pista{display:none}
 .ver-o{opacity:1!important}
 @media (prefers-reduced-motion:reduce){.cp-carta.flota{animation:none}}
+/* Pedro, 21/12: banner grande "vale doble" antes de responder las casillas 22 a 24 */
+.adv-x2{position:relative;overflow:hidden;margin:0 0 14px;padding:16px 14px 14px;border-radius:16px;text-align:center;color:#2a1e00;background:linear-gradient(135deg,#fff3c4,#f3d77c 40%,#d9b04a 70%,#f6df8c);box-shadow:0 8px 24px rgba(217,176,74,.45);animation:adv-x2 .6s cubic-bezier(.2,1.4,.4,1) both}
+.adv-x2 b{display:block;font:900 44px/1 var(--f-titular);letter-spacing:-.01em}
+.adv-x2 span{display:block;margin-top:6px;font-weight:700;font-size:15px;letter-spacing:.02em}
+.adv-x2 small{display:block;margin-top:4px;font-size:12.5px;opacity:.8}
+.adv-x2::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.65) 50%,transparent 65%);transform:translateX(-100%);animation:adv-x2b 2.6s 0.6s ease-in-out infinite}
+.adv-card .adv-x2{margin:10px 0 2px;padding:10px 12px;box-shadow:none}
+.adv-x2p{display:inline-block;margin:0 0 8px;padding:6px 12px;border-radius:999px;background:linear-gradient(135deg,#f3d77c,#d9b04a);color:#2a1e00;font-weight:800;font-size:14px;letter-spacing:.01em}
+.adv-box.adv-doble{box-shadow:inset 0 0 0 2px #d9b04a}
+.adv-c.x2{position:relative}
+.adv-c.x2::before{content:"x2";position:absolute;top:-6px;left:-6px;background:#d9b04a;color:#2a1e00;font-size:10px;font-weight:800;line-height:1;padding:3px 5px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.adv-card .adv-x2 b{font-size:26px}
+@keyframes adv-x2{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@keyframes adv-x2b{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.adv-x2,.adv-x2::after{animation:none}}
 .adv-clas-tabla .med{display:inline-block;width:22px;height:22px;border-radius:50%;line-height:22px;text-align:center;font-size:12px;font-weight:700}
 </style>
 <div id="adv-clas" role="dialog" aria-modal="true" aria-label="Clasificación del Adviento"><div class="ac-in">
@@ -1296,6 +1316,8 @@ async function cargar(){
 }
 /* Fuera de la carrera y la tabla (Pedro hace las preguntas: que nadie piense que hace trampas) */
 const FUERA=["Pedro"];
+/* Pedro, 21/12: las casillas 22, 23 y 24 valen doble (2 puntos). La clasificación cuenta puntos; a igualdad, antes quien llegó antes a esa cifra. */
+const DOBLE=[22,23,24],PESO=c=>DOBLE.includes(c)?2:1,MAXP=c=>{let m=0;for(let k=1;k<=c;k++)m+=PESO(k);return m};
 /* Entregas sin carrera automática (la de la semana 1 se quitó el 9/12 a petición de Pedro) */
 const SIN_CARRERA=[1];
 /* Puesto en cada casilla: más aciertos; a igualdad, antes quien llegó antes a esa cifra */
@@ -1304,7 +1326,7 @@ function modelo(filas,tope){
   filas.forEach(f=>{const c=+f.casilla;if(!(c>=1&&c<=N)||FUERA.includes(f.nombre))return;const p=per[f.nombre]||(per[f.nombre]={n:f.nombre,ok:[],t:[]});p.ok[c]=f.ok?1:0;p.t[c]=Date.parse(f.creado)||0});
   const L=Object.values(per),sc=[],rk=[],ord=[];
   for(let s=1;s<=N;s++){
-    const a=L.map((p,i)=>{let v=0,tt=0;for(let c=1;c<=s;c++)if(p.ok[c]){v++;tt=Math.max(tt,p.t[c])}return{i,v,tt}});
+    const a=L.map((p,i)=>{let v=0,tt=0;for(let c=1;c<=s;c++)if(p.ok[c]){v+=PESO(c);tt=Math.max(tt,p.t[c])}return{i,v,tt}});
     a.sort((x,y)=>y.v-x.v||x.tt-y.tt||L[x.i].n.localeCompare(L[y.i].n,"es"));
     sc[s]=[];rk[s]=[];ord[s]=a.map(o=>o.i);a.forEach((o,k)=>{rk[s][o.i]=k;sc[s][o.i]=o.v});
   }
@@ -1319,7 +1341,7 @@ function cajaTabla(){
   const N=T.N,fin=FIN&&FIN.rev,f=T.ord[N].map((i,k)=>{const p=T.L[i],y=p.n===yo;const pos=k<3?`<span class="med" style="background:${MED[k][0]};color:${MED[k][1]}">${k+1}</span>`:(k+1)+"º";
     return `<tr class="${y?"yo":""}"><td style="width:40px">${pos}</td><td style="text-align:left">${esc(p.n)}${y?" <small style=\"color:#0b4fae\">(tú)</small>":""}</td><td>${T.sc[N][i]}</td></tr>`}).join("");
   return `<div class="adv-box" id="adv-clas-box"><p class="k">${fin?"Clasificación final":"En directo"} · casillas 1 a ${N}${DEMO?" · datos de prueba":""}</p><h3>${fin?"Así acabó el Adviento":"Así va el Adviento"}</h3>
-  <table class="adv-tabla adv-clas-tabla"><tr><td><b>#</b></td><td style="text-align:left"><b>Nombre</b></td><td><b>Aciertos</b></td></tr>${f}</table>
+  <table class="adv-tabla adv-clas-tabla"><tr><td><b>#</b></td><td style="text-align:left"><b>Nombre</b></td><td><b>${N>=22?"Puntos":"Aciertos"}</b></td></tr>${f}</table>
   <p class="adv-nota">${fin?"":"Se actualiza sola cada vez que alguien responde. "}A igualdad de aciertos va antes quien llegó antes a esa cifra.</p>
   ${fin?`<button class="adv-btn azul" id="adv-camp-otra" style="margin-top:10px">🏆 Ver otra vez el anuncio del campeón</button>`:""}
   ${(BETA||yo==="Pedro")&&!fin?`<button class="adv-btn azul" id="adv-clas-otra" style="margin-top:10px">Ver la carrera otra vez${BETA?" (solo beta)":""}</button>`:""}${botonesBeta()}</div>`;
@@ -1471,7 +1493,7 @@ function estadoFin(filas){
 }
 function campeon(){
   if(!T||!T.L.length)return null;const N=T.N,o=T.ord[N].filter(i=>!AF.test(T.L[i].n));if(!o.length)return null;
-  const top=o.slice(0,3).map(i=>({n:T.L[i].n,v:T.sc[N][i]}));return{n:top[0].n,v:top[0].v,N,top};
+  const top=o.slice(0,3).map(i=>({n:T.L[i].n,v:T.sc[N][i]}));const ok=T.L[o[0]].ok.filter(Boolean).length;return{n:top[0].n,v:top[0].v,ok,N,top};
 }
 function txtFaltan(){if(!FIN||FIN.t<D24)return"";
   return FIN.faltan===1?"Falta 1 por responder la casilla 24.":`Faltan ${FIN.faltan} de ${FIN.part} por responder la casilla 24.`}
@@ -1481,6 +1503,7 @@ function cajaCiego(){
   const f=txtFaltan();
   return `<div class="adv-box adv-ciego" id="adv-clas-box"><p class="k">Clasificación oculta${DEMO?" · datos de prueba":""}</p><div class="cand" aria-hidden="true">🔒</div><h3>Ya no se sabe cómo va nadie</h3>
   <p class="adv-nota">La última foto fue con las casillas 1 a ${ENT[2].c}. El campeón se desvela el día 24, cuando haya respondido todo el mundo.</p>
+  ${ahoraF()>=Date.UTC(2026,11,22,7)?`<p class="adv-nota"><b>⭐ Las casillas 22, 23 y 24 valen doble: 2 puntos cada una.</b></p>`:""}
   ${f?`<span class="faltan">${f}</span>`:""}
   ${M&&M.L.length&&ent.ultima?`<button class="adv-btn azul" id="adv-clas-otra" style="margin-top:12px">📸 Ver la última foto otra vez</button>`:""}${botonesBeta()}</div>`;
 }
@@ -1505,14 +1528,14 @@ function anunciar(){
   const img=CROMO_CAMPEON[CAMP.n]?CR+CROMO_CAMPEON[CAMP.n]:(BETA?CROMO_PRUEBA:null);
   if(!cpCap){cpCap=document.createElement("div");cpCap.id="adv-camp";cpCap.setAttribute("role","dialog");cpCap.setAttribute("aria-modal","true");cpCap.setAttribute("aria-label","Campeón del Adviento");document.body.appendChild(cpCap)}
   const pod=CAMP.top.slice(1).map((p,k)=>`${k+2}º ${esc(p.n)} (${p.v})`).join(" · ");
-  const mom={id:"adviento-2026-campeon",nombre:"Campeón del Adviento",sub:CAMP.n+" · "+CAMP.v+" de "+CAMP.N+" acertadas",img,rev:REV_CAMPEON,rareza:4};
+  const mom={id:"adviento-2026-campeon",nombre:"Campeón del Adviento",sub:CAMP.n+" · "+CAMP.v+" puntos ("+CAMP.ok+" de "+CAMP.N+" acertadas)",img,rev:REV_CAMPEON,rareza:4};
   let ya=false;try{ya=(JSON.parse(localStorage.getItem("momentos")||"[]")||[]).some(m=>m.id===mom.id)}catch(e){}
   let nieve="";for(let i=0;i<40;i++)nieve+=`<i style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*14}s;--dx:${Math.round(Math.random()*60-30)}px;opacity:${.3+Math.random()*.6};width:${2+Math.random()*3}px;height:${2+Math.random()*3}px"></i>`;
   cpCap.innerHTML=`<div class="cp-luna"></div><div class="cp-nieve" aria-hidden="true">${nieve}</div>
    <div class="cp-arriba"><p class="cp-k">Adviento Puff 2026${DEMO?" · datos de prueba":""}</p><p class="cp-es">El campeón del Adviento es<i>.</i><i>.</i><i>.</i></p></div>
    ${img?`<div class="cp-esc"><div class="cp-carta"><div class="cp-brillo"></div><img class="rev" src="${esc(REV_CAMPEON)}" alt=""><img src="${esc(img)}" alt="Cromo de campeón de ${esc(CAMP.n)}"></div></div>`:""}
    <canvas aria-hidden="true"></canvas><div class="cp-flash"></div>
-   <div class="cp-abajo"><h2 class="cp-nom">${esc(CAMP.n)}</h2><p class="cp-ac">${CAMP.v} de ${CAMP.N} preguntas acertadas</p>
+   <div class="cp-abajo"><h2 class="cp-nom">${esc(CAMP.n)}</h2><p class="cp-ac">${CAMP.v} puntos de ${MAXP(CAMP.N)} · ${CAMP.ok} de ${CAMP.N} preguntas acertadas</p>
    ${img&&BETA&&!CROMO_CAMPEON[CAMP.n]?`<p class="cp-nota cp-pod">Beta: cromo de prueba con la foto de Pedro</p>`:""}
    ${pod?`<p class="cp-pod">${pod}</p>`:""}
    <div class="cp-bt">${img?`<button class="cp-add${ya?" hecho":""}">${ya?"✓ En tus Momentos · ver álbum":"＋ Añadir a mis Momentos"}</button>`:""}<button class="cp-sec">Ver la clasificación final</button></div></div>
