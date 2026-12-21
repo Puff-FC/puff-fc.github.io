@@ -1856,7 +1856,11 @@ function anunciar(){
 
   /* Medidas y tiempos (segundos) */
   const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
-  const CW=Math.min(W*.62,H*.44/1.4,300),CH=CW*1.4,cx=W/2,cy=Math.max(104+CH/2,H*.38);
+  /* El cromo va en el hueco libre entre el texto de arriba y el de abajo (medidos ya colocados), para que no tape nada */
+  const arr=q(".cp-arriba"),abj=q(".cp-abajo");
+  if(BETA)abj.style.bottom="calc(env(safe-area-inset-bottom) + 46px)"; // que la franja BETA no tape los botones
+  const yTop=arr.offsetTop+arr.offsetHeight+16,yBot=abj.offsetTop-14,hueco=Math.max(120,yBot-yTop);
+  const CH=Math.min(hueco/1.08,W*.62*1.4,460),CW=CH/1.4,cx=W/2,cy=yTop+hueco/2;
   const carta=q(".cp-carta"),brillo=q(".cp-brillo"),flash=q(".cp-flash");
   if(carta)cpCap.style.setProperty("--W",CW+"px");
   const cv=q("canvas"),g=cv.getContext("2d");cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
