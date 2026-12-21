@@ -2138,9 +2138,9 @@ const rar=r=>r>=4?"★":"◆".repeat(r);
 const TOTAL=ALBUM_CARTAS.length;
 function num(i){return "Nº "+String(i+1).padStart(3,"0")}
 /* COLECCIÓN (17/12/2026; 20/12: 4 por sobre): cada móvil baraja los 12 cromos la primera vez y recibe 4 al día (un sobre), 3 sobres en total.
-   Sobre nuevo cada día a las 10:00 (Madrid) del 21 al 23/12/2026; si alguien se salta un día, se le acumulan. Nunca hay repetidos. */
+   Sobre nuevo cada día a las 10:00 (Madrid) del 22 al 24/12/2026; si alguien se salta un día, se le acumulan. Nunca hay repetidos. */
 const KC="cromos-v1",POR_SOBRE=4,SOBRES=Math.ceil(ALBUM_CARTAS.length/POR_SOBRE);
-const INICIO=window.PUFF_BETA?Date.UTC(2026,11,17,7,0):Date.UTC(2026,11,21,9,0); // primer sobre: 21/12/2026 10:00 en Madrid (Pedro, 20/12: no antes de las 10); 4 cromos por sobre, 3 sobres (21, 22 y 23). En la beta, desde el 17 para probar
+const INICIO=window.PUFF_BETA?Date.UTC(2026,11,17,7,0):Date.UTC(2026,11,22,9,0); // primer sobre: 22/12/2026 10:00 en Madrid (Pedro, 21/12: se aplaza un día para no solaparse con la crónica); 4 cromos por sobre, 3 sobres (22, 23 y 24). En la beta, desde el 17 para probar
 const ABRE=window.PUFF_BETA?0:Date.UTC(2026,11,18,7,0); // el álbum se abre (vacío) el 18/12/2026 a las 8:00
 const albumAbierto=()=>Date.now()>=ABRE;
 function azar(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}
@@ -2369,7 +2369,7 @@ let MARCO=false;try{MARCO=window.self!==window.top}catch(e){MARCO=true}
 if(MARCO)return;
 const BETA=!!window.PUFF_BETA;
 const K=BETA?"album-ya-beta-v1":"album-ya-v1";              // una vez por móvil
-const DESDE=BETA?0:Date.UTC(2026,11,21,9,0);                   // 21/12/2026 10:00 en Madrid
+const DESDE=BETA?0:Date.UTC(2026,11,22,9,0);                   // 22/12/2026 10:00 en Madrid (aplazado del 21)
 const HASTA=Date.UTC(2027,0,15,0,0);                            // después de esto ya no sale sola
 const T={ya:400,fuera:3300,tension:3500,cae:3800,retumba:4700,golpe:5550,abre:6500,sobre:7900,t1:8300,t2:8650,t3:9300,brilla:9500,toca:10300};
 const PAL="YA ESTÁ AQUÍ";
