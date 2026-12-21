@@ -92,10 +92,10 @@ URL:https://puff-fc.github.io
 END:VEVENT
 BEGIN:VEVENT
 UID:puff-202627-j8@puff-fc.github.io
-DTSTAMP:20261214T090000Z
+DTSTAMP:20261221T091000Z
 DTSTART;TZID=Europe/Madrid:20261220T170000
 DTEND;TZID=Europe/Madrid:20261220T180000
-SUMMARY:Puff FC vs Birras y Rosas
+SUMMARY:Puff FC 5-3 Birras y Rosas
 LOCATION:Pista exterior Techada Futbol Sala Moratalaz
 DESCRIPTION:Jornada 8 de la liga de fútbol sala de Moratalaz. Toda la info
   en https://puff-fc.github.io
