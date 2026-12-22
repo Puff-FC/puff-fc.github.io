@@ -11,7 +11,7 @@ La línea de los cromos (papel, tinta azul y negra, granulado) llevada a la app,
 
 - **La información se presenta como en la app original**: mismas tablas, mismo orden. El estilo no cambia cómo se lee.
 - **Dos letras**: Archivo Black para títulos y números, en cursiva; Archivo para todo lo demás.
-- **El efecto fundido** (Puff Fundida, Archivo Black derretida), solo en el título de la cabecera y en el resultado de la portada.
+- **El efecto fundido** (Puff Fundida, Archivo Black derretida), solo en el título de la cabecera. El resultado de la portada va nítido, en cursiva.
 - **El granulado**, solo en la cabecera, el resultado de la portada, la cita, la franja del próximo partido y la previa. Nunca detrás de texto pequeño.
 - **Papel y marco negro** en todas las cajas. Nada de cajas con fondo azul entero: se leen mal.
 - **El azul** marca lo pequeño: Puff en las tablas, lo seleccionado y los enlaces.
