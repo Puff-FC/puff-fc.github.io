@@ -321,7 +321,7 @@ tr.es-puff td{background:#eaf1fc}
   .caja{border-radius:16px;padding:16px}
 }
 </style>
-<link rel="stylesheet" href="/riso/riso.css?v=20261222c">
+<link rel="stylesheet" href="/riso/riso.css?v=20261222d">
 </head>
 <body>
 <header class="cab"><div class="wrap">
@@ -533,14 +533,14 @@ function previaHTML(m,compacta){
     tp?fila("En la tabla",`${tp.pos}º con ${tp.pts} ${plural(tp.pts,"punto","puntos")}`):"",
     b.pj?fila("Goles por partido",`${fmt(b.gf/b.pj)} a favor, ${fmt(b.gc/b.pj)} en contra`):"",
     t5.pj?fila("Contra el top 5",esc(txtBal(t5))):"",
-    fila("Puff contra ellos",h.length?esc(txtBal(balance(h))):"Nunca nos hemos cruzado",soloPrev?"Todo de la temporada pasada":"","z3 z4")
+    fila("Puff contra ellos",h.length?esc(txtBal(balance(h))):"Nunca nos hemos cruzado",soloPrev?"Todo de la temporada pasada":"","z3 z4"),
+    ps.length?fila("Últimos partidos",chipsForma(ps.slice(-5))):""
   ].join("");
-  const llega=(eq,L)=>`<div><h3>${esc(corto(eq))}</h3>${L.slice(-5).reverse().map(p=>`<p class="${p.res}" title="${{V:"Victoria",E:"Empate",D:"Derrota"}[p.res]}"><i></i><span>${esc(corto(p.rival))}</span><b>${p.gf}-${p.gc}</b></p>`).join("")}</div>`;
-  return `<p class="antetitulo">Próximo partido · Jornada ${m.jornada}</p>
-  <h2>Puff se mide a ${esc(corto(riv))}</h2>
+  return `<h2 class="cruce">Puff × ${esc(corto(riv))}</h2>
+  <p class="antetitulo">Próximo partido · Jornada ${m.jornada}</p>
   <p class="nota">${fechaLarga(m.fecha)} · ${esc(m.hora)} · ${esc(m.pista)}</p>
+  ${ps.length?`<p class="clave">${esc(ultimoTxt(ps))}</p>`:""}
   <dl class="datos">${filas}</dl>
-  ${ps.length?`<p class="llegan-k">Últimos partidos</p><div class="llegan">${llega(PUFF,PUFF_PS)}${llega(riv,ps)}</div>`:""}
   ${compacta?`<p style="margin:12px 0 0"><button class="btn sec" data-rival="${esc(riv)}">Ver informe del rival</button></p>`:""}`;
 }
 
@@ -601,10 +601,14 @@ function recapHTML(){
    <div class="recap">${ms.map(m=>`<div class="rc"><div class="m"><span>${esc(corto(m.local))}</span><b>${m.goles_local}-${m.goles_visitante}</b><span>${esc(corto(m.visitante))}</span></div><p>${esc(frase(m))}</p></div>`).join("")}</div>
   </article>`;
 }
-/* Goleadores de Puff en ese partido, en el lado de Puff del marcador */
-function golesPuff(u){
-  const g=A.jugadores.filter(x=>x.jornada===u.j&&x.goles>0).sort((a,b)=>b.goles-a.goles);
-  return g.length?`<p class="mg ${u.casa?"":"der"}">⚽ ${g.map(x=>esc(x.jugador)+(x.goles>1?" ×"+x.goles:"")).join(", ")}</p>`:"";
+/* La portada de la jornada: el resultado sobre la foto del goleador (si empatan a goles, quien más asistencias dio).
+   Las fotos están en riso/jugadores/ (nombre en minúsculas y sin tildes). Sin goles o sin foto, sale solo el resultado. */
+function artePartido(u){
+  const L=A.jugadores.filter(x=>x.jornada===u.j&&x.goles>0).sort((a,b)=>b.goles-a.goles||b.asistencias-a.asistencias),g=L[0];
+  const foto=g?g.jugador.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase():"";
+  const eq=u.casa?["Puff FC",corto(u.rival)]:[corto(u.rival),"Puff FC"],res=u.casa?[u.gf,u.gc]:[u.gc,u.gf];
+  return `<div class="arte${g?"":" sin"}">${g?`<img src="/riso/jugadores/${encodeURIComponent(foto)}.png" alt="${esc(g.jugador)}" onerror="this.parentNode.classList.add('sin');this.remove()">`:""}
+    <span class="quien">${esc(eq[0])} - ${esc(eq[1])}</span><span class="res">${res[0]}-${res[1]}</span>${g?`<span class="sello-g">${esc(g.jugador)}<small>${g.goles} ${plural(g.goles,"gol","goles")}</small></span>`:""}</div>`;
 }
 function vPortada(){
   const T=titularPuff();const N=noticiasLiga();
@@ -634,7 +638,7 @@ function vPortada(){
   ${DESC?recapHTML():`<article class="caja puff o1">
     <span class="sello">Puff FC</span><p class="antetitulo">${esc(T.ante)}</p>
     <h1 class="titular">${esc(T.t)}</h1>
-    ${T.u?`<div class="marcador"><p class="mk"><span>${esc(T.ante)}</span><span>Final</span></p><span class="eq">${esc(T.u.casa?"Puff FC":corto(T.u.rival))}</span><span class="res">${T.u.casa?T.u.gf:T.u.gc}-${T.u.casa?T.u.gc:T.u.gf}</span><span class="eq">${esc(T.u.casa?corto(T.u.rival):"Puff FC")}</span>${golesPuff(T.u)}</div>`:""}
+    ${T.u?artePartido(T.u):""}
     ${CR_U?`<div class="cronica en-portada">${(CR_U.texto||[]).map(t=>`<p>${esc(t)}</p>`).join("")}${citaHTML(CR_U)}</div>`:""}
     ${ASI}
   </article>`}
@@ -761,16 +765,10 @@ function fichaJugador(n){
    <h3 style="margin-top:16px">Partido a partido</h3><div class="partidos" data-adv="z1 z5">${log||"<p class='nota'>Todavía sin partidos.</p>"}</div></div></div>`;
 }
 
-/* Clasificación en barras. La raya discontinua separa el top 5. Al tocar un equipo se abre su informe. */
-function barrasLiga(){
-  const max=Math.max(1,TAB[0].pts);
-  return `<ol class="lb">${TAB.map(x=>`<li class="${x.eq===PUFF?"yo":""}${x.pos===6?" corte":""}"><button type="button" ${x.eq===PUFF?'data-ir="puff"':`data-rival="${esc(x.eq)}"`}><span class="p">${x.pos}</span><span class="n">${esc(corto(x.eq))}<small>${x.pj} PJ</small></span><span class="v">${x.pts}</span><span class="b"><i style="width:${100*x.pts/max}%"></i></span></button></li>`).join("")}</ol>`;
-}
 function vLiga(){
   const js=[...new Set(A.liga.map(m=>m.jornada))].sort((a,b)=>a-b);
-  return `<div class="grid g-port"><div class="caja roja"><div class="sec-tit"><h2>Clasificación</h2><span class="nota">Puntos</span></div>${barrasLiga()}
-   <details class="lb-mas"><summary>Ver la tabla completa</summary>${tablaLiga(TAB,{forma:true,links:true})}</details>
-   <p class="nota">La raya separa el top 5. Desempate por puntos, diferencia de goles y goles a favor. La web oficial desempata por otros criterios, así que en empates a puntos el orden puede variar.</p></div>
+  return `<div class="grid g-port"><div class="caja roja"><div class="sec-tit"><h2>Clasificación</h2><span class="nota">Azul: top 5</span></div>${tablaLiga(TAB,{forma:true,links:true})}
+   <p class="nota">Desempate por puntos, diferencia de goles y goles a favor. La web oficial desempata por otros criterios, así que en empates a puntos el orden puede variar.</p></div>
    <div class="caja"><div class="sec-tit"><h2>Jornadas</h2></div>
     <div class="chips" role="group" aria-label="Elegir jornada">${js.map(j=>`<button class="chip" data-jornada="${j}" aria-pressed="${j===ULT_J}" style="padding:3px 9px">${j}</button>`).join("")}</div>
     <div id="jornada-det">${jornadaHTML(ULT_J)}</div>
@@ -2851,6 +2849,6 @@ if(location.hash==="#campeon")location.replace("./?fin=campeon");
 })();
 </script>
 
-<script src="/riso/riso.js?v=20261222c"></script>
+<script src="/riso/riso.js?v=20261222d"></script>
 </body>
 </html>
