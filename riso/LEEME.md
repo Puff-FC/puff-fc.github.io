@@ -1,20 +1,22 @@
 # Estilo riso del Diario Puff
 
-La identidad de los cromos (risografía, referencias Matinal FC y Rio Dulce Club) llevada a la app. De momento solo la carga la beta.
+La línea de los cromos (tintas planas azul y negra sobre papel) llevada a la app, en versión tranquila: primero se entiende, luego decora. De momento solo la carga la beta.
 
 - `riso.css`: todo el estilo. Cuelga de `html.riso` y va encima del CSS de `index.html`. Sin esa clase, la app se ve como antes.
-- `riso.js`: el cartel de cabecera de cada pestaña y el sello de la ficha del jugador.
-- `herramientas/`: scripts que generan las fuentes, texturas y dibujos.
+- `riso.js`: el título de cabecera de cada pestaña.
+- `herramientas/fuentes.py`: genera las fuentes.
 
 ## Reglas
 
-- **Tintas**: azul `#2f66c4`, negro `#121214`, papel `#f0ebdf`. Apoyos: azul marino `#1b2a6b` y arena `#e3b26a`. El rojo `#c8202f` es solo del Adviento y de lo nuevo.
-- **Letras**: Puff Fundida (Archivo Black derretida) para marcadores, dorsales, cifras y nombres; Archivo Black para titulares, en cursiva cuando toca gritar; Courier Prime para datos y etiquetas; Archivo para leer.
-- **Cada pestaña, su cartel**: portada con el granulado, Puff FC con la pizarra, Jugadores con los brochazos, Liga con la cancha, Rivales en negro.
-- **Zonas trabajadas y zonas limpias**: la textura va en cabeceras, marcador y citas. Los textos largos y las tablas, sobre papel liso.
-- **Nada cruza un texto**: ni líneas ni grano por detrás de lo que hay que leer (las citas llevan su tira de papel).
-- Sin degradados, sombras ni esquinas redondeadas. Lo redondo es el óvalo del sello.
-- Resultados: victoria en azul, empate en hueco, derrota en negro, siempre con su letra.
+- **Dos letras**: Archivo Black para títulos y números; Archivo para todo lo demás. Ninguna más.
+- **El efecto fundido, solo en el título de la pestaña** (Puff Fundida, que es Archivo Black derretida). Marcadores, nombres, dorsales y cifras van nítidos.
+- **Sin fondos de cromo**: ni granulado, ni brochazos, ni pizarra, ni patrón PUFF. Colores lisos.
+- **Misma cabecera y mismas cajas en todas las pestañas**: cabecera azul baja y cajas de papel claro con filete fino.
+- **Tintas**: azul `#2f66c4`, negro `#121214`, papel `#f0ebdf`, papel claro `#f8f5ec`. Arena `#e3b26a` para el x2 del Adviento. El rojo `#c8202f` es del Adviento y de lo nuevo.
+- **Azul quiere decir Puff, seleccionado o que se puede tocar.**
+- **Resultados**: victoria en verde, empate en ocre, derrota en rojo, siempre con su letra. Lo mismo para mejor y peor.
+- **Etiquetas** en minúscula normal, de 12,5 px o más.
+- Sin degradados, sombras ni esquinas redondeadas.
 
 ## Para pasarlo a la app real
 

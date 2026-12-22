@@ -1,10 +1,10 @@
-"""Genera las fuentes de riso/ a partir de Archivo Black, Courier Prime (cromos) y Archivo (texto).
+"""Genera las fuentes de riso/ a partir de Archivo Black (títulos) y Archivo (texto).
 
-  python3 fuentes.py <carpeta con ArchivoBlack-Regular.ttf y CourierPrime-Bold.ttf> <carpeta de salida>
+  python3 fuentes.py <carpeta con ArchivoBlack-Regular.ttf> <carpeta de salida>
 
 "Puff Fundida" es Archivo Black con los contornos derretidos, como el PUFF de los cromos. Cada letra
 tiene dos versiones y la fuente las alterna sola (calt), para que las dos F de PUFF no salgan iguales.
-Archivo Black y Courier Prime tienen licencia OFL. Necesita fonttools y brotli.
+Archivo Black tiene licencia OFL. Necesita fonttools y brotli.
 """
 import math, random, sys, pathlib
 from fontTools.ttLib import TTFont
@@ -97,4 +97,3 @@ def fundida():
 SAL.mkdir(parents=True, exist_ok=True)
 fundida()
 guarda(recorta(TTFont(ENT / "ArchivoBlack-Regular.ttf")), "archivo-black.woff2")
-guarda(recorta(TTFont(ENT / "CourierPrime-Bold.ttf"), TXT + "‹›↻✕×▲▼◆★●○"), "courier-prime.woff2")

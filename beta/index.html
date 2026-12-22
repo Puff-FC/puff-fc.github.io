@@ -321,7 +321,7 @@ tr.es-puff td{background:#eaf1fc}
   .caja{border-radius:16px;padding:16px}
 }
 </style>
-<link rel="stylesheet" href="/riso/riso.css?v=20261222a">
+<link rel="stylesheet" href="/riso/riso.css?v=20261222b">
 </head>
 <body>
 <header class="cab"><div class="wrap">
@@ -679,7 +679,7 @@ function vPuff(){
      <h3 style="margin-top:18px">Forma</h3><p style="margin:6px 0 0">${chipsForma(PUFF_PS)}</p>
    </div>
    <div class="caja" data-adv="z3"><div class="sec-tit"><h2>Contra quién</h2></div>
-    <div class="tabla-wrap"><table><thead><tr><th class="izq">Split</th><th>PJ</th><th>V</th><th>E</th><th>D</th><th>GF</th><th>GC</th><th>Pts/PJ</th></tr></thead><tbody>
+    <div class="tabla-wrap"><table><thead><tr><th class="izq">Balance</th><th>PJ</th><th>V</th><th>E</th><th>D</th><th>GF</th><th>GC</th><th>Pts/PJ</th></tr></thead><tbody>
     ${fil("Contra el top 5",t5)}${fil("Contra el resto",resto)}${fil("Temporada 25/26 entera",prevB)}</tbody></table></div>
     <p class="nota">Top 5 según la clasificación actual: ${esc(TOP5.filter(t=>t!==PUFF).map(corto).join(", "))}.</p>
    </div>
@@ -802,7 +802,7 @@ function fichaRival(eq){
   return `<div class="grid g2"><div class="caja roja"><p class="antetitulo">Informe del rival${tp?" · "+tp.pos+"º":""}</p><h2>${esc(titulo)}</h2>
     ${ps.length?`<p class="clave">${esc(ultimoTxt(ps))}</p>`:""}<dl class="datos">${filasR}</dl>
     <div class="cifras" style="margin-top:14px">${cifra(tp?tp.pts:0,"puntos")}${cifra(b.v+"-"+b.e+"-"+b.d,"V-E-D")}${cifra(b.gf+"-"+b.gc,"goles a favor y en contra")}</div>
-    <div class="tabla-wrap" style="margin-top:14px"><table><thead><tr><th class="izq">Split</th><th>PJ</th><th>V-E-D</th><th>GF</th><th>GC</th><th>Pts/PJ</th></tr></thead><tbody>
+    <div class="tabla-wrap" style="margin-top:14px"><table><thead><tr><th class="izq">Balance</th><th>PJ</th><th>V-E-D</th><th>GF</th><th>GC</th><th>Pts/PJ</th></tr></thead><tbody>
       ${fil("Contra el top 5",t5)}${fil("Contra el resto",resto)}</tbody></table></div>
     <div data-adv="z3 z4"><h3 style="margin-top:16px">Contra Puff</h3>
     ${h.length?`<div class="partidos">${h.map(p=>{const q={j:p.j,fecha:p.fecha,temp:p.temp,rival:eq,casa:p.casa,gf:p.gf,gc:p.gc,res:p.res};return filaPartido(q,false)}).join("")}</div><p class="nota">Marcador desde el lado de Puff. Balance: ${txtBal(balance(h))}.</p>`:"<p class='nota'>Sin precedentes todavía.</p>"}
@@ -2839,6 +2839,6 @@ if(location.hash==="#campeon")location.replace("./?fin=campeon");
 })();
 </script>
 
-<script src="/riso/riso.js?v=20261222a"></script>
+<script src="/riso/riso.js?v=20261222b"></script>
 </body>
 </html>
