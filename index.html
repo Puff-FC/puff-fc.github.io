@@ -1482,24 +1482,36 @@ const CR=(BETA?"../":"")+"cromos/momentos/";
 const CROMO_PRUEBA=CR+"campeon_adviento_prueba.jpg?v=20261220",REV_CAMPEON=CR+"campeon_adviento_reverso.jpg?v=20261220";
 const KCV="adv-campeon-visto";
 let FIN=null,CAMP=null;
+const DESEMPATE=""; // si hay empate en cabeza: nombre de quien gane la pregunta final del 25
 const ciego=()=>ahoraF()>=FOTO&&!(FIN&&FIN.rev);
 function estadoFin(filas){
   const t=ahoraF(),jug=n=>!FUERA.includes(n)&&!AF.test(n);
   const part=[...new Set(filas.filter(f=>jug(f.nombre)).map(f=>f.nombre))];
   const han=new Set(filas.filter(f=>+f.casilla===24).map(f=>f.nombre));
   const faltan=t>=D24?part.filter(n=>!han.has(n)).length:part.length;
-  const rev=part.length>0&&(t>=CIERRE||(t>=D24&&faltan===0));
-  return{part:part.length,faltan,rev,t};
+  let rev=part.length>0&&(t>=CIERRE||(t>=D24&&faltan===0)),empate=null;
+  /* Empate a puntos en cabeza (Pedro, 22/12): no se anuncia; el 25 hay pregunta final entre los empatados. Cuando se sepa, su nombre va en DESEMPATE. */
+  if(rev&&T&&T.L.length){const N=T.N,o=T.ord[N].filter(i=>!AF.test(T.L[i].n));
+    let emp=o.filter(i=>T.sc[N][i]===T.sc[N][o[0]]).map(i=>T.L[i].n);
+    if(SIM==="empate")emp=o.slice(0,2).map(i=>T.L[i].n);
+    if(emp.length>1&&!emp.includes(DESEMPATE)){rev=false;empate={n:emp,v:T.sc[N][o[0]]}}}
+  return{part:part.length,faltan,rev,empate,t};
 }
 function campeon(){
   if(!T||!T.L.length)return null;const N=T.N,o=T.ord[N].filter(i=>!AF.test(T.L[i].n));if(!o.length)return null;
+  const d=o.findIndex(i=>T.L[i].n===DESEMPATE);if(d>0&&T.sc[N][o[d]]===T.sc[N][o[0]])o.unshift(o.splice(d,1)[0]);
   const top=o.slice(0,3).map(i=>({n:T.L[i].n,v:T.sc[N][i]}));const ok=T.L[o[0]].ok.filter(Boolean).length;return{n:top[0].n,v:top[0].v,ok,N,top};
 }
 function txtFaltan(){if(!FIN||FIN.t<D24)return"";
   return FIN.faltan===1?"Falta 1 por responder la casilla 24.":`Faltan ${FIN.faltan} de ${FIN.part} por responder la casilla 24.`}
 function botonesBeta(){if(!BETA)return"";const u=q=>location.pathname+(q?"?fin="+q:"");
   return `<p class="adv-nota" style="margin-top:12px"><b>Solo beta · probar el final:</b> <a href="${u("foto")}">lunes 21 (última foto)</a> · <a href="${u("espera")}">jueves 24 (esperando)</a> · <a href="${u("campeon")}">campeón</a>${SIM?` · <a href="${u("")}">volver a hoy</a>`:""}${SIM==="espera"&&!(FIN&&FIN.rev)?`<br><button class="adv-btn azul" id="adv-sim-todos" style="margin-top:8px">Simular que responden los que faltan</button>`:""}</p>`}
+function cajaEmpate(){const e=FIN.empate,ns=e.n.map(esc),lista=ns.length>2?ns.slice(0,-1).join(", ")+" y "+ns[ns.length-1]:ns.join(" y ");
+  return `<div class="adv-box adv-ciego" id="adv-clas-box"><p class="k">Final del Adviento${DEMO?" · datos de prueba":""}</p><div class="cand" aria-hidden="true">🤝</div><h3>¡Empate en cabeza!</h3>
+  <p class="adv-nota"><b>${lista}</b> han terminado empatados a ${e.v} puntos.</p>
+  <p class="adv-nota">El campeón se decide el 25 con una pregunta final de desempate.</p>${botonesBeta()}</div>`}
 function cajaCiego(){
+  if(FIN&&FIN.empate)return cajaEmpate();
   const f=txtFaltan();
   return `<div class="adv-box adv-ciego" id="adv-clas-box"><p class="k">Clasificación oculta${DEMO?" · datos de prueba":""}</p><div class="cand" aria-hidden="true">🔒</div><h3>Ya no se sabe cómo va nadie</h3>
   <p class="adv-nota">La última foto fue con las casillas 1 a ${ENT[2].c}. El campeón se desvela el día 24, cuando haya respondido todo el mundo.</p>
@@ -1509,7 +1521,7 @@ function cajaCiego(){
 }
 /* Nota bajo la casilla 24 respondida */
 function espera24(){const e=document.getElementById("adv-espera24");if(!e)return;
-  e.textContent=FIN&&FIN.rev?"🏆 Ya se sabe quién es el campeón del Adviento.":"🏆 El campeón se sabrá cuando haya respondido todo el mundo."+(txtFaltan()?" "+txtFaltan():"")}
+  e.textContent=FIN&&FIN.empate?"🤝 Hay empate en cabeza: el campeón se decide el 25 con una pregunta final.":FIN&&FIN.rev?"🏆 Ya se sabe quién es el campeón del Adviento.":"🏆 El campeón se sabrá cuando haya respondido todo el mundo."+(txtFaltan()?" "+txtFaltan():"")}
 function comprobarCampeon(){
   if(!FIN||!FIN.rev)return;CAMP=campeon();if(!CAMP)return;
   let v=null;try{v=localStorage.getItem(KCV)}catch(e){}
