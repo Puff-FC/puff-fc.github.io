@@ -1,24 +1,29 @@
 # Estilo riso del Diario Puff
 
-La línea de los cromos (tintas planas azul y negra sobre papel) llevada a la app, en versión tranquila: primero se entiende, luego decora. De momento solo la carga la beta.
+La línea de los cromos (papel, tinta azul y negra, granulado) llevada a la app, sobre la estructura de siempre. De momento solo la carga la beta. Es la mezcla que eligió Pedro el 22/12/2026: base de cartel riso con toques de Rio Dulce.
 
 - `riso.css`: todo el estilo. Cuelga de `html.riso` y va encima del CSS de `index.html`. Sin esa clase, la app se ve como antes.
 - `riso.js`: el título de cabecera de cada pestaña.
-- `herramientas/fuentes.py`: genera las fuentes.
+- `granulado.png`: el fondo granulado de la app. No es el del cromo de Claudio, que es solo suyo.
+- `jugadores/`: la foto de cada jugador en trama, para la portada.
+- `herramientas/`: scripts que generan las fuentes, el granulado y las tramas.
 
 ## Reglas
 
-- **Dos letras**: Archivo Black para títulos y números; Archivo para todo lo demás. Ninguna más.
-- **El efecto fundido, solo en el título de la pestaña** (Puff Fundida, que es Archivo Black derretida). Marcadores, nombres, dorsales y cifras van nítidos.
-- **Sin fondos de cromo**: colores lisos.
-- **Dos azules nunca se tocan.** La cabecera y los marcadores de la jornada van en negro, para que el azul de la tarjeta del partido destaque solo.
-- **Azul quiere decir Puff, seleccionado o que se puede tocar.**
-- **Una idea por caja**: papel claro, esquinas suaves (18 px; 12 px en botones), sin filetes ni sombras.
-- **Primero lo que se entiende de un vistazo, el detalle después**: la liga sale en barras y la tabla completa se abre al tocar.
-- **Tintas**: azul `#2f66c4`, negro `#121214`, papel `#f0ebdf`, papel claro `#fffdf8`. Arena `#e3b26a` para el x2 del Adviento. El rojo `#c8202f` es del Adviento y de lo nuevo.
-- **Resultados**: victoria en verde, empate en ocre, derrota en rojo, con su letra o su marcador. Lo mismo para mejor y peor.
-- **Etiquetas** en minúscula normal, de 12,5 px o más.
+- **La información se presenta como en la app original**: mismas tablas, mismo orden. El estilo no cambia cómo se lee.
+- **Dos letras**: Archivo Black para títulos y números, en cursiva; Archivo para todo lo demás.
+- **El efecto fundido** (Puff Fundida, Archivo Black derretida), solo en el título de la pestaña y en el resultado de la portada.
+- **El granulado**, solo en la cabecera, la cita, la franja del próximo partido y la previa. Nunca detrás de texto pequeño.
+- **Papel y marco negro** en todas las cajas. Nada de cajas con fondo azul entero: se leen mal.
+- **El azul** marca lo pequeño: Puff en las tablas, lo seleccionado y los enlaces.
+- **Una sola foto**, la del goleador en la portada. En Jugadores no van fotos: para eso está el álbum.
+- **Tintas**: azul `#2f66c4`, marino `#1b2a6b`, negro `#121214`, papel `#f0ebdf`, papel claro `#f7f3e8`, arena `#e3b26a`. El rojo `#c8202f` es del Adviento y de lo nuevo.
+- **Resultados**: victoria en verde, empate en ocre, derrota en rojo, siempre con su letra.
+
+## La foto de la portada
+
+Sale sola: el máximo goleador de Puff en esa jornada y, si hay empate, el que más asistencias dio. Si nadie marcó o falta la foto, sale solo el resultado sobre el granulado. Para un jugador nuevo hace falta su cromo clásico y `python3 riso/herramientas/tramas.py cromos riso/jugadores nombre`.
 
 ## Para pasarlo a la app real
 
-`python3 beta/beta.py publicar` lo lleva entero. Si la app real ha cambiado y se niega, hay que copiar de `beta/index.html`: `class="riso"` en `<html>`, el `<link>` a `riso.css`, el `<script>` de `riso.js` y los cambios de las funciones `ticker`, `previaHTML`, `golesPuff`, `vPortada`, `barrasLiga` y `vLiga`. Al cambiar estos ficheros, subir el `?v=` de los dos.
+`python3 beta/beta.py publicar` lo lleva entero. Si la app real ha cambiado y se niega, hay que copiar de `beta/index.html`: `class="riso"` en `<html>`, el `<link>` a `riso.css`, el `<script>` de `riso.js` y los cambios de `ticker`, `previaHTML`, `artePartido` y `vPortada`. Al cambiar estos ficheros, subir el `?v=` de los dos.
