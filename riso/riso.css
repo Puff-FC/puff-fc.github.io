@@ -58,9 +58,12 @@ html.riso,.riso body{background:var(--crema) url(papel.png) 0 0/240px;color:var(
 .riso .arte{order:-1;position:relative;margin:0 -18px 18px;padding:14px 14px 16px;background:var(--grano) 60% 30%/cover;border-bottom:2px solid var(--tinta)}
 .riso .arte .quien{display:inline-block;background:var(--tinta);color:var(--hoja);font:italic 400 14px/1.15 var(--f-titular);padding:7px 10px}
 .riso .arte .res{display:block;margin-top:14px;padding-left:4px;font:400 clamp(92px,28vw,124px)/.86 var(--f-cartel);letter-spacing:-.07em;color:var(--hoja);-webkit-text-stroke:8px var(--tinta);paint-order:stroke fill;white-space:nowrap}
-.riso .arte .sello-g{position:absolute;right:12px;bottom:18px;min-width:104px;padding:10px 16px 11px;border:2px solid var(--azul);outline:1px solid var(--azul);outline-offset:-6px;border-radius:50%;background:var(--hoja);color:var(--azul-osc);text-align:center;font:400 15px/1.1 var(--f-titular);transform:rotate(-7deg)}
+.riso .arte .sellos{position:absolute;right:10px;bottom:12px;display:grid;gap:5px;justify-items:end}
+.riso .arte .sello-g{min-width:102px;padding:8px 13px 9px;border:2px solid var(--azul);outline:1px solid var(--azul);outline-offset:-6px;border-radius:50%;background:var(--hoja);color:var(--azul-osc);text-align:center;font:400 14.5px/1.1 var(--f-titular);transform:rotate(-6deg)}
+.riso .arte .sello-g.asistencias{border-color:var(--tinta);outline-color:var(--tinta);color:var(--tinta);transform:rotate(4deg)}
 .riso .arte .sello-g small{display:block;font:700 11.5px/1.2 var(--f-texto)}
-@media (min-width:861px){.riso .arte{padding:18px 20px 22px}.riso .arte .res{font-size:150px}.riso .arte .sello-g{right:26px;bottom:30px;font-size:19px;padding:15px 24px}.riso .arte .sello-g small{font-size:13px}}
+@media (max-width:385px){.riso .arte .res{margin-top:28px}}
+@media (min-width:861px){.riso .arte{padding:18px 20px 22px}.riso .arte .res{font-size:150px}.riso .arte .sellos{right:24px;bottom:24px;display:flex;gap:12px}.riso .arte .sello-g{font-size:19px;padding:15px 22px}.riso .arte .sello-g small{font-size:13px}}
 .riso .cronica.en-portada{border:0;margin-top:14px;padding:0}
 .riso .cronica p,.riso .noticia-extra p{font-size:17px;line-height:1.52}
 .riso .cita,.riso .cronica.en-portada .cita{margin:22px 0 0;padding:14px;border:2px solid var(--tinta);border-radius:0;background:var(--grano) 30% 60%/cover}
