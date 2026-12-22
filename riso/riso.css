@@ -15,16 +15,15 @@ html.riso,.riso body{background:var(--crema) url(papel.png) 0 0/240px;color:var(
 .riso h2{font-size:25px}.riso h3{font-size:18px}
 .riso b,.riso strong{font-weight:700}
 
-/* ---------- Cabecera: marcadores en negro arriba y el título de la pestaña sobre el granulado ---------- */
-.riso .cab{background:var(--grano) 50% 40%/150% auto;border:0;border-bottom:3px solid var(--tinta);padding:0;color:var(--tinta)}
+/* ---------- Cabecera: una sola para toda la app, baja, con los partidos de la jornada justo debajo ---------- */
+.riso .cab{background:var(--grano) 50% 40%/150% auto;border:0;padding:env(safe-area-inset-top) 0 0;color:var(--tinta)}
 .riso .cab>.wrap,.riso .franja{display:none}
-.riso .cartel{display:none;align-items:center;max-width:1180px;min-height:118px;margin:0 auto;padding:10px 16px}
-.riso body[data-rz=portada] .cartel.portada,.riso body[data-rz=puff] .cartel.puff,.riso body[data-rz=jugadores] .cartel.jugadores,.riso body[data-rz=liga] .cartel.liga,.riso body[data-rz=rivales] .cartel.rivales{display:flex}
-.riso .cartel .t{font:400 clamp(38px,12.9vw,66px)/1.15 var(--f-cartel);letter-spacing:-.03em;text-transform:uppercase;white-space:nowrap;color:#fbf8f0;-webkit-text-stroke:8px var(--tinta);paint-order:stroke fill;transform:skewX(-9deg)}
-@media (min-width:861px){.riso .cab{background-size:cover}.riso .cartel{min-height:150px}.riso .cartel .t{font-size:84px}}
+.riso .cartel{display:flex;align-items:center;max-width:1180px;min-height:72px;margin:0 auto;padding:6px 16px}
+.riso .cartel .t{font:400 clamp(31px,9.4vw,44px)/1.15 var(--f-cartel);letter-spacing:-.03em;text-transform:uppercase;white-space:nowrap;color:#fbf8f0;-webkit-text-stroke:6px var(--tinta);paint-order:stroke fill;transform:skewX(-9deg)}
+@media (min-width:861px){.riso .cab{background-size:cover}.riso .cartel{min-height:96px}.riso .cartel .t{font-size:56px}}
 
 /* ---------- Marcadores de la jornada y menús ---------- */
-.riso .ticker{background:var(--tinta);padding-top:env(safe-area-inset-top)}
+.riso .ticker{background:var(--tinta)}
 .riso .ticker .wrap{gap:0;padding-top:0;padding-bottom:0;scrollbar-width:none}.riso .ticker .wrap::-webkit-scrollbar{display:none}
 .riso .tk{background:none;border-radius:0;border-left:1px solid rgba(240,235,223,.28);padding:9px 12px;font:600 12.5px/1.4 var(--f-texto);color:var(--crema)}
 .riso .tk.puff{background:var(--azul)}
@@ -56,14 +55,12 @@ html.riso,.riso body{background:var(--crema) url(papel.png) 0 0/240px;color:var(
 /* Portada: primero, el resultado */
 .riso .caja.puff.o1{display:flex;flex-direction:column;padding-top:0!important}
 .riso .caja.puff.o1:not(:has(.arte)){padding-top:20px}
-.riso .arte{order:-1;position:relative;height:clamp(330px,97vw,400px);margin:0 -18px 18px;overflow:hidden;background:var(--hoja) url(pizarra.svg) 6px 78px/40px no-repeat;border-bottom:2px solid var(--tinta)}
-.riso .arte img{position:absolute;right:0;top:0;width:calc(100% - 44px);height:100%;object-fit:cover;object-position:50% 0}
-.riso .arte .quien{position:absolute;left:14px;top:14px;background:var(--tinta);color:var(--hoja);font:italic 400 14px/1.15 var(--f-titular);padding:7px 10px}
-.riso .arte .res{position:absolute;left:12px;bottom:10px;font:400 clamp(104px,33vw,138px)/.86 var(--f-cartel);letter-spacing:-.07em;color:var(--hoja);-webkit-text-stroke:8px var(--tinta);paint-order:stroke fill;white-space:nowrap}
-.riso .arte .sello-g{position:absolute;right:12px;bottom:16px;min-width:108px;padding:10px 16px 11px;border:2px solid var(--azul);outline:1px solid var(--azul);outline-offset:-6px;border-radius:50%;background:var(--hoja);color:var(--azul-osc);text-align:center;font:400 15px/1.1 var(--f-titular);transform:rotate(-7deg)}
+.riso .arte{order:-1;position:relative;margin:0 -18px 18px;padding:14px 14px 16px;background:var(--grano) 60% 30%/cover;border-bottom:2px solid var(--tinta)}
+.riso .arte .quien{display:inline-block;background:var(--tinta);color:var(--hoja);font:italic 400 14px/1.15 var(--f-titular);padding:7px 10px}
+.riso .arte .res{display:block;margin-top:14px;padding-left:4px;font:400 clamp(92px,28vw,124px)/.86 var(--f-cartel);letter-spacing:-.07em;color:var(--hoja);-webkit-text-stroke:8px var(--tinta);paint-order:stroke fill;white-space:nowrap}
+.riso .arte .sello-g{position:absolute;right:12px;bottom:18px;min-width:104px;padding:10px 16px 11px;border:2px solid var(--azul);outline:1px solid var(--azul);outline-offset:-6px;border-radius:50%;background:var(--hoja);color:var(--azul-osc);text-align:center;font:400 15px/1.1 var(--f-titular);transform:rotate(-7deg)}
 .riso .arte .sello-g small{display:block;font:700 11.5px/1.2 var(--f-texto)}
-.riso .arte.sin{height:220px;background:var(--grano) 60% 30%/cover}
-@media (min-width:861px){.riso .arte{height:460px;background-size:60px;background-position:30px 90px}.riso .arte img{width:calc(100% - 110px);object-position:50% 12%}.riso .arte .res{font-size:190px;left:22px;bottom:16px}.riso .arte .sello-g{right:26px;bottom:28px;font-size:19px;padding:15px 24px}.riso .arte .sello-g small{font-size:13px}}
+@media (min-width:861px){.riso .arte{padding:18px 20px 22px}.riso .arte .res{font-size:150px}.riso .arte .sello-g{right:26px;bottom:30px;font-size:19px;padding:15px 24px}.riso .arte .sello-g small{font-size:13px}}
 .riso .cronica.en-portada{border:0;margin-top:14px;padding:0}
 .riso .cronica p,.riso .noticia-extra p{font-size:17px;line-height:1.52}
 .riso .cita,.riso .cronica.en-portada .cita{margin:22px 0 0;padding:14px;border:2px solid var(--tinta);border-radius:0;background:var(--grano) 30% 60%/cover}

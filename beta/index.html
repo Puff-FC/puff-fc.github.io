@@ -321,7 +321,7 @@ tr.es-puff td{background:#eaf1fc}
   .caja{border-radius:16px;padding:16px}
 }
 </style>
-<link rel="stylesheet" href="/riso/riso.css?v=20261222d">
+<link rel="stylesheet" href="/riso/riso.css?v=20261222e">
 </head>
 <body>
 <header class="cab"><div class="wrap">
@@ -601,14 +601,11 @@ function recapHTML(){
    <div class="recap">${ms.map(m=>`<div class="rc"><div class="m"><span>${esc(corto(m.local))}</span><b>${m.goles_local}-${m.goles_visitante}</b><span>${esc(corto(m.visitante))}</span></div><p>${esc(frase(m))}</p></div>`).join("")}</div>
   </article>`;
 }
-/* La portada de la jornada: el resultado sobre la foto del goleador (si empatan a goles, quien más asistencias dio).
-   Las fotos están en riso/jugadores/ (nombre en minúsculas y sin tildes). Sin goles o sin foto, sale solo el resultado. */
+/* La portada de la jornada: el resultado y el máximo goleador de Puff (si empatan a goles, quien más asistencias dio) */
 function artePartido(u){
-  const L=A.jugadores.filter(x=>x.jornada===u.j&&x.goles>0).sort((a,b)=>b.goles-a.goles||b.asistencias-a.asistencias),g=L[0];
-  const foto=g?g.jugador.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase():"";
+  const g=A.jugadores.filter(x=>x.jornada===u.j&&x.goles>0).sort((a,b)=>b.goles-a.goles||b.asistencias-a.asistencias)[0];
   const eq=u.casa?["Puff FC",corto(u.rival)]:[corto(u.rival),"Puff FC"],res=u.casa?[u.gf,u.gc]:[u.gc,u.gf];
-  return `<div class="arte${g?"":" sin"}">${g?`<img src="/riso/jugadores/${encodeURIComponent(foto)}.png" alt="${esc(g.jugador)}" onerror="this.parentNode.classList.add('sin');this.remove()">`:""}
-    <span class="quien">${esc(eq[0])} - ${esc(eq[1])}</span><span class="res">${res[0]}-${res[1]}</span>${g?`<span class="sello-g">${esc(g.jugador)}<small>${g.goles} ${plural(g.goles,"gol","goles")}</small></span>`:""}</div>`;
+  return `<div class="arte"><span class="quien">${esc(eq[0])} - ${esc(eq[1])}</span><span class="res">${res[0]}-${res[1]}</span>${g?`<span class="sello-g">${esc(g.jugador)}<small>${g.goles} ${plural(g.goles,"gol","goles")}</small></span>`:""}</div>`;
 }
 function vPortada(){
   const T=titularPuff();const N=noticiasLiga();
@@ -2849,6 +2846,6 @@ if(location.hash==="#campeon")location.replace("./?fin=campeon");
 })();
 </script>
 
-<script src="/riso/riso.js?v=20261222d"></script>
+<script src="/riso/riso.js?v=20261222e"></script>
 </body>
 </html>
