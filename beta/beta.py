@@ -20,7 +20,7 @@ REAL, BETA = RAIZ / "index.html", RAIZ / "beta" / "index.html"
 
 BLOQUE = """<!--BETA base={base}-->
 <meta name="robots" content="noindex">
-<style>#beta-franja{position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#e8590c;color:#fff;font:600 12px/1 system-ui,sans-serif;text-align:center;padding:6px 0 calc(6px + env(safe-area-inset-bottom));letter-spacing:.04em;pointer-events:none}</style>
+<style>#beta-franja{position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#e8590c;color:#fff;font:600 12px/1 system-ui,sans-serif;text-align:center;padding:6px 0 calc(6px + env(safe-area-inset-bottom));letter-spacing:.04em;pointer-events:none}@media (max-width:860px){.tabbar{transform:translateY(-24px)}}</style>
 <script>
 window.PUFF_BETA=true;
 /* Memoria del móvil aparte: lo que hagas aquí no toca la app real */

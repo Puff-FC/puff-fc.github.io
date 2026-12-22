@@ -1,0 +1,344 @@
+/* Estilo riso del Diario Puff (22/12/2026): la imprenta de los cromos llevada a la app. Guía en riso/LEEME.md.
+   Se carga encima de los estilos de index.html y todo cuelga de html.riso: sin esa clase, la app se ve como antes. */
+@font-face{font-family:"Puff Fundida";src:url(puff-fundida.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Puff Black";src:url(archivo-black.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Puff Texto";src:url(archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Puff Maquina";src:url(courier-prime.woff2) format("woff2");font-weight:400 700;font-display:swap}
+/* Las animaciones de los sobres piden Oswald: aquí es Archivo Black encogida para que quepa igual */
+@font-face{font-family:"Oswald";src:url(archivo-black.woff2) format("woff2");font-weight:600;size-adjust:72%}
+@font-face{font-family:"Oswald";src:url(archivo-black.woff2) format("woff2");font-weight:700;size-adjust:72%}
+html.riso{--azul:#2f66c4;--azul-osc:#2350a0;--marino:#1b2a6b;--arena:#e3b26a;--rojo:#c8202f;--tinta:#121214;--crema:#f0ebdf;--hoja:#f8f5ec;--papel:#f8f5ec;--fondo:#f0ebdf;--gris:#5c594f;--linea:rgba(18,18,20,.2);--gana:var(--azul);--pierde:var(--tinta);
+--f-titular:"Puff Black","Arial Black",Arial,sans-serif;--f-texto:"Puff Texto",Arial,sans-serif;--f-maq:"Puff Maquina","Courier New",monospace;--f-fundida:"Puff Fundida","Puff Black","Arial Black",sans-serif}
+html.riso,.riso body{background:var(--crema) url(papel.png) 0 0/240px;color:var(--tinta);font-family:var(--f-texto)}
+.riso a{color:var(--azul-osc);text-underline-offset:3px}
+.riso h1,.riso h2,.riso h3{font-family:var(--f-titular);font-weight:400;letter-spacing:-.02em;line-height:1.06}
+.riso h1.titular{font-size:clamp(29px,4.6vw,46px);font-weight:400;letter-spacing:-.03em;line-height:1.02}
+.riso h2{font-size:25px}.riso h3{font-size:18px}
+.riso b,.riso strong{font-weight:700}
+
+/* ---------- Cabecera: un cartel distinto en cada pestaña ---------- */
+.riso .cab{position:relative;overflow:hidden;background:var(--crema);border:0;border-bottom:3px solid var(--tinta);padding:0;min-height:calc(158px + env(safe-area-inset-top))}
+.riso .cab::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--tinta);z-index:3}
+.riso .cab>.wrap,.riso .franja{display:none}
+.riso .cartel{position:absolute;left:0;right:0;bottom:0;top:env(safe-area-inset-top);display:none;color:var(--tinta);overflow:hidden}
+.riso body[data-rz=portada] .cartel.portada,.riso body[data-rz=puff] .cartel.puff,.riso body[data-rz=jugadores] .cartel.jugadores,.riso body[data-rz=liga] .cartel.liga,.riso body[data-rz=rivales] .cartel.rivales{display:block}
+.riso .cartel .in{position:relative;max-width:1180px;height:100%;margin:0 auto;padding:0 16px;display:flex;align-items:center}
+.riso .cartel .m{position:absolute;top:11px;font:700 10px/1.25 var(--f-maq);letter-spacing:.07em;text-transform:uppercase;background:var(--crema);padding:4px 6px 2px;z-index:1;color:var(--tinta)}
+.riso .cartel .m.i{left:16px}.riso .cartel .m.d{right:16px;text-align:right}
+.riso .cartel .t{display:block;position:relative;white-space:nowrap;line-height:.9;margin-top:26px;letter-spacing:-.03em;text-transform:uppercase}
+.riso .cartel .t.con::after{content:attr(data-t);position:absolute;left:.025em;top:.02em;color:transparent;-webkit-text-stroke:2px var(--tinta)}
+.riso .cartel.portada{background:url(granulado.png) 30% 100%/560px auto}
+.riso .cartel.portada .t{font:italic 400 clamp(38px,13.4vw,120px)/.86 var(--f-titular);letter-spacing:-.05em}
+.riso .cartel.puff{background:url(papel.png) 0 0/240px}
+.riso .cartel.puff .fig{position:absolute;inset:0;background:url(pizarra.svg) 50% 50%/cover;-webkit-mask:radial-gradient(ellipse 46% 52% at 50% 58%,transparent 80%,#000 104%);mask:radial-gradient(ellipse 46% 52% at 50% 58%,transparent 80%,#000 104%)}
+.riso .cartel.puff .in{justify-content:center}
+.riso .cartel.puff .t{font:400 clamp(88px,27vw,170px)/.86 var(--f-fundida);color:var(--azul);z-index:1}
+.riso .cartel.jugadores{background:url(brochazos.png) 50% 46%/cover}
+.riso .cartel.jugadores .in{justify-content:center}
+.riso .cartel.jugadores .t{font:400 clamp(38px,12.2vw,112px)/.9 var(--f-fundida);color:var(--marino);-webkit-text-stroke:.17em var(--arena);paint-order:stroke fill;letter-spacing:-.01em;transform:rotate(-2.5deg)}
+.riso .cartel.liga{background:var(--azul) url(cancha.svg) 50% 58%/cover}
+.riso .cartel.liga .in{justify-content:center}
+.riso .cartel.liga .t{font:400 clamp(62px,19.5vw,140px)/.9 var(--f-fundida);color:var(--crema);text-shadow:.03em .03em 0 var(--azul)}
+.riso .cartel.rivales{background:var(--tinta) url(patron-crema.svg) 0 calc(100% + 39px)/122px auto;color:var(--crema)}
+.riso .cartel.rivales .fig{position:absolute;left:0;right:0;top:0;bottom:36px;background:var(--tinta)}
+.riso .cartel.rivales .t{font:italic 400 clamp(56px,17.4vw,130px)/.86 var(--f-titular);letter-spacing:-.05em;margin-top:-4px}
+@media (min-width:861px){.riso .cab{min-height:230px}.riso .cartel .m{font-size:12px;top:16px}.riso .cartel.portada{background-size:1400px auto}}
+
+/* ---------- Marcadores de la jornada y menús ---------- */
+.riso .ticker{background:var(--tinta)}
+.riso .ticker .wrap{gap:0;padding-top:0;padding-bottom:0;scrollbar-width:none}.riso .ticker .wrap::-webkit-scrollbar{display:none}
+.riso .tk{background:none;border-radius:0;border-left:1px solid rgba(240,235,223,.28);padding:9px 12px;font:700 12px/1.4 var(--f-maq);color:var(--crema)}
+.riso .tk.puff{background:var(--azul)}
+.riso .tk-lab{font:400 20px/1 var(--f-fundida);color:var(--crema);padding-right:12px}
+.riso nav.menu{background:var(--crema);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1.5px solid var(--tinta)}
+.riso nav.menu button{font:700 14px/1 var(--f-maq);text-transform:uppercase;letter-spacing:.05em;color:var(--tinta);padding:14px 18px;border:0}
+.riso nav.menu button:hover{background:var(--hoja)}
+.riso nav.menu button[aria-current="page"]{background:var(--azul);color:var(--crema)}
+.riso main{padding-top:20px}
+
+/* ---------- Hojas: las de Puff van con marco y esquinas de cromo; las de la liga, con un filete ---------- */
+.riso .grid,.riso .col-izq,.riso .col-der,.riso .portada{gap:26px}
+.riso .caja{background:none;border:0;border-top:3px solid var(--tinta);border-radius:0;box-shadow:none;padding:14px 0 0}
+.riso .caja.puff,.riso .caja.roja{background:var(--hoja);border:1.5px solid var(--tinta);box-shadow:none;border-radius:0;padding:30px 18px 26px;overflow:hidden;position:relative}
+.riso .caja.puff::before{content:"";position:absolute;inset:6px;height:auto;background:url(esq-no.svg) 0 0/13px no-repeat,url(esq-ne.svg) 100% 0/13px no-repeat,url(esq-so.svg) 0 100%/13px no-repeat,url(esq-se.svg) 100% 100%/13px no-repeat;pointer-events:none;z-index:1}
+.riso .caja.roja{padding:20px 18px 22px}
+.riso .sello{display:none}
+.riso .antetitulo{font:700 11.5px/1.35 var(--f-maq);letter-spacing:.07em;color:var(--azul-osc);margin-bottom:6px}
+.riso .caja.puff .antetitulo{display:block}
+.riso .nota{font-size:13px;color:var(--gris)}
+.riso .sec-tit{border:0;margin-bottom:12px}
+.riso .sec-tit h2,.riso details.desplegable>summary h2{font-size:25px;font-weight:400}
+.riso .sec-tit .nota{font:700 11px/1.2 var(--f-maq);text-transform:uppercase;letter-spacing:.05em}
+.riso .entradilla{color:var(--tinta);font-size:17px;line-height:1.45}
+.riso .clave{font-weight:600}
+
+/* Portada: el resultado es el cartel */
+.riso .caja.puff.o1{display:flex;flex-direction:column;padding-top:0}
+.riso .caja.puff.o1:has(.marcador)::before{background:url(esq-so.svg) 0 100%/13px no-repeat,url(esq-se.svg) 100% 100%/13px no-repeat}
+.riso .caja.puff.o1:not(:has(.marcador)){padding-top:30px}
+.riso .caja.o1 .marcador{order:-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;margin:0 -18px 20px;padding:20px 20px 18px;background:var(--azul) url(cancha.svg) 50% 50%/cover;border-bottom:1.5px solid var(--tinta);color:var(--crema)}
+.riso .caja.o1 .marcador .res{grid-column:1/-1;grid-row:1;justify-self:center;position:relative;background:none;padding:0;border-radius:0;font:400 clamp(104px,33vw,176px)/.98 var(--f-fundida);letter-spacing:-.045em;color:var(--crema);-webkit-text-stroke:7px var(--tinta);paint-order:stroke fill}
+.riso .caja.o1 .marcador .eq{grid-row:2;font:italic 400 clamp(17px,5vw,26px)/1 var(--f-titular);letter-spacing:-.03em;text-align:left;text-transform:uppercase;background:var(--tinta);padding:7px 10px 6px;justify-self:start;max-width:100%}
+.riso .caja.o1 .marcador .eq:last-child{justify-self:end;text-align:right}
+.riso .cronica.en-portada{border:0;margin-top:14px;padding:0}
+.riso .cronica p,.riso .noticia-extra p{font-size:17px;line-height:1.52}
+.riso .cronica.en-portada>p:first-child::first-letter{font:400 92px/.74 var(--f-fundida);float:left;color:var(--azul);padding:7px 9px 0 0}
+.riso .cita,.riso .cronica.en-portada .cita{margin:24px -18px 0;padding:26px 20px 22px;border:0;border-radius:0;background:url(granulado.png) 40% 50%/620px auto;border-block:1.5px solid var(--tinta)}
+.riso .cita p,.riso .cronica.en-portada .cita p,.riso .noticia-extra .cita p,.riso .cronica .cita p{display:inline;font:italic 400 21px/1.5 var(--f-titular);letter-spacing:-.025em;background:var(--crema);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:3px 8px 2px}
+.riso .cita footer{display:table;margin:14px 0 0;padding:5px 9px 4px;background:var(--tinta);color:var(--crema);font:700 11.5px/1.2 var(--f-maq);text-transform:uppercase;letter-spacing:.06em}
+.riso .asi-va{border-top:3px solid var(--tinta);margin-top:28px;padding-top:16px}
+.riso .caja.puff.o1>.cronica:has(.cita)+.asi-va{border-top:0;margin-top:8px}
+.riso .rc{border-top:1.5px solid var(--tinta)}
+.riso .rc .m{font-family:var(--f-titular);font-weight:400}
+.riso .rc .m b{background:var(--azul);color:var(--crema);border-radius:0;font-weight:400;font-family:var(--f-fundida);font-size:22px}
+
+/* Cifras */
+.riso .cifras{gap:18px 16px}
+.riso .cifra .v{font:400 44px/.92 var(--f-fundida);letter-spacing:-.03em;color:var(--azul)}
+.riso .cifra .l{font-size:13px;line-height:1.3;color:var(--tinta);margin-top:7px}
+.riso .cifra .d{font:700 11px/1.3 var(--f-maq);margin-top:4px}
+.riso .sube{color:var(--azul-osc)}.riso .baja{color:var(--tinta)}
+.riso .cifra .d.sube::before,.riso .cifra .d.baja::before{content:"";display:inline-block;width:8px;height:8px;margin-right:5px;border:1.5px solid currentColor}
+.riso .cifra .d.sube::before{background:currentColor}
+
+/* Pichichi, asistente y portero: tres carteles, tres tratamientos */
+.riso .g3.o4{gap:12px}
+.riso .g3.o4>.caja{padding:20px 18px 18px;display:flex;flex-direction:column}
+.riso .g3.o4>.caja h3{font-size:24px;letter-spacing:-.03em}
+.riso .g3.o4>.caja .nota{margin:10px 0 0}
+.riso .g3.o4>.caja:nth-child(1){background:var(--azul);color:var(--crema)}
+.riso .g3.o4>.caja:nth-child(1) h3{font-style:italic}
+.riso .g3.o4>.caja:nth-child(3){background:var(--tinta);color:var(--crema)}
+.riso .g3.o4>.caja:nth-child(3) h3{font-family:var(--f-fundida)}
+.riso .g3.o4>.caja:nth-child(odd)::before{display:none}
+.riso .g3.o4>.caja:nth-child(odd) :is(.antetitulo,.nota){color:inherit}
+
+/* Próximo partido: panel negro con la pizarra */
+.riso .col-der>.caja.puff{background:var(--tinta);color:var(--crema);padding:0 18px 24px;--gris:#bdb7a8;--linea:rgba(240,235,223,.28)}
+.riso .col-der>.caja.puff::before{position:relative;display:block;inset:auto;height:104px;margin:0 -18px 20px;background:var(--azul) url(pizarra.svg) 30% 50%/cover;border-bottom:1.5px solid var(--crema)}
+.riso .col-der>.caja.puff h2{font-size:32px;font-style:italic;letter-spacing:-.04em}
+.riso .col-der>.caja.puff .antetitulo{color:#8fb4f5}
+.riso .col-der>.caja.puff .btn{background:var(--crema);color:var(--tinta)}
+.riso .col-der>.caja.puff .btn.sec{background:none;color:var(--crema);box-shadow:inset 0 0 0 1.5px var(--crema)}
+.riso .datos dt{font:700 11px/1.3 var(--f-maq);letter-spacing:.05em}
+.riso .conviene{border-radius:0;background:var(--arena);border:1.5px solid var(--tinta);font-weight:600}
+.riso .aviso{border-radius:0;background:var(--arena);border:1.5px solid var(--tinta)}
+.riso .cal-caja{border-radius:0;background:var(--azul);color:var(--crema);border:1.5px solid var(--tinta);padding:18px;--gris:var(--crema)}
+.riso .cal-caja a:not(.btn){color:var(--crema)}
+.riso .noticia{border-color:var(--linea)}.riso .noticia p{color:var(--tinta)}
+
+/* Tablas y partidos */
+.riso table{font-size:14px}
+.riso th{font:700 11px/1.2 var(--f-maq);letter-spacing:.03em;color:var(--tinta);border-bottom:1.5px solid var(--tinta);padding:6px 5px}
+.riso td{padding:9px 5px;border-bottom:1px solid var(--linea)}
+.riso td b{font-weight:800}
+.riso tr.es-puff td{background:var(--azul);color:var(--crema);border-color:var(--azul)}
+.riso .tabla-wrap .chip,.riso .tabla-wrap .chip:hover{background:none;border:0;border-radius:0;color:inherit;padding:2px 0!important;font:600 14.5px/1.25 var(--f-texto);text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgba(18,18,20,.3)}
+.riso .tabla-wrap tr.es-puff .chip{font:400 15px/1.2 var(--f-titular);text-decoration:none}
+.riso .tabla-wrap .chip[aria-pressed="true"]{font-weight:800;color:var(--azul-osc)}
+.riso .pos{font:400 14px/1 var(--f-titular);text-align:right}
+.riso .zona{width:8px;height:8px;margin-right:6px;border:1.5px solid var(--tinta)}
+.riso .zona.top{background:var(--azul)}
+.riso tr.es-puff .zona{background:var(--crema);border-color:var(--crema)}
+.riso table.rank tr.lider td{font-weight:800}
+.riso table.rank tr.lider .chip{font:400 17px/1.2 var(--f-titular);letter-spacing:-.02em;text-decoration:none}
+.riso #tabla-jug th:first-child,.riso #tabla-jug td:first-child{background:var(--hoja)}
+.riso .f{border-radius:0;font:400 11px/1 var(--f-titular)}
+.riso .f.V{background:var(--azul);color:var(--crema)}
+.riso .f.E{background:var(--hoja);color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--tinta)}
+.riso .f.D{background:var(--tinta);color:var(--crema)}
+.riso .col-der>.caja.puff .f.D{box-shadow:inset 0 0 0 1.5px var(--crema)}
+.riso .pt{padding:9px 0;border-color:var(--linea)}
+.riso .pt .j{font:700 12px/1 var(--f-maq)}
+.riso .pt .sc{font-weight:800}
+.riso .pt[style*="e8f0fb"]{background:var(--azul)!important;color:var(--crema);margin:0 -8px;padding:9px 8px;--gris:var(--crema)}
+.riso .barra{border-radius:0;background:var(--linea)}
+.riso [stroke="#0b4fae"]{stroke:var(--azul)}.riso [fill="#0b4fae"]{fill:var(--azul)}.riso [fill="#141414"]{fill:var(--tinta)}.riso [stroke="#e2e2e4"]{stroke:rgba(18,18,20,.22)}.riso [stroke="#9a9a9f"]{stroke:#7b776b}
+.riso svg.graf text{font:700 12px var(--f-maq);fill:var(--tinta)}
+
+/* Botones y selectores: óvalos como el sello de los cromos, cuadros como la pizarra */
+.riso .btn{border-radius:0;background:var(--azul);color:var(--crema);font:700 13px/1.1 var(--f-maq);text-transform:uppercase;letter-spacing:.05em;padding:14px 18px}
+.riso .btn.sec{background:var(--tinta)}.riso .btn:hover{background:var(--marino)}
+.riso .cal-caja .btn{background:var(--crema);color:var(--tinta)}
+.riso .chip,.riso .chip:hover{background:none;border:1.5px solid var(--tinta);border-radius:50%;padding:9px 17px 8px;font:700 12.5px/1.15 var(--f-maq);color:var(--tinta);transition:none}
+.riso .chip:hover{background:var(--hoja)}
+.riso .chip[aria-pressed="true"]{background:var(--azul);color:var(--crema);box-shadow:inset 0 0 0 2px var(--azul),inset 0 0 0 3px var(--crema)}
+.riso .chips{gap:8px}
+.riso .chip[data-jornada]{border-radius:0;min-width:36px;min-height:36px;padding:0!important;font:400 14px/1 var(--f-titular)}
+.riso .chip[data-jornada][aria-pressed="true"]{box-shadow:none}
+.riso .chip[data-ir]{border:0;border-radius:0;padding:4px 0;text-decoration:underline;text-underline-offset:4px;text-transform:uppercase}
+.riso .portadas .nota{font:700 11.5px/1 var(--f-maq);text-transform:uppercase}
+
+/* Jugadores */
+.riso .album.casillas{gap:8px}
+.riso .casilla{border-radius:0;background:none;box-shadow:inset 0 0 0 1.5px var(--tinta)}
+.riso .casilla .cas-num{font:400 30px/.95 var(--f-fundida);letter-spacing:-.03em;color:var(--tinta)}
+.riso .casilla .cas-n{font:700 11.5px/1.2 var(--f-maq);margin-top:3px}
+.riso .casilla.sel{background:var(--azul);color:var(--crema);box-shadow:none}.riso .casilla.sel .cas-num{color:var(--crema)}
+.riso .sin-cromo-ficha .ficha-top,.riso .ficha-top{align-items:start}
+.riso .ficha-top h2{font:400 clamp(50px,16vw,76px)/.9 var(--f-fundida);letter-spacing:-.045em;margin-left:-3px}
+.riso .ficha-top h2 .insignias{font-size:21px;letter-spacing:0;display:inline-block;vertical-align:middle}
+.riso .ficha-top .nota,.riso .ficha-top .antetitulo{display:none}
+.riso .sello-j{display:inline-flex;align-items:center;gap:10px;margin:12px 0 4px;padding:9px 24px 8px;border:2.5px solid var(--azul);border-radius:50%;box-shadow:inset 0 0 0 3px var(--hoja),inset 0 0 0 4px var(--azul);color:var(--azul);transform:rotate(-5deg);font:700 12px/1 var(--f-maq);text-transform:uppercase;letter-spacing:.1em}
+.riso .sello-j b{font:400 27px/1 var(--f-titular);letter-spacing:-.02em;padding-right:10px;border-right:1.5px solid var(--azul)}
+.riso #visor{background:rgba(18,18,20,.94);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+.riso footer{font:700 11px/1.5 var(--f-maq);color:var(--gris)}
+.riso .cita footer{padding-bottom:4px}
+
+@media (max-width:860px){
+.riso .cab{background:var(--crema);padding:0}
+.riso .caja{padding:14px 0 0}.riso .caja.puff{padding:30px 18px 26px}.riso .caja.roja{padding:20px 18px 22px}
+.riso .portadas{margin-bottom:18px}
+.riso .tabbar{background:var(--tinta);-webkit-backdrop-filter:none;backdrop-filter:none;border:0}
+.riso .tabbar button{font:700 10px/1 var(--f-maq);letter-spacing:.01em;color:#c9c3b4;gap:5px}
+.riso .tabbar svg{stroke-width:1.7;stroke-linecap:square;stroke-linejoin:miter}
+.riso .tabbar button[aria-current="page"]{background:var(--azul);color:var(--crema)}
+.riso .tabbar button[aria-current="page"]::before{display:none}
+.riso .instalar{border-radius:0;border:1.5px solid var(--tinta);background:var(--hoja);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.riso .instalar b{font:400 16px/1.2 var(--f-titular)}
+}
+@media (max-width:520px){.riso .caja.o1 .marcador .res{padding:0}}
+
+/* ---------- Previa ---------- */
+.riso #pv{background:var(--crema) url(papel.png) 0 0/240px;color:var(--tinta)}
+.riso .pv-cab{background:var(--azul) url(cancha.svg) 50% 60%/cover;border-bottom:3px solid var(--tinta);color:var(--crema)}
+.riso .pv-cab::before{display:none}
+.riso .pv-cab-top span{font:700 11.5px/1.2 var(--f-maq);text-transform:uppercase;opacity:1}
+.riso .pv-x{border-radius:0;background:var(--tinta);color:var(--crema)}
+.riso .pv-eq b{display:inline-block;font:italic 400 clamp(11px,3.35vw,22px)/1 var(--f-titular);background:var(--tinta);padding:8px 7px 7px;letter-spacing:-.03em;text-transform:uppercase}
+.riso .pv-eq small,.riso .pv-cuando{opacity:1;font-weight:600}
+.riso .pv-eq small{display:table;margin:6px auto 0;background:var(--azul);padding:0 4px}
+.riso .pv-cuando{display:table;background:var(--azul);padding:0 8px}
+.riso .pv-duelo{gap:5px}
+.riso .pv-forma>div{grid-template-columns:96px minmax(0,1fr)}
+.riso .pv-vs{font:400 38px/1 var(--f-fundida);opacity:1;-webkit-text-stroke:4px var(--tinta);paint-order:stroke fill}
+.riso .pv-cuenta{border-radius:0;background:var(--crema);color:var(--tinta);font:700 12px/1.2 var(--f-maq)}
+.riso .pv-box{background:var(--hoja);border:1.5px solid var(--tinta);border-radius:0;box-shadow:none;padding:18px 16px}
+.riso .pv-box>.k,.riso .pv-sep,.riso .pv-mini-k{font:700 11.5px/1.3 var(--f-maq);text-transform:uppercase;letter-spacing:.05em;color:var(--azul-osc)}
+.riso .pv-mini-k{color:var(--gris)}
+.riso .pv-box h3{font-weight:400;font-size:21px}
+.riso .pv-barra,.riso .pv-mini .pv-barra{border-radius:0;border:1.5px solid var(--tinta);font:400 14px/1 var(--f-titular)}
+.riso .pv-barra .v{background:var(--azul);color:var(--crema)}.riso .pv-barra .e{background:var(--hoja);color:var(--tinta)}.riso .pv-barra .d{background:var(--tinta);color:var(--crema)}
+.riso .col-der>.caja.puff .pv-barra{border-color:var(--crema)}
+.riso .pv-ley,.riso .pv-marc small,.riso .pv-nota,.riso .pv-fila .t,.riso .pv-nuestros small,.riso .pv-chip small{color:var(--gris)}
+.riso .pv-ley{font-weight:600}
+.riso .pv-marc div{border-radius:0;background:none;border:1.5px solid var(--tinta)}
+.riso .pv-marc b{font:400 26px/1 var(--f-fundida);color:var(--azul)}
+.riso .pv-box summary,.riso .pv-ci{color:var(--azul-osc)}.riso .pv-box details p{color:var(--tinta)}
+.riso .pv-fila .t b{font:400 16px/1 var(--f-titular);color:var(--tinta)}.riso .pv-fila .t b.mejor{color:var(--azul-osc)}.riso .pv-fila .t b.mejor.riv{color:var(--tinta)}
+.riso .pv-bs i,.riso .pv-bs i::after{border-radius:0}.riso .pv-bs i{height:9px;background:rgba(18,18,20,.13)}
+.riso .pv-bs i:first-child::after{background:var(--azul)}.riso .pv-bs i:last-child::after{background:var(--tinta)}
+
+/* ---------- Adviento: la misma imprenta, en rojo ---------- */
+.riso .adv-card,.riso .adv-card:first-child{background:var(--rojo);border:1.5px solid var(--tinta);border-radius:0;box-shadow:none;color:var(--crema);padding:60px 18px 18px;margin-bottom:20px}
+.riso .adv-card::after{display:none}
+.riso .adv-card .adv-luces{height:43px;opacity:1;background:url(patron-crema.svg) 0 0/138px auto;border-bottom:1.5px solid var(--tinta)}
+.riso .adv-card .k{font:700 11.5px/1.3 var(--f-maq);text-transform:uppercase;letter-spacing:.07em;opacity:1}
+.riso .adv-card h2{font-size:25px}.riso .adv-card p{opacity:1}
+.riso .adv-card .fila{flex-wrap:nowrap;align-items:flex-start}
+.riso .adv-card .num{font:400 78px/.9 var(--f-fundida);letter-spacing:-.05em}
+.riso .adv-estrella{fill:var(--arena);width:22px;height:22px;top:-12px;right:-6px}
+.riso .adv-btn,.riso .adv-btn.sec,.riso .adv-btn.azul{border-radius:0;font:700 13px/1.1 var(--f-maq);text-transform:uppercase;letter-spacing:.05em;background:var(--crema);color:var(--tinta)}
+.riso .adv-btn.azul{background:var(--rojo);color:var(--crema)}.riso .adv-btn.sec{background:none;box-shadow:inset 0 0 0 1.5px var(--tinta)}
+.riso .adv-x2,.riso .adv-card .adv-x2{background:var(--arena);border:1.5px solid var(--tinta);border-radius:0;box-shadow:none;color:var(--tinta)}
+.riso .adv-x2::after{display:none}
+.riso .adv-x2 b{font:400 46px/1 var(--f-fundida)}.riso .adv-card .adv-x2 b{font-size:30px}
+.riso .adv-x2 span{font:700 12.5px/1.3 var(--f-maq)}.riso .adv-card .adv-x2{margin-bottom:12px}
+.riso .adv-x2p{border-radius:0;background:var(--arena);border:1.5px solid var(--tinta);color:var(--tinta);font:400 13px/1.2 var(--f-titular)}
+.riso .adv-sheet{background:var(--crema) url(papel.png) 0 0/240px}
+.riso .adv-top{background:var(--rojo);-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--crema);border-bottom:1.5px solid var(--tinta)}
+.riso .adv-top b{font:400 19px/1 var(--f-titular)}
+.riso .adv-top .adv-luces{display:none}
+.riso .adv-x{border-radius:0;background:var(--tinta);color:var(--crema)}
+.riso .adv-box{background:var(--hoja);border:1.5px solid var(--tinta);border-radius:0;box-shadow:none}
+.riso .adv-box.adv-doble{box-shadow:inset 0 0 0 4px var(--arena)}
+.riso .adv-box h3{font-weight:400;font-size:22px}
+.riso .adv-box .k{font:700 11.5px/1.3 var(--f-maq);text-transform:uppercase;letter-spacing:.06em;color:var(--rojo)}
+.riso .adv-op{border-radius:0;background:none;border:1.5px solid var(--tinta);color:var(--tinta)}
+.riso .adv-op.ok{background:#f1d9a9;border:3px solid var(--tinta)}.riso .adv-op.mal{background:var(--rojo);color:var(--crema);border-color:var(--tinta)}
+.riso .adv-res{border-radius:0;background:none;border-left:5px solid var(--rojo)}
+.riso .adv-c{border-radius:0;font:400 18px/1 var(--f-fundida);background:none;color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--tinta)}
+.riso .adv-c.d24:not(.cerr){background:none}
+.riso .adv-c.cerr{background:none;color:#8b8677;box-shadow:inset 0 0 0 1.5px rgba(18,18,20,.25)}
+.riso .adv-c.ok,.riso .adv-leyenda i[style*="1f9d4c"],.riso .adv-leyenda i[style*="#1f9"]{background:var(--arena)!important;color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--tinta)}
+.riso .adv-c.mal,.riso .adv-leyenda i[style*="d64545"]{background:var(--rojo)!important;color:var(--crema);box-shadow:inset 0 0 0 1.5px var(--tinta)}
+.riso .adv-c.fuera{background:rgba(18,18,20,.14);color:var(--gris)}
+.riso .adv-c.hoy{box-shadow:inset 0 0 0 4px var(--rojo)}
+.riso .adv-c.hoy::after{background:var(--rojo)}
+.riso .adv-c.act{outline-color:var(--tinta)}
+.riso .adv-c.x2::before{border-radius:0;background:var(--tinta);color:var(--arena);font:400 9.5px/1 var(--f-titular);box-shadow:none}
+.riso .adv-leyenda i{border-radius:0}.riso .adv-leyenda i[style*="inset"]{box-shadow:inset 0 0 0 2.5px var(--rojo)!important}
+.riso .adv-nota,.riso .adv-leyenda{color:var(--gris)}
+.riso .adv-nombres button{border-radius:0;background:none!important;color:var(--tinta)!important;box-shadow:inset 0 0 0 1.5px var(--tinta);font:400 15px/1 var(--f-titular)}
+.riso .adv-sheet input{border-radius:0!important;border:1.5px solid var(--tinta)!important}
+.riso .adv-clas-tabla tr.yo td{background:var(--arena)}
+.riso .adv-tabla td{border-color:var(--linea)}
+.riso .adv-ciego .faltan{border-radius:0;background:var(--arena);color:var(--tinta)}
+.riso #adv-clas,.riso #ac-intro{background:var(--tinta);font-family:var(--f-texto)}
+.riso .ac-cab{border-radius:0;background:var(--rojo) url(patron-crema.svg) 0 50%/138px auto}
+.riso .ac-tit,.riso .ac-cont{border-radius:0}.riso .ac-tit{background:var(--tinta)}.riso .ac-tit b{font:400 16px/1.2 var(--f-titular)}.riso .ac-tit small,.riso .ac-men small,.riso .ac-fin p{color:var(--arena)}
+.riso .ac-cont{background:var(--crema);color:var(--tinta)}.riso .ac-cont b{font:400 24px/1.05 var(--f-fundida)}
+.riso .ac-x{border-radius:0;background:var(--tinta)}
+.riso .ac-tk{background:#232326;border-color:var(--rojo)}.riso .ac-men div{border-radius:0;background:#232326}
+.riso .ac-esc{border-radius:0}.riso .ac-btn{border-radius:0;background:var(--crema);color:var(--tinta);font:700 13px/1 var(--f-maq);text-transform:uppercase}
+.riso #ac-intro h2{font:400 34px/1 var(--f-fundida)}.riso #ac-intro p,.riso #ac-intro small{color:var(--crema)}
+.riso .ac-ultima{border-radius:0;background:var(--crema);color:var(--tinta)}
+.riso [data-adv]::after{border-radius:0!important;background:var(--tinta)!important;box-shadow:none!important;font:700 12px/1.3 var(--f-maq)!important}
+
+/* ---------- Álbum y sobres ---------- */
+.riso .album-entrada,.riso .po-entrada,.riso .po-entrada.espera,.riso .ap-entrada,.riso .tr-entrada{border-radius:0!important;box-shadow:none;border:1.5px solid var(--tinta);color:var(--crema);background:var(--azul)!important;margin-bottom:12px}
+.riso .po-entrada{background:var(--tinta)!important}
+.riso .po-entrada::after{display:none}
+.riso .tr-entrada{background:var(--rojo)!important}
+.riso .album-entrada b,.riso .po-entrada b,.riso .ap-entrada b,.riso .tr-entrada b{font:400 20px/1.1 var(--f-titular);letter-spacing:-.02em}
+.riso .album-entrada small,.riso .po-entrada small,.riso .ap-entrada small,.riso .tr-entrada small{font:600 13px/1.3 var(--f-texto);opacity:1!important;margin-top:4px}
+.riso .album-entrada .ae-flecha,.riso .po-entrada .pe-fl{opacity:1}
+.riso .album-entrada .ae-mini i,.riso .po-entrada .pe-mini{border-radius:0;box-shadow:none;background:repeating-linear-gradient(90deg,var(--azul) 0 4px,var(--tinta) 4px 8px);outline:1.5px solid var(--crema);outline-offset:-1px}
+.riso .album-entrada .ae-mini img{border-radius:1px;box-shadow:none;outline:1px solid var(--tinta)}
+.riso .po-beta button{border-radius:0;font:700 11.5px/1.3 var(--f-maq)}
+.riso #album{background:var(--crema) url(papel.png) 0 0/240px;color:var(--tinta);font-family:var(--f-texto)}
+.riso .al-cab{padding:6px 0 12px;border-bottom:3px solid var(--tinta)}
+.riso .al-cab h2{font:400 clamp(36px,11vw,60px)/.9 var(--f-fundida);letter-spacing:-.04em;color:var(--azul);text-transform:uppercase}
+.riso .al-x,.riso .ad-x,.riso .po-x,.riso .cp-x{border-radius:0;background:var(--tinta);color:var(--crema)}
+.riso .al-sec h3{font-size:21px;font-weight:400}.riso .al-sec h3 span{font:700 12px/1 var(--f-maq);opacity:1}
+.riso .al-funda,.riso .al-vacia .al-funda{border-radius:2px;box-shadow:none}
+.riso .al-funda{outline:1.5px solid var(--tinta)}
+.riso .al-vacia .al-funda{border:1.5px dashed var(--tinta);outline:0;background:none;font:400 40px/1 var(--f-fundida);opacity:.45}
+.riso .al-pie{font:700 10.5px/1.2 var(--f-maq);opacity:1}.riso .al-rar{color:var(--azul-osc)}
+.riso .al-nueva{border-radius:0;background:var(--rojo);color:var(--crema);box-shadow:none;font:400 9.5px/1 var(--f-titular)}
+.riso .al-nota{opacity:1;color:var(--gris)}
+.riso #album-det{background:rgba(18,18,20,.97);-webkit-backdrop-filter:none;backdrop-filter:none;font-family:var(--f-texto);color:var(--crema)}
+.riso .ad-info h3{font:400 30px/1 var(--f-fundida)}.riso .ad-info p{font:700 12px/1.3 var(--f-maq);opacity:1;margin-top:6px}.riso .ad-info .al-rar{color:#8fb4f5}
+.riso .ad-flecha,.riso .ad-barra .ad-girar{border-radius:0;background:none;box-shadow:inset 0 0 0 1.5px var(--crema);color:var(--crema)}
+.riso .ad-ver{border-radius:0;padding:0;background:none;box-shadow:inset 0 0 0 1.5px var(--crema);gap:0}
+.riso .ad-barra .ad-ver button{border-radius:0;font:700 12px/1 var(--f-maq);min-height:40px;opacity:1}.riso .ad-ver button.sel{background:var(--crema);color:var(--tinta)}
+.riso #po,.riso #ay,.riso #ap{background:var(--azul);font-family:var(--f-texto)}
+.riso #po::before{display:none}
+.riso #ay .y-cara,.riso #ay .y-sobre,.riso #ap .ap-album,.riso #ap .ap-c{outline:2px solid var(--crema)}
+.riso .po-pista,.riso .po-texto p,.riso .po-res>p,.riso .po-rc b,.riso #ay .y-txt small{opacity:1;color:var(--crema);font-weight:600}
+.riso #ay.t3 .y-txt small{opacity:1}
+.riso #ay .y-txt small b{border-radius:0;background:var(--tinta)}
+.riso #ay .y-osc,.riso #ap .ap-osc{background:var(--tinta)}
+.riso .po-tapa,.riso .po-cuerpo{background:repeating-linear-gradient(90deg,var(--azul) 0 9px,var(--tinta) 9px 18px)}
+.riso .po-tapa::before,.riso .po-cuerpo::before{opacity:.5}
+.riso .po-dorso{background:repeating-linear-gradient(90deg,var(--azul) 0 7px,var(--tinta) 7px 14px)}
+.riso .po-placa,.riso .po-dorso span,.riso #ay .y-placa,.riso #ay .y-splaca,.riso #ap .ap-placa{background:var(--crema);color:var(--tinta);border-color:var(--tinta)}
+.riso .po-placa b,.riso .po-dorso span,.riso #ay .y-placa b,.riso #ay .y-splaca b,.riso #ap .ap-placa b{font-family:var(--f-fundida)!important;letter-spacing:-.02em}
+.riso .po-placa b,.riso #ay .y-placa b,.riso #ay .y-splaca b,.riso #ap .ap-placa b{color:var(--azul)}
+.riso .po-dorso small,.riso .po-placa span,.riso #ay .y-placa span,.riso #ay .y-splaca span,.riso #ap .ap-placa span{font-family:var(--f-maq)!important;font-weight:700;letter-spacing:.12em}
+.riso #ay .y-cara,.riso #ap .ap-album,.riso #ap .ap-c,.riso #ay .y-sobre{background:repeating-linear-gradient(90deg,var(--azul) 0 calc(var(--W)*.075),var(--tinta) calc(var(--W)*.075) calc(var(--W)*.15))}
+.riso #ay .y-pag{background:var(--azul)}
+.riso #ay .y-ya small,.riso #ay .y-txt p,.riso #ap .ap-prox small,.riso #ap .ap-txt p{color:var(--crema);font-family:var(--f-maq)}
+.riso #ay .y-txt h2,.riso #ap .ap-txt h2{font-family:var(--f-fundida);letter-spacing:-.02em;font-weight:400}
+.riso .po-res h3,.riso .po-texto h3{font-family:var(--f-fundida);font-weight:400;letter-spacing:-.02em;text-shadow:none}
+.riso .po-ctrl button,.riso .po-botones button{border-radius:0;font:700 13px/1 var(--f-maq);text-transform:uppercase}
+.riso .po-ctrl .g,.riso .po-b2{background:var(--tinta);color:var(--crema);box-shadow:inset 0 0 0 1.5px var(--crema)}.riso .po-ctrl .s,.riso .po-b1{background:var(--crema);color:var(--tinta)}
+.riso .po-rc img{border-radius:1px;box-shadow:none}.riso .po-rc span,.riso .po-chip{border-radius:0;background:var(--rojo)}
+/* Anuncio del campeón: la escena de noche se queda; cambian las letras y los botones */
+.riso #adv-camp{font-family:var(--f-texto)}
+.riso .cp-k{font-family:var(--f-maq);font-weight:700;letter-spacing:.12em}
+.riso .cp-nom{font:400 clamp(46px,15vw,76px)/1 var(--f-fundida);letter-spacing:-.03em;background:none;color:var(--arena);filter:none}
+.riso .cp-bt button{border-radius:0;font:700 13px/1 var(--f-maq);text-transform:uppercase}
+.riso .cp-add{background:var(--arena);color:var(--tinta);box-shadow:none}.riso .cp-add.hecho{background:var(--azul)}
+.riso .cp-sec{background:none;box-shadow:inset 0 0 0 1.5px var(--crema)}
