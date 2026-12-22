@@ -321,7 +321,7 @@ tr.es-puff td{background:#eaf1fc}
   .caja{border-radius:16px;padding:16px}
 }
 </style>
-<link rel="stylesheet" href="/riso/riso.css?v=20261222e">
+<link rel="stylesheet" href="/riso/riso.css?v=20261222f">
 </head>
 <body>
 <header class="cab"><div class="wrap">
@@ -601,11 +601,13 @@ function recapHTML(){
    <div class="recap">${ms.map(m=>`<div class="rc"><div class="m"><span>${esc(corto(m.local))}</span><b>${m.goles_local}-${m.goles_visitante}</b><span>${esc(corto(m.visitante))}</span></div><p>${esc(frase(m))}</p></div>`).join("")}</div>
   </article>`;
 }
-/* La portada de la jornada: el resultado y el máximo goleador de Puff (si empatan a goles, quien más asistencias dio) */
+/* La portada de la jornada: el resultado, el máximo goleador y el máximo asistente de Puff.
+   Los empates a goles los decide quien más asistencias dio, y los empates a asistencias, quien más goles metió. */
 function artePartido(u){
-  const g=A.jugadores.filter(x=>x.jornada===u.j&&x.goles>0).sort((a,b)=>b.goles-a.goles||b.asistencias-a.asistencias)[0];
+  const mejor=(k,k2)=>A.jugadores.filter(x=>x.jornada===u.j&&x[k]>0).sort((a,b)=>b[k]-a[k]||b[k2]-a[k2])[0];
+  const pegatina=(x,k,uno,varios)=>x?`<span class="sello-g ${k}">${esc(x.jugador)}<small>${x[k]} ${plural(x[k],uno,varios)}</small></span>`:"";
   const eq=u.casa?["Puff FC",corto(u.rival)]:[corto(u.rival),"Puff FC"],res=u.casa?[u.gf,u.gc]:[u.gc,u.gf];
-  return `<div class="arte"><span class="quien">${esc(eq[0])} - ${esc(eq[1])}</span><span class="res">${res[0]}-${res[1]}</span>${g?`<span class="sello-g">${esc(g.jugador)}<small>${g.goles} ${plural(g.goles,"gol","goles")}</small></span>`:""}</div>`;
+  return `<div class="arte"><span class="quien">${esc(eq[0])} - ${esc(eq[1])}</span><span class="res">${res[0]}-${res[1]}</span><span class="sellos">${pegatina(mejor("goles","asistencias"),"goles","gol","goles")}${pegatina(mejor("asistencias","goles"),"asistencias","asistencia","asistencias")}</span></div>`;
 }
 function vPortada(){
   const T=titularPuff();const N=noticiasLiga();
@@ -2846,6 +2848,6 @@ if(location.hash==="#campeon")location.replace("./?fin=campeon");
 })();
 </script>
 
-<script src="/riso/riso.js?v=20261222e"></script>
+<script src="/riso/riso.js?v=20261222f"></script>
 </body>
 </html>

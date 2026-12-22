@@ -16,6 +16,7 @@ La línea de los cromos (papel, tinta azul y negra, granulado) llevada a la app,
 - **Papel y marco negro** en todas las cajas. Nada de cajas con fondo azul entero: se leen mal.
 - **El azul** marca lo pequeño: Puff en las tablas, lo seleccionado y los enlaces.
 - **Una sola cabecera para toda la app** ("Diario Puff"), baja, y debajo la línea de partidos. No cambia por pestaña.
+- **Pegatinas de la portada**: máximo goleador (azul) y máximo asistente (negro) de la jornada. Salen solas de los datos.
 - **Sin fotos de jugadores** en la portada ni en Jugadores: para eso está el álbum.
 - **Tintas**: azul `#2f66c4`, marino `#1b2a6b`, negro `#121214`, papel `#f0ebdf`, papel claro `#f7f3e8`, arena `#e3b26a`. El rojo `#c8202f` es del Adviento y de lo nuevo.
 - **Resultados**: victoria en verde, empate en ocre, derrota en rojo, siempre con su letra.
