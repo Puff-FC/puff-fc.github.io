@@ -1095,7 +1095,7 @@ function vistaPregunta(d){
   const [q,ops,ok,exp]=P[d-1],r=st.resp[d],hecha=r!==undefined,fuera=!hecha&&!puede(d),ver=hecha||fuera;
   return `<div class="adv-box${d>=22?" adv-doble":""}">${d>=22?`<span class="adv-x2p">⭐ x2 · Pregunta doble: vale 2 puntos</span>`:""}<p class="k">Casilla ${d} · ${d} de diciembre</p><h3>${esc(q)}</h3>${!ver&&PISTA[d]?`<p class="adv-nota" style="margin:-4px 0 10px">💡 ${esc(PISTA[d])}</p>`:""}
   ${ops.map((o,i)=>`<button class="adv-op${ver?(i===ok?" ok":(i===r?" mal":"")):""}" data-i="${i}"${ver?" disabled":""}>${esc(o)}</button>`).join("")}
-  ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>${d===st.dia&&sigTxt()?`<p class="adv-nota">Hasta mañana. ${sigTxt()}</p>`:""}${d===24?`<p class="adv-nota" id="adv-espera24">🏆 El campeón se anunciará cuando haya respondido todo el mundo.</p>`:""}`:(fuera?`<div class="adv-res"><b>Fuera de plazo. Era: ${esc(ops[ok])}</b>${esc(exp)}</div>`:(enRepesca(d)&&d!==st.real?`<p class="adv-nota">Pregunta de repesca, solo para ti. Tienes hasta el lunes 7 a las 8:00.</p>`:`<p class="adv-nota">Solo vale hoy: mañana a las 8:00 se cierra.</p>`))}</div>`;
+  ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>${d===st.dia&&sigTxt()?`<p class="adv-nota">Hasta mañana. ${sigTxt()}</p>`:""}${d===24?`<p class="adv-nota" id="adv-espera24">🏆 ${window.PUFF_TXT_GANADOR()}</p>`:""}`:(fuera?`<div class="adv-res"><b>Fuera de plazo. Era: ${esc(ops[ok])}</b>${esc(exp)}</div>`:(enRepesca(d)&&d!==st.real?`<p class="adv-nota">Pregunta de repesca, solo para ti. Tienes hasta el lunes 7 a las 8:00.</p>`:`<p class="adv-nota">Solo vale hoy: mañana a las 8:00 se cierra.</p>`))}</div>`;
 }
 function vistaCalendario(){
   let h=`<div class="adv-box"><p class="k">${esc(st.nombre||"")} · ${aciertos()} de ${respondidas()} acertadas</p><h3>Calendario</h3><div class="adv-grid">`;
@@ -1116,7 +1116,8 @@ function pintar(){
   if(!st.nombre){vistaNombre();return}
   if(actual&&oculta(actual))actual=null;
   cont.innerHTML=x2Banner(false)+(actual?vistaPregunta(actual):"")+vistaCalendario();
-  cont.querySelectorAll(".adv-op:not([disabled])").forEach(b=>b.onclick=()=>{st.resp[actual]=+b.dataset.i;if(!st.pend.includes(actual))st.pend.push(actual);guardar();pintar();ponerTarjeta();enviar();tapar();});
+  cont.querySelectorAll(".adv-op:not([disabled])").forEach(b=>b.onclick=()=>{st.resp[actual]=+b.dataset.i;if(!st.pend.includes(actual))st.pend.push(actual);guardar();pintar();ponerTarjeta();enviar();tapar();
+    if(actual===24)setTimeout(()=>window.PUFF_GRACIAS&&window.PUFF_GRACIAS(st.nombre),2500);}); // da tiempo a ver si ha acertado
   cont.querySelectorAll(".adv-c:not([disabled])").forEach(b=>b.onclick=()=>{actual=+b.dataset.d;pintar();sheet.scrollTo({top:0,behavior:"smooth"});});
 }
 let enviando=false;
@@ -1158,6 +1159,57 @@ const vp=document.getElementById("v-portada");
 const obs=new MutationObserver(()=>{if(!document.getElementById("adv-card"))ponerTarjeta()});
 if(SEG){vistaSeguimiento();sheet.classList.add("on");document.body.style.overflow="hidden";}
 if(vp&&on&&st.dia){obs.observe(vp,{childList:true});ponerTarjeta();enviar();setTimeout(etiquetar,4000);}
+})();
+</script>
+<!-- GRACIAS POR JUGAR (Pedro, 23/12/2026): al responder la casilla 24 salta a cada uno, con la hora a la que se sabrá el ganador y la cuenta atrás.
+     La hora es solo lo que se promete en pantalla: el campeón sale cuando Pedro lo diga (CAMPEON_LISTO, más abajo). -->
+<style>
+#gracias{--f-titular:"Puff Black","Arial Black",Arial,sans-serif;--f-texto:"Puff Texto",Arial,sans-serif;position:fixed;inset:0;z-index:94;display:none;overflow:hidden;background:#000;color:#fff;text-align:center;font-family:var(--f-texto);transition:background .6s;-webkit-user-select:none;user-select:none}
+#gracias.on{display:block}
+#gracias.fin{background:#121a3a}
+.gr-pan{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 22px;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.gr-pan.ver{opacity:1;visibility:visible;transition:opacity .35s .2s}
+#gracias p{margin:0;color:inherit;font-style:normal}
+#gracias .gr-k{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#e3b26a;margin-bottom:16px}
+#gracias .gr-g{font:normal 400 min(17.5vw,96px)/1 var(--f-titular);letter-spacing:-.03em;text-transform:uppercase;color:#e3b26a;white-space:nowrap}
+#gracias .gr-m{font:normal 400 26px/1.25 var(--f-titular);margin-top:12px;max-width:12em;overflow-wrap:anywhere}
+#gracias .gr-q{font:normal 400 min(12.5vw,64px)/1.05 var(--f-titular);letter-spacing:-.02em;max-width:7em;animation:gr-late 1s ease-in-out infinite}
+@keyframes gr-late{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.06)}24%{transform:scale(1.01)}30%{transform:scale(1.04)}}
+#gracias .gr-c{margin-top:30px;font:normal 400 min(11vw,54px)/1 var(--f-titular);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#gracias .gr-c span{display:inline-block;min-width:1.45em}
+#gracias .gr-x{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 30px);border:0;border-radius:0;background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #f0ebdf;min-height:44px;padding:12px 26px;font:700 13px/1 var(--f-texto);cursor:pointer}
+@media (prefers-reduced-motion:reduce){#gracias .gr-q{animation:none}}
+</style>
+<script>
+(()=>{
+const HORA_GANADOR=Date.UTC(2026,11,25,7); // 25/12 a las 8:00 (hora de Madrid)
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Solo beta: con ?fin=gracias o ?fin=espera es el 24 a las 12:00 */
+const SIM=window.PUFF_BETA?new URLSearchParams(location.search).get("fin"):"",DESF=SIM==="gracias"||SIM==="espera"?Date.UTC(2026,11,24,11)-Date.now():0;
+const ahora=()=>Date.now()+DESF,ABRE24=Date.UTC(2026,11,24,7);
+const diaM=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid"}).format(t);
+const horaM=new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",hour:"numeric",minute:"2-digit"}).format(HORA_GANADOR);
+const cuando=()=>diaM(ahora())===diaM(HORA_GANADOR)?"hoy":diaM(ahora()+864e5)===diaM(HORA_GANADOR)?"mañana":"el "+ +diaM(HORA_GANADOR).slice(8);
+/* Frase para el resto del Adviento (caja de la clasificación y nota de la casilla 24). La hora no se cuenta hasta que se abre la 24. */
+window.PUFF_TXT_GANADOR=()=>ahora()<ABRE24?"El ganador se sabrá al terminar el Adviento.":ahora()<HORA_GANADOR?`El ganador se sabrá ${cuando()} a las ${horaM}.`:"El ganador se anunciará muy pronto.";
+let el=null,tm=[],reloj=0,paso=0;
+function cerrar(){if(!el)return;el.classList.remove("on","fin");document.body.classList.remove("camp-abierto");tm.forEach(clearTimeout);tm=[];clearInterval(reloj)}
+function cuenta(){const s=Math.max(0,Math.floor((HORA_GANADOR-ahora())/1000)),c=el.querySelector(".gr-c"),d=n=>String(n).padStart(2,"0");
+  c.innerHTML=s?`<span>${d(Math.floor(s/3600))}</span>:<span>${d(Math.floor(s/60)%60)}</span>:<span>${d(s%60)}</span>`:""}
+function ir(n){paso=n;tm.forEach(clearTimeout);tm=[];
+  el.querySelectorAll(".gr-pan").forEach((p,i)=>p.classList.toggle("ver",i===n));
+  if(n===2){el.classList.add("fin");cuenta();reloj=setInterval(cuenta,1000);try{navigator.vibrate&&navigator.vibrate([30,40,90])}catch(e){}}
+  else tm.push(setTimeout(()=>ir(n+1),n?2600:3000))}
+window.PUFF_GRACIAS=nombre=>{
+  if(!el){el=document.createElement("div");el.id="gracias";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Gracias por jugar");document.body.appendChild(el);
+    el.onclick=e=>{if(e.target.closest(".gr-x"))cerrar();else if(paso<2)ir(paso+1)}}
+  clearInterval(reloj);const pasada=ahora()>=HORA_GANADOR,h=horaM.replace(":00","").replace(/^20$/,"8");
+  el.innerHTML=`<div class="gr-pan"><p class="gr-k">Adviento Puff 2026</p><p class="gr-g">Gracias</p><p class="gr-m">por jugar${nombre?", "+esc(nombre):""}</p></div>
+   <div class="gr-pan"><p class="gr-q">¿Quién ha ganado?</p></div>
+   <div class="gr-pan"><p class="gr-k">El ganador se sabrá</p><p class="gr-g">${pasada?"Pronto":cuando()}</p>${pasada?"":`<p class="gr-g">a las ${h}</p>`}<p class="gr-c" aria-hidden="true"></p><button class="gr-x">Cerrar</button></div>`;
+  el.classList.remove("fin");el.classList.add("on");document.body.classList.add("camp-abierto");void el.offsetWidth;ir(0)};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el&&el.classList.contains("on")){e.stopImmediatePropagation();cerrar()}},true);
+if(SIM==="gracias")setTimeout(()=>window.PUFF_GRACIAS("Pedro"),600);
 })();
 </script>
 <!-- CLASIFICACIÓN SEMANAL DEL ADVIENTO: en cada entrega (martes 8, 15, 22 y viernes 25 a las 8:00), la primera vez que se abre el calendario sale la carrera animada; después, tabla fija bajo el calendario -->
@@ -1463,7 +1515,7 @@ function final(){
   let si=0,sb=0;L.forEach((p,i)=>{let c=0,m=0;for(let s=1;s<=N;s++){c=p.ok[s]?c+1:0;m=Math.max(m,c)}if(m>sb){sb=m;si=i}});
   $("ac-m1").innerHTML=`<small>Mayor remontada</small><b>${esc(corto(L[bi].n))} <span style="color:#5DCAA5">▲${Math.max(0,bd)}</span></b>`;
   $("ac-m2").innerHTML=`<small>Mejor racha</small><b>${esc(corto(L[si].n))} · ${sb} seguidas</b>`;
-  $("ac-prox").innerHTML=ent.ultima?`<span class="ac-ultima">ÚLTIMA FOTO</span><br><br>Esta es la última foto de cómo vais: desde ahora la clasificación queda oculta y no vais a saber cómo van los demás. El campeón se anunciará cuando haya respondido todo el mundo.`:(sig?`Clasificación a ${ent.txt}. La próxima, el ${sig.txt} a las 8:00.`:"");
+  $("ac-prox").innerHTML=ent.ultima?`<span class="ac-ultima">ÚLTIMA FOTO</span><br><br>Esta es la última foto de cómo vais: desde ahora la clasificación queda oculta y no vais a saber cómo van los demás. ${window.PUFF_TXT_GANADOR()}`:(sig?`Clasificación a ${ent.txt}. La próxima, el ${sig.txt} a las 8:00.`:"");
   [2,1,0].forEach((k,n)=>tm.push(setTimeout(()=>{const c=pod.querySelector(`[data-k="${k}"]`);if(c)c.classList.add("ver")},500+n*550)));
   tm.push(setTimeout(()=>$("ac-men").classList.add("ver"),2300));
   tm.push(setTimeout(()=>$("ac-fin").classList.add("ver"),2900));
@@ -1506,24 +1558,24 @@ function campeon(){
   const top=o.slice(0,3).map(i=>({n:T.L[i].n,v:T.sc[N][i]}));const ok=T.L[o[0]].ok.filter(Boolean).length;return{n:top[0].n,v:top[0].v,ok,N,top};
 }
 function txtFaltan(){if(!FIN||FIN.t<D24)return"";
-  if(!FIN.faltan||FIN.t>=CIERRE)return"El campeón se anunciará muy pronto.";
+  if(!FIN.faltan||FIN.t>=CIERRE)return"";
   return FIN.faltan===1?"Falta 1 por responder la casilla 24.":`Faltan ${FIN.faltan} de ${FIN.part} por responder la casilla 24.`}
 function botonesBeta(){if(!BETA)return"";const u=q=>location.pathname+(q?"?fin="+q:"");
-  return `<p class="adv-nota" style="margin-top:12px"><b>Solo beta · probar el final:</b> <a href="${u("foto")}">lunes 21 (última foto)</a> · <a href="${u("espera")}">jueves 24 (esperando)</a> · <a href="${u("campeon")}">campeón</a>${SIM?` · <a href="${u("")}">volver a hoy</a>`:""}${SIM==="espera"&&!(FIN&&FIN.rev)?`<br><button class="adv-btn azul" id="adv-sim-todos" style="margin-top:8px">Simular que responden los que faltan</button>`:""}</p>`}
+  return `<p class="adv-nota" style="margin-top:12px"><b>Solo beta · probar el final:</b> <a href="${u("foto")}">lunes 21 (última foto)</a> · <a href="${u("espera")}">jueves 24 (esperando)</a> · <a href="${u("gracias")}">gracias por jugar</a> · <a href="${u("campeon")}">campeón</a>${SIM?` · <a href="${u("")}">volver a hoy</a>`:""}${SIM==="espera"&&!(FIN&&FIN.rev)?`<br><button class="adv-btn azul" id="adv-sim-todos" style="margin-top:8px">Simular que responden los que faltan</button>`:""}</p>`}
 function cajaCiego(){
   const f=txtFaltan();
   return `<div class="adv-box adv-ciego" id="adv-clas-box"><p class="k">Clasificación oculta${DEMO?" · datos de prueba":""}</p><div class="cand" aria-hidden="true">🔒</div><h3>Ya no se sabe cómo va nadie</h3>
-  <p class="adv-nota">La última foto fue con las casillas 1 a ${ENT[2].c}. ${f&&(!FIN.faltan||FIN.t>=CIERRE)?"":"El campeón se anunciará cuando haya respondido todo el mundo."}</p>
+  <p class="adv-nota">La última foto fue con las casillas 1 a ${ENT[2].c}. ${window.PUFF_TXT_GANADOR()}</p>
   ${ahoraF()>=Date.UTC(2026,11,22,7)?`<p class="adv-nota"><b>⭐ Las casillas 22, 23 y 24 valen doble: 2 puntos cada una.</b></p>`:""}
   ${f?`<span class="faltan">${f}</span>`:""}
   ${M&&M.L.length&&ent.ultima?`<button class="adv-btn azul" id="adv-clas-otra" style="margin-top:12px">📸 Ver la última foto otra vez</button>`:""}${botonesBeta()}</div>`;
 }
 /* Nota bajo la casilla 24 respondida */
 function espera24(){const e=document.getElementById("adv-espera24");if(!e)return;
-  e.textContent=FIN&&FIN.rev?"🏆 Ya se sabe quién es el campeón del Adviento.":FIN&&FIN.t>=D24&&(!FIN.faltan||FIN.t>=CIERRE)?"🏆 El Adviento ha terminado. "+txtFaltan():"🏆 El campeón se anunciará cuando haya respondido todo el mundo."+(txtFaltan()?" "+txtFaltan():"")}
+  e.textContent="🏆 "+(FIN&&FIN.rev?"Ya se sabe quién es el campeón del Adviento.":window.PUFF_TXT_GANADOR()+(txtFaltan()?" "+txtFaltan():""))}
 function comprobarCampeon(){
   if(!FIN||!FIN.rev)return;CAMP=campeon();if(!CAMP)return;
-  if(document.querySelector("#ap.on,#ay.on,#po.on,#pv.on")){setTimeout(comprobarCampeon,2000);return} // no pisar las presentaciones ni un sobre abierto
+  if(document.querySelector("#ap.on,#ay.on,#po.on,#pv.on,#gracias.on")){setTimeout(comprobarCampeon,2000);return} // no pisar las presentaciones ni un sobre abierto
   let v=null;try{v=localStorage.getItem(KCV)}catch(e){}
   if((v!==CAMP.n||SIM==="campeon")&&!document.getElementById("adv-camp")?.classList.contains("on"))anunciar();
 }
@@ -2024,7 +2076,7 @@ addEventListener("resize",()=>{if(activo)medir()});
 /* Al abrir: una vez por móvil, sin pisar la previa, el seguimiento ni el anuncio del campeón */
 function toca(){let v=false;try{v=localStorage.getItem(K)==="1"}catch(e){}
   if(v||["#previa","#seguimiento","#campeon"].includes(location.hash))return false;
-  if(document.querySelector("#pv.on,#po.on,#adv-camp.on"))return false;return true}
+  if(document.querySelector("#pv.on,#po.on,#adv-camp.on,#gracias.on"))return false;return true}
 function auto(){if(location.hash==="#album-pronto"){empezar();return}
   if(toca()){try{localStorage.setItem(K,"1")}catch(e){}empezar()}}
 setTimeout(auto,700);
@@ -2474,7 +2526,7 @@ function toca(){const n=Date.now();if(n<DESDE||n>HASTA||visto())return false;
 function auto(){
   if(location.hash==="#album-ya"){empezar();return}
   if(!toca())return;
-  if(document.querySelector("#ap.on,#pv.on,#adv-sheet.on,#adv-clas.on,#adv-camp.on")){setTimeout(auto,2000);return}
+  if(document.querySelector("#ap.on,#pv.on,#adv-sheet.on,#adv-clas.on,#adv-camp.on,#gracias.on")){setTimeout(auto,2000);return}
   try{localStorage.setItem(K,"1")}catch(e){}empezar()}
 setTimeout(auto,600);
 addEventListener("hashchange",()=>{if(location.hash==="#album-ya")empezar()});
@@ -2786,7 +2838,7 @@ document.addEventListener("keydown",e=>{if(!po.classList.contains("on"))return;i
 /* Al abrir la app: si hay sobre pendiente, sale el sobre (sin pisar el anuncio, la previa ni otras pantallas) */
 let intentos=0;
 function auto(){if(MARCO||(location.hash&&location.hash!=="#"))return;const E=C.estado();if(E.pendientes<=0)return;
-  if(document.querySelector("#ap.on,#ay.on,#pv.on,#album.on,#album-det.on,#adv-sheet.on,#adv-clas.on,#adv-camp.on")){if(++intentos<20)setTimeout(auto,2000);return}
+  if(document.querySelector("#ap.on,#ay.on,#pv.on,#album.on,#album-det.on,#adv-sheet.on,#adv-clas.on,#adv-camp.on,#gracias.on")){if(++intentos<20)setTimeout(auto,2000);return}
   empezar()}
 setTimeout(auto,1200);
 window.PUFF_SOBRE_ABRIR=empezar;
