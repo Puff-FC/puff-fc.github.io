@@ -1551,8 +1551,8 @@ function cerrarCamp(){if(!cpCap)return;cpCap.classList.remove("on","fin");docume
 /* Anuncio del campeón, "La imprenta" (Pedro, 23/12; sustituye al trineo): sobre azul marino liso pasan hojas cada vez más rápido, una se queda
    en el centro y el cromo se imprime tinta a tinta: rojo (solo la silueta), oro, una pausa y el negro, que descubre al ganador.
    Capas de cada cromo: mismo nombre con _rojo y _oro (campeon_x.jpg, campeon_x_rojo.jpg, campeon_x_oro.jpg).
-   VIDEO_CAMPEON: clip opcional de entrada que acaba en azul marino liso; si falta o falla, pasan las hojas. */
-const VIDEO_CAMPEON="",PAPEL=CR+"campeon_papel.jpg?v=20261223";
+   VIDEO_CAMPEON: clip de entrada (la máquina, hecha con Google Flow) que acaba a oscuras. Si falta, pasan las hojas; si falla, sale directamente la hoja. */
+const VIDEO_CAMPEON="campeon_entrada.mp4?v=20261223",PAPEL=CR+"campeon_papel.jpg?v=20261223";
 const capa=(u,c)=>u.replace(/\.(jpg|png|webp)/,"_"+c+".$1");
 function anunciar(){
   CAMP=CAMP||campeon();if(!CAMP)return;
