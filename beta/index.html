@@ -1254,7 +1254,7 @@ body.camp-abierto{overflow:hidden}
 .cp-pasa{position:absolute;left:0;top:0;width:var(--W);aspect-ratio:750/1050;background:#eee9de;z-index:2;opacity:0;will-change:transform}
 .cp-hoja{position:absolute;left:0;top:0;width:var(--W);aspect-ratio:750/1050;overflow:hidden;background:#eee9de;box-shadow:0 14px 34px rgba(0,0,0,.4);z-index:3;will-change:transform;opacity:0}
 .cp-hoja img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cp-hoja img:not(.papel){clip-path:inset(0 0 100% 0)}
+.cp-hoja img:not(.papel):not(.rev){clip-path:inset(0 0 100% 0)}
 .cp-rod{position:absolute;left:-2%;right:-2%;top:0;height:7%;opacity:0;background:#c8202f}
 .cp-flash{position:absolute;inset:0;z-index:6;background:#eee9de;opacity:0;pointer-events:none}
 .cp-abajo{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:7;padding:0 18px}
@@ -1549,10 +1549,10 @@ let cpCap=null,cpRaf=0,cpTm=[],cpSalto=false;
 function cerrarCamp(){if(!cpCap)return;cpCap.classList.remove("on","fin");document.body.classList.remove("camp-abierto");cancelAnimationFrame(cpRaf);cpTm.forEach(clearTimeout);cpTm=[];
   try{localStorage.setItem(KCV,CAMP.n)}catch(e){}}
 /* Anuncio del campeón, "La imprenta" (Pedro, 23/12; sustituye al trineo): sobre azul marino liso pasan hojas cada vez más rápido, una se queda
-   en el centro y el cromo se imprime tinta a tinta: rojo (solo la silueta), oro, una pausa y el negro, que descubre al ganador.
+   en el centro enseñando el reverso, se da la vuelta y el cromo se imprime tinta a tinta: rojo (solo la silueta), oro, una pausa y el negro, que descubre al ganador.
    Capas de cada cromo: mismo nombre con _rojo y _oro (campeon_x.jpg, campeon_x_rojo.jpg, campeon_x_oro.jpg).
    VIDEO_CAMPEON: clip de entrada (la máquina, hecha con Google Flow) que acaba a oscuras. Si falta, pasan las hojas; si falla, sale directamente la hoja. */
-const VIDEO_CAMPEON="campeon_entrada.mp4?v=20261223",PAPEL=CR+"campeon_papel.jpg?v=20261223";
+const VIDEO_CAMPEON="campeon_entrada.mp4?v=20261223b",PAPEL=CR+"campeon_papel.jpg?v=20261223";
 const capa=(u,c)=>u.replace(/\.(jpg|png|webp)/,"_"+c+".$1");
 function anunciar(){
   CAMP=CAMP||campeon();if(!CAMP)return;
@@ -1563,7 +1563,7 @@ function anunciar(){
   let ya=false;try{ya=(JSON.parse(localStorage.getItem("momentos")||"[]")||[]).some(m=>m.id===mom.id)}catch(e){}
   cpCap.innerHTML=`${VIDEO_CAMPEON?`<video class="cp-video" src="${esc(CR+VIDEO_CAMPEON)}" muted playsinline preload="auto" aria-hidden="true"></video>`:`<div class="cp-pasa"></div>`}
    <div class="cp-arriba"><p class="cp-k">Adviento Puff 2026${DEMO?" · datos de prueba":""}</p><p class="cp-es">El campeón del Adviento es<i>.</i><i>.</i><i>.</i></p></div>
-   ${img?`<div class="cp-hoja"><img class="papel" src="${esc(PAPEL)}" alt=""><img class="rojo" src="${esc(capa(img,"rojo"))}" alt=""><img class="oro" src="${esc(capa(img,"oro"))}" alt=""><img class="todo" src="${esc(img)}" alt="Cromo de campeón de ${esc(CAMP.n)}"><div class="cp-rod"></div></div>`:""}
+   ${img?`<div class="cp-hoja"><img class="papel" src="${esc(PAPEL)}" alt=""><img class="rojo" src="${esc(capa(img,"rojo"))}" alt=""><img class="oro" src="${esc(capa(img,"oro"))}" alt=""><img class="todo" src="${esc(img)}" alt="Cromo de campeón de ${esc(CAMP.n)}"><img class="rev" src="${esc(REV_CAMPEON)}" alt=""><div class="cp-rod"></div></div>`:""}
    <canvas aria-hidden="true"></canvas><div class="cp-flash"></div>
    <div class="cp-abajo"><h2 class="cp-nom">${esc(CAMP.n)}</h2><p class="cp-ac">${CAMP.v} puntos de ${MAXP(CAMP.N)} · ${CAMP.ok} de ${CAMP.N} preguntas acertadas</p>
    ${img&&BETA&&!CROMO_CAMPEON[CAMP.n]?`<p class="cp-nota cp-pod">Beta: cromo de prueba con la foto de Pedro</p>`:""}
@@ -1592,8 +1592,8 @@ function anunciar(){
   const hoja=q(".cp-hoja"),rod=q(".cp-rod"),pasa=q(".cp-pasa"),vid=q(".cp-video"),flash=q(".cp-flash");
   cpCap.style.setProperty("--W",CW+"px");
   const cv=q("canvas"),g=cv.getContext("2d");cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
-  /* La hoja llega, rojo, oro, pausa y negro */
-  const T_HOJA=2.7,T_ROJO=3.4,T_ORO=4.9,T_PAUSA=6.2,T_FIN=img?8.6:3.2;
+  /* La hoja llega enseñando el reverso, se da la vuelta (en blanco), rojo, oro, pausa y negro */
+  const T_HOJA=2.7,T_VUELTA=3.5,T_ROJO=4.3,T_ORO=5.7,T_PAUSA=7,T_FIN=img?9.4:3.2;
   const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),eIO=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,eOut3=x=>1-Math.pow(1-x,3);
   /* Hojas que pasan de largo: [inicio, duración], cada vez más seguidas */
   const PASAN=[[.3,.75],[1.05,.5],[1.5,.34],[1.8,.24],[2.02,.18],[2.18,.14],[2.3,.12]];
@@ -1624,6 +1624,8 @@ function anunciar(){
         pasa.style.opacity=y>-9999?1:0;if(y>-9999)pasa.style.transform=`translate(${cx-CW/2}px,${y}px)`}
       const[r,o,n]=[q(".rojo"),q(".oro"),q(".todo")],e=eOut3(cl((t-T_HOJA)/.4));
       let sc=1,tem=0;
+      const g1=cl((t-T_VUELTA)/.5),ry=g1<.5?90*2*g1*g1*2:-90*(1-g1)*(1-g1)*4; // media vuelta: se cambia de cara al ponerse de canto
+      q(".rev").style.visibility=g1<.5?"visible":"hidden";
       rod.style.opacity=0;
       const ent=pasada(r,t,T_ROJO,.85,false,"#c8202f")|pasada(o,t,T_ORO,.85,true,"#daba69");
       golpe(1,t,T_HOJA+.3);golpe(2,t,T_ROJO+.8);golpe(3,t,T_ORO+.8);
@@ -1631,7 +1633,7 @@ function anunciar(){
       if(t>=T_PAUSA&&t<T_FIN)sc=1+.05*eIO(cl((t-T_PAUSA)/(T_FIN-T_PAUSA)));
       if(t>=T_FIN){n.style.clipPath="none";sc=1+.09*(1-eOut3(cl((t-T_FIN)/.5)));tem=5*(1-cl((t-T_FIN)/.35))}
       hoja.style.opacity=t>=T_HOJA?1:0;
-      hoja.style.transform=`translate(${cx-CW/2+Math.sin(t*95)*tem}px,${cy-CH/2+(1-e)*(H-cy+CH/2+40)+Math.cos(t*80)*tem}px) scale(${sc})`;
+      hoja.style.transform=`translate(${cx-CW/2+Math.sin(t*95)*tem}px,${cy-CH/2+(1-e)*(H-cy+CH/2+40)+Math.cos(t*80)*tem}px) perspective(1100px) rotateY(${ry}deg) scale(${sc})`;
     }
     if(t>=T_FIN&&!acabado)fin();
     flash.style.opacity=t>=T_FIN?Math.max(0,.85*(1-(t-T_FIN)/.6)):0;
