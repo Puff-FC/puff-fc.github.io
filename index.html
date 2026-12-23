@@ -1173,12 +1173,13 @@ if(vp&&on&&st.dia){obs.observe(vp,{childList:true});ponerTarjeta();enviar();setT
 #gracias .gr-k{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#e3b26a;margin-bottom:16px}
 #gracias .gr-g{font:normal 400 min(17.5vw,96px)/1 var(--f-titular);letter-spacing:-.03em;text-transform:uppercase;color:#e3b26a;white-space:nowrap}
 #gracias .gr-m{font:normal 400 26px/1.25 var(--f-titular);margin-top:12px;max-width:12em;overflow-wrap:anywhere}
-#gracias .gr-q{font:normal 400 min(12.5vw,64px)/1.05 var(--f-titular);letter-spacing:-.02em;max-width:7em;animation:gr-late 1s ease-in-out infinite}
+#gracias .gr-n{font-size:min(12.4vw,68px)}
+#gracias .gr-8{font-size:min(20vw,110px);margin-top:4px;animation:gr-late 1s ease-in-out infinite}
 @keyframes gr-late{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.06)}24%{transform:scale(1.01)}30%{transform:scale(1.04)}}
 #gracias .gr-c{margin-top:30px;font:normal 400 min(11vw,54px)/1 var(--f-titular);font-variant-numeric:tabular-nums;letter-spacing:.01em}
 #gracias .gr-c span{display:inline-block;min-width:1.45em}
 #gracias .gr-x{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 30px);border:0;border-radius:0;background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #f0ebdf;min-height:44px;padding:12px 26px;font:700 13px/1 var(--f-texto);cursor:pointer}
-@media (prefers-reduced-motion:reduce){#gracias .gr-q{animation:none}}
+@media (prefers-reduced-motion:reduce){#gracias .gr-8{animation:none}}
 </style>
 <script>
 (()=>{
@@ -1187,28 +1188,24 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 /* Solo beta: con ?fin=gracias o ?fin=espera es el 24 a las 12:00 */
 const SIM=window.PUFF_BETA?new URLSearchParams(location.search).get("fin"):"",DESF=SIM==="gracias"||SIM==="espera"?Date.UTC(2026,11,24,11)-Date.now():0;
 const ahora=()=>Date.now()+DESF,ABRE24=Date.UTC(2026,11,24,7);
-const diaM=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid"}).format(t);
-const horaM=new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",hour:"numeric",minute:"2-digit"}).format(HORA_GANADOR);
-const cuando=()=>diaM(ahora())===diaM(HORA_GANADOR)?"hoy":diaM(ahora()+864e5)===diaM(HORA_GANADOR)?"mañana":"el "+ +diaM(HORA_GANADOR).slice(8);
 /* Frase para el resto del Adviento (caja de la clasificación y nota de la casilla 24). La hora no se cuenta hasta que se abre la 24. */
-window.PUFF_TXT_GANADOR=()=>ahora()<ABRE24?"El ganador se sabrá al terminar el Adviento.":ahora()<HORA_GANADOR?`El ganador se sabrá ${cuando()} a las ${horaM}.`:"El ganador se anunciará muy pronto.";
+window.PUFF_TXT_GANADOR=()=>ahora()<ABRE24?"El ganador se sabrá al terminar el Adviento.":ahora()<HORA_GANADOR?"Esta noche a las 8 anunciamos al ganador.":"El ganador se anunciará muy pronto.";
 let el=null,tm=[],reloj=0,paso=0;
 function cerrar(){if(!el)return;el.classList.remove("on","fin");document.body.classList.remove("camp-abierto");tm.forEach(clearTimeout);tm=[];clearInterval(reloj)}
 function cuenta(){const s=Math.max(0,Math.floor((HORA_GANADOR-ahora())/1000)),c=el.querySelector(".gr-c"),d=n=>String(n).padStart(2,"0");
   c.innerHTML=s?`<span>${d(Math.floor(s/3600))}</span>:<span>${d(Math.floor(s/60)%60)}</span>:<span>${d(s%60)}</span>`:"";
-  if(!s){clearInterval(reloj);const g=el.querySelectorAll(".gr-pan:last-child .gr-g");g[0].textContent="Pronto";if(g[1])g[1].remove()}} // pasada la hora y sin anunciar todavía
+  if(!s){clearInterval(reloj);const g=el.querySelectorAll(".gr-pan:last-child .gr-g");g[0].textContent="Muy pronto";if(g[1])g[1].remove()}} // pasada la hora y sin anunciar todavía
 function ir(n){paso=n;tm.forEach(clearTimeout);tm=[];
   el.querySelectorAll(".gr-pan").forEach((p,i)=>p.classList.toggle("ver",i===n));
-  if(n===2){el.classList.add("fin");cuenta();reloj=setInterval(cuenta,1000);try{navigator.vibrate&&navigator.vibrate([30,40,90])}catch(e){}}
-  else tm.push(setTimeout(()=>ir(n+1),n?2600:3000))}
+  if(n===1){el.classList.add("fin");cuenta();reloj=setInterval(cuenta,1000);try{navigator.vibrate&&navigator.vibrate([30,40,90])}catch(e){}}
+  else tm.push(setTimeout(()=>ir(1),2600))}
 window.PUFF_GRACIAS=nombre=>{
   if(window.PUFF_CAMPEON_YA)return; // ya se ha anunciado
   if(!el){el=document.createElement("div");el.id="gracias";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Gracias por jugar");document.body.appendChild(el);
-    el.onclick=e=>{if(e.target.closest(".gr-x"))cerrar();else if(paso<2)ir(paso+1)}}
-  clearInterval(reloj);const pasada=ahora()>=HORA_GANADOR,h=horaM.replace(":00","").replace(/^20$/,"8");
+    el.onclick=e=>{if(e.target.closest(".gr-x"))cerrar();else if(paso<1)ir(1)}}
+  clearInterval(reloj);const pasada=ahora()>=HORA_GANADOR;
   el.innerHTML=`<div class="gr-pan"><p class="gr-k">Adviento Puff 2026</p><p class="gr-g">Gracias</p><p class="gr-m">por jugar${nombre?", "+esc(nombre):""}</p></div>
-   <div class="gr-pan"><p class="gr-q">¿Quién ha ganado?</p></div>
-   <div class="gr-pan"><p class="gr-k">El ganador se sabrá</p><p class="gr-g">${pasada?"Pronto":cuando()}</p>${pasada?"":`<p class="gr-g">a las ${h}</p>`}<p class="gr-c" aria-hidden="true"></p><button class="gr-x">Cerrar</button></div>`;
+   <div class="gr-pan"><p class="gr-g gr-n">${pasada?"Muy pronto":"Esta noche"}</p>${pasada?"":`<p class="gr-g gr-8">a las 8</p>`}<p class="gr-m">anunciamos al ganador</p><p class="gr-c" aria-hidden="true"></p><button class="gr-x">Cerrar</button></div>`;
   el.classList.remove("fin");el.classList.add("on");document.body.classList.add("camp-abierto");void el.offsetWidth;ir(0)};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el&&el.classList.contains("on")){e.stopImmediatePropagation();cerrar()}},true);
 if(SIM==="gracias")setTimeout(()=>window.PUFF_GRACIAS("Pedro"),600);
