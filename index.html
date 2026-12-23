@@ -1182,7 +1182,7 @@ if(vp&&on&&st.dia){obs.observe(vp,{childList:true});ponerTarjeta();enviar();setT
 </style>
 <script>
 (()=>{
-const HORA_GANADOR=Date.UTC(2026,11,25,7); // 25/12 a las 8:00 (hora de Madrid)
+const HORA_GANADOR=Date.UTC(2026,11,24,19); // 24/12 a las 20:00 (hora de Madrid)
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* Solo beta: con ?fin=gracias o ?fin=espera es el 24 a las 12:00 */
 const SIM=window.PUFF_BETA?new URLSearchParams(location.search).get("fin"):"",DESF=SIM==="gracias"||SIM==="espera"?Date.UTC(2026,11,24,11)-Date.now():0;
@@ -1195,12 +1195,14 @@ window.PUFF_TXT_GANADOR=()=>ahora()<ABRE24?"El ganador se sabrá al terminar el 
 let el=null,tm=[],reloj=0,paso=0;
 function cerrar(){if(!el)return;el.classList.remove("on","fin");document.body.classList.remove("camp-abierto");tm.forEach(clearTimeout);tm=[];clearInterval(reloj)}
 function cuenta(){const s=Math.max(0,Math.floor((HORA_GANADOR-ahora())/1000)),c=el.querySelector(".gr-c"),d=n=>String(n).padStart(2,"0");
-  c.innerHTML=s?`<span>${d(Math.floor(s/3600))}</span>:<span>${d(Math.floor(s/60)%60)}</span>:<span>${d(s%60)}</span>`:""}
+  c.innerHTML=s?`<span>${d(Math.floor(s/3600))}</span>:<span>${d(Math.floor(s/60)%60)}</span>:<span>${d(s%60)}</span>`:"";
+  if(!s){clearInterval(reloj);const g=el.querySelectorAll(".gr-pan:last-child .gr-g");g[0].textContent="Pronto";if(g[1])g[1].remove()}} // pasada la hora y sin anunciar todavía
 function ir(n){paso=n;tm.forEach(clearTimeout);tm=[];
   el.querySelectorAll(".gr-pan").forEach((p,i)=>p.classList.toggle("ver",i===n));
   if(n===2){el.classList.add("fin");cuenta();reloj=setInterval(cuenta,1000);try{navigator.vibrate&&navigator.vibrate([30,40,90])}catch(e){}}
   else tm.push(setTimeout(()=>ir(n+1),n?2600:3000))}
 window.PUFF_GRACIAS=nombre=>{
+  if(window.PUFF_CAMPEON_YA)return; // ya se ha anunciado
   if(!el){el=document.createElement("div");el.id="gracias";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Gracias por jugar");document.body.appendChild(el);
     el.onclick=e=>{if(e.target.closest(".gr-x"))cerrar();else if(paso<2)ir(paso+1)}}
   clearInterval(reloj);const pasada=ahora()>=HORA_GANADOR,h=horaM.replace(":00","").replace(/^20$/,"8");
@@ -1550,7 +1552,8 @@ function estadoFin(filas){
   const part=[...new Set(filas.filter(f=>jug(f.nombre)).map(f=>f.nombre))];
   const han=new Set(filas.filter(f=>+f.casilla===24).map(f=>f.nombre));
   const faltan=t>=D24?part.filter(n=>!han.has(n)).length:part.length;
-  const rev=part.length>0&&(t>=CIERRE||(t>=D24&&faltan===0))&&(CAMPEON_LISTO||!!SIM);
+  const rev=part.length>0&&t>=D24&&(CAMPEON_LISTO||(!!SIM&&(t>=CIERRE||faltan===0))); // cuando Pedro lo suelta sale para todos, aunque falte alguien por responder
+  if(rev)window.PUFF_CAMPEON_YA=true;
   return{part:part.length,faltan,rev,t};
 }
 function campeon(){
