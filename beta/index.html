@@ -1268,6 +1268,8 @@ body.camp-abierto{overflow:hidden}
 .cp-add{background:linear-gradient(180deg,#f3d77c,#d9b04a);color:#2a1e00;box-shadow:0 6px 20px rgba(233,199,104,.35)}
 .cp-add.hecho{background:#1f9d4c;color:#fff;box-shadow:none}
 .cp-sec{background:rgba(255,255,255,.12);color:#fff}
+.cp-ver{margin:0 0 8px;font-size:12px}
+#adv-camp.fin .cp-hoja{cursor:pointer}
 .cp-nota{font-size:12px;color:rgba(255,255,255,.6);margin:4px 0 0}
 .cp-pista{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:7;font-size:12px;opacity:.5}
 #adv-camp.fin .cp-pista{display:none}
@@ -1565,7 +1567,7 @@ function anunciar(){
    <div class="cp-arriba"><p class="cp-k">Adviento Puff 2026${DEMO?" · datos de prueba":""}</p><p class="cp-es">El campeón del Adviento es<i>.</i><i>.</i><i>.</i></p></div>
    ${img?`<div class="cp-hoja"><img class="papel" src="${esc(PAPEL)}" alt=""><img class="rojo" src="${esc(capa(img,"rojo"))}" alt=""><img class="oro" src="${esc(capa(img,"oro"))}" alt=""><img class="todo" src="${esc(img)}" alt="Cromo de campeón de ${esc(CAMP.n)}"><img class="rev" src="${esc(REV_CAMPEON)}" alt=""><div class="cp-rod"></div></div>`:""}
    <canvas aria-hidden="true"></canvas><div class="cp-flash"></div>
-   <div class="cp-abajo"><h2 class="cp-nom">${esc(CAMP.n)}</h2><p class="cp-ac">${CAMP.v} puntos de ${MAXP(CAMP.N)} · ${CAMP.ok} de ${CAMP.N} preguntas acertadas</p>
+   <div class="cp-abajo">${img?`<p class="cp-pod cp-ver">Toca el cromo para verlo en grande</p>`:""}<h2 class="cp-nom">${esc(CAMP.n)}</h2><p class="cp-ac">${CAMP.v} puntos de ${MAXP(CAMP.N)} · ${CAMP.ok} de ${CAMP.N} preguntas acertadas</p>
    ${img&&BETA&&!CROMO_CAMPEON[CAMP.n]?`<p class="cp-nota cp-pod">Beta: cromo de prueba con la foto de Pedro</p>`:""}
    ${pod?`<p class="cp-pod">${pod}</p>`:""}
    <div class="cp-bt">${img?`<button class="cp-add${ya?" hecho":""}">${ya?"✓ En tus Momentos · ver álbum":"＋ Añadir a mis Momentos"}</button>`:""}<button class="cp-sec">Ver la clasificación final</button></div></div>
@@ -1580,7 +1582,10 @@ function anunciar(){
     if(!m.some(x=>x.id===mom.id))m.push(mom);try{localStorage.setItem("momentos",JSON.stringify(m))}catch(e){}
     if(window.PUFF_ALBUM_MOMENTOS)window.PUFF_ALBUM_MOMENTOS();if(window.PUFF_ALBUM_REPINTA)window.PUFF_ALBUM_REPINTA();
     add.classList.add("hecho");add.textContent="✓ En tus Momentos · ver álbum"};
-  cpCap.onclick=e=>{if(!e.target.closest("button"))cpSalto=true};
+  /* Al acabar, el cromo se abre en el visor del álbum: grande, se inclina con el dedo y se gira al tocarlo */
+  const grande=()=>window.PUFF_VER_CARTA&&window.PUFF_VER_CARTA({id:mom.id,tipo:"momento",nombre:mom.nombre,sub:mom.sub,img:mom.img,rev:mom.rev,rareza:mom.rareza});
+  cpCap.onclick=e=>{if(e.target.closest("button"))return;if(cpCap.classList.contains("fin")){if(e.target.closest(".cp-hoja"))grande()}else cpSalto=true};
+  const hj=q(".cp-hoja");if(hj)hj.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();grande()}};
 
   /* Medidas y tiempos (segundos) */
   const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
@@ -1607,7 +1612,7 @@ function anunciar(){
     im.style.clipPath=u>=1?"none":sube?`inset(${(1-u)*100}% 0 0 0)`:`inset(0 0 ${(1-u)*100}% 0)`;
     if(u>0&&u<1){rod.style.opacity=1;rod.style.background=color;rod.style.top=(sube?(1-u)*100:u*100-7)+"%"}return u>0&&u<1};
   const golpe=(n,t,ini)=>{if(golpes<n&&t>=ini){golpes=n;if(!cpSalto)vibra(25)}};
-  const fin=()=>{acabado=true;cpCap.classList.add("fin");
+  const fin=()=>{acabado=true;cpCap.classList.add("fin");if(hoja){hoja.tabIndex=0;hoja.setAttribute("role","button");hoja.setAttribute("aria-label","Ver el cromo en grande")}
     q(".cp-es").innerHTML="El campeón del Adviento es";
     for(let k=0;k<3;k++)chispas(cx,cy,40,5+k);confeti(150);cpTm.push(setTimeout(()=>confeti(80),600));
     try{navigator.vibrate&&navigator.vibrate([30,40,90])}catch(e){}
@@ -1616,7 +1621,7 @@ function anunciar(){
     cpTm.push(setTimeout(()=>q(".cp-bt").classList.add("ver-o"),1300))};
   function cuadro(now){
     if(!t0){t0=now;tAnt=now}
-    let t=(now-t0)/1000;if(cpSalto)t=Math.max(t,T_FIN);
+    let t=(now-t0)/1000;if(cpSalto&&t<T_FIN){t0=now-T_FIN*1000;t=T_FIN} // al saltar, el reloj sigue desde el final (si no, el destello se queda fijo)
     const dt=Math.min(.05,(now-tAnt)/1000);tAnt=now;
     if(t>=.2)q(".cp-k").classList.add("ver-o");if(t>=(hoja?T_PAUSA:.6))q(".cp-es").classList.add("ver-o");
     if(hoja){
@@ -1654,7 +1659,7 @@ function anunciar(){
   const ims=hoja?[...hoja.querySelectorAll("img")]:[];
   Promise.all(ims.map(i=>i.complete?0:new Promise(s=>{i.onload=i.onerror=s}))).then(go);cpTm.push(setTimeout(go,4000));
 }
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cpCap&&cpCap.classList.contains("on"))cerrarCamp()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cpCap&&cpCap.classList.contains("on")&&!document.querySelector("#album-det.on"))cerrarCamp()});
 
 cargar().then(d=>{if(!d)return;DEMO=d.demo;ultCarga=performance.now();T=modelo(d.filas,24);M=modelo(d.filas,ent.c);FIN=estadoFin(d.filas);if(!T.L.length)return;ponerTabla();comprobarCampeon()});
 })();
@@ -2152,6 +2157,7 @@ body.album-abierto{overflow:hidden}
 .al-nota{font-size:13px;opacity:.65;margin:10px 0 0}
 #album-det{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,9,16,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",var(--f-texto),sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
 #album-det.on{display:flex}
+#album-det.suelta{z-index:97}
 .ad-escena{perspective:900px;touch-action:none}
 .ad-carta{position:relative;width:min(74vw,360px);aspect-ratio:600/840;border-radius:4.5%/3.2%;overflow:hidden;transform-style:preserve-3d;box-shadow:0 30px 60px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.2,.8,.2,1);animation:ad-entra .45s cubic-bezier(.2,.9,.25,1.2)}
 .ad-carta.mueve{transition:none}
@@ -2347,14 +2353,15 @@ function cerrar(){al.classList.remove("on");document.body.classList.remove("albu
 const det=document.createElement("div");det.id="album-det";det.setAttribute("role","dialog");document.body.appendChild(det);
 let actual=0;
 const mios=()=>ALBUM_CARTAS.map((c,k)=>k).filter(k=>visible(ALBUM_CARTAS[k]));
-function verCarta(i,ver){
-  actual=i;const c=ALBUM_CARTAS[i];marcar(c.id);
+/* suelta: una carta que se abre fuera del álbum (el cromo del campeón), sin flechas ni número */
+function verCarta(i,ver,suelta){
+  const c=suelta||ALBUM_CARTAS[i];if(!suelta){actual=i;marcar(c.id)}det.classList.toggle("suelta",!!suelta);
   const mo=c.tipo==="momento",v=ver||verDe(c),cara=imgDe(c,v),dor=mo?(c.rev?`<img src="${esc(c.rev)}" alt="Dorso del cromo">`:""):(v==="v2"?`<img src="${esc(REV2)}" alt="Dorso del cromo">`:dorso(c,i));
   const elegir=ambos(c)?`<div class="ad-ver" role="group" aria-label="Qué cromo va delante en tu álbum" title="El que elijas va delante en tu álbum"><button data-det-ver="v1" aria-pressed="${v==="v1"}"${v==="v1"?' class="sel"':""}>Clásico</button><button data-det-ver="v2" aria-pressed="${v==="v2"}"${v==="v2"?' class="sel"':""}>Nuevo</button></div>`:"";
   det.innerHTML=`<button class="ad-x" data-det-cerrar aria-label="Cerrar">✕</button>
   <div class="ad-escena"><div class="ad-carta flota" id="ad-carta"><div class="ad-giro"><div class="ad-cara"><img src="${esc(cara)}" alt="Carta de ${esc(c.nombre)}"><div class="ad-holo"></div><div class="ad-brillo"></div></div><div class="ad-dorso${v==="v2"||mo?" v2":""}">${dor}</div></div></div></div>
-  <div class="ad-info"><h3>${esc(c.nombre)}</h3><p>${esc(c.sub)} · <span class="al-rar">${rar(c.rareza)}</span> · ${num(i)}</p></div>
-  <div class="ad-barra"><button class="ad-flecha" data-det-mover="-1" aria-label="Anterior"${mios().indexOf(i)<=0?" disabled":""}>‹</button>${elegir}<button class="ad-girar" data-det-girar aria-label="Dar la vuelta" title="Dar la vuelta">↻</button><button class="ad-flecha" data-det-mover="1" aria-label="Siguiente"${mios().indexOf(i)>=mios().length-1?" disabled":""}>›</button></div>`;
+  <div class="ad-info"><h3>${esc(c.nombre)}</h3><p>${esc(c.sub)} · <span class="al-rar">${rar(c.rareza)}</span>${suelta?"":" · "+num(i)}</p></div>
+  <div class="ad-barra">${suelta?"":`<button class="ad-flecha" data-det-mover="-1" aria-label="Anterior"${mios().indexOf(i)<=0?" disabled":""}>‹</button>`}${elegir}<button class="ad-girar" data-det-girar aria-label="Dar la vuelta" title="Dar la vuelta">↻</button>${suelta?"":`<button class="ad-flecha" data-det-mover="1" aria-label="Siguiente"${mios().indexOf(i)>=mios().length-1?" disabled":""}>›</button>`}</div>`;
   const b=det.querySelector(".ad-girar");if(b)b.insertAdjacentHTML("beforebegin","");
   det.classList.add("on");
   const card=document.getElementById("ad-carta");
@@ -2369,6 +2376,7 @@ function verCarta(i,ver){
   card.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)mover(e)});
   card.addEventListener("pointerup",soltar);card.addEventListener("pointercancel",soltar);card.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")soltar()});
 }
+window.PUFF_VER_CARTA=c=>verCarta(-1,"",c);
 function cerrarDet(){det.classList.remove("on");pintar()}
 
 document.addEventListener("click",e=>{
@@ -2383,7 +2391,7 @@ document.addEventListener("click",e=>{
   else if(t.hasAttribute("data-det-mover")){const M=mios(),k=M.indexOf(actual)+ +t.dataset.detMover;if(k>=0&&k<M.length)verCarta(M[k])}
 });
 document.addEventListener("keydown",e=>{
-  if(det.classList.contains("on")){if(e.key==="Escape")cerrarDet();const M=mios(),k=M.indexOf(actual);if(e.key==="ArrowRight"&&k<M.length-1)verCarta(M[k+1]);if(e.key==="ArrowLeft"&&k>0)verCarta(M[k-1]);return}
+  if(det.classList.contains("on")){if(e.key==="Escape")cerrarDet();if(det.classList.contains("suelta"))return;const M=mios(),k=M.indexOf(actual);if(e.key==="ArrowRight"&&k<M.length-1)verCarta(M[k+1]);if(e.key==="ArrowLeft"&&k>0)verCarta(M[k-1]);return}
   if(al.classList.contains("on")&&e.key==="Escape")cerrar();
 });
 })();
