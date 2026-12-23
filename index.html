@@ -1001,9 +1001,11 @@ const P=[
 ["¿A qué hora llega el aviso de la previa los domingos que juega Puff?",["10:00","12:00","14:00","Una hora antes del partido"],1,"Con la hora, el campo y el rival."],
 ["¿Cuántos jugadores distintos han jugado con Puff en toda su historia?",["13","15","17","19"],2,"17: Alberto, Cañas, César, Claudio, Diego, Eber, Fedra, Fran, Gabri, Juan, Manu, Mikel, Pablo, Pedro, Revenga, Tito y Travis."],
 ["¿Quién es el único jugador de Puff que ha visto una roja directa? (temporadas 25/26 y 26/27)",["César","Tito","Enrique","Pedro"],1,"En el 4-4 contra Pasos Gigantes de la 25/26, el mismo día de su primer hat-trick. Las dos rojas de César fueron por doble amarilla."],
-["¿Cuántos goles marcó Puff en toda la liga 25/26?",["38","48","58","68"],1,"48 a favor y 85 en contra. Esta temporada llevamos 22 en solo cinco partidos."]
+["¿Cuántos goles marcó Puff en toda la liga 25/26?",["50","48","46","44"],1,"48 a favor y 85 en contra. Esta temporada llevamos 32 en solo siete partidos."]
 ];
 /* Repesca solo para quien eligió "Diego" (se unió el 4/12): preguntas propias en las casillas 1 a 3, con la correcta en la misma posición que la original, hasta el lunes 7/12 a las 8:00 (Madrid). Supabase solo le acepta esas casillas a "Diego" hasta esa hora. */
+/* Pistas que se ven antes de responder (Pedro, 22/12) */
+const PISTA={24:"Pista: se anotaron 32 asistencias."};
 const REPESCA={"Diego":{hasta:Date.UTC(2026,11,7,7,0),P:{
 1:["¿Cómo acabó el Puff-La Vida en Rosa de la jornada 2?",["5-1","6-1","6-2","7-1"],1,"Gabri abrió la lata con el golazo de la pisadita y el caño, y al descanso ya íbamos 5-0."],
 2:["¿Quién tuvo más MVPs en la temporada 25/26?",["Cañas","Empatados, nadie tuvo más que otro","Pedro","Juan"],1,"Ese año hubo cuatro MVPs y cada uno fue para un jugador distinto: Cañas, Pedro, Juan y Claudio."],
@@ -1091,7 +1093,7 @@ function etiquetar(intento=0){
 }
 function vistaPregunta(d){
   const [q,ops,ok,exp]=P[d-1],r=st.resp[d],hecha=r!==undefined,fuera=!hecha&&!puede(d),ver=hecha||fuera;
-  return `<div class="adv-box${d>=22?" adv-doble":""}">${d>=22?`<span class="adv-x2p">⭐ x2 · Pregunta doble: vale 2 puntos</span>`:""}<p class="k">Casilla ${d} · ${d} de diciembre</p><h3>${esc(q)}</h3>
+  return `<div class="adv-box${d>=22?" adv-doble":""}">${d>=22?`<span class="adv-x2p">⭐ x2 · Pregunta doble: vale 2 puntos</span>`:""}<p class="k">Casilla ${d} · ${d} de diciembre</p><h3>${esc(q)}</h3>${!ver&&PISTA[d]?`<p class="adv-nota" style="margin:-4px 0 10px">💡 ${esc(PISTA[d])}</p>`:""}
   ${ops.map((o,i)=>`<button class="adv-op${ver?(i===ok?" ok":(i===r?" mal":"")):""}" data-i="${i}"${ver?" disabled":""}>${esc(o)}</button>`).join("")}
   ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>${d===st.dia&&sigTxt()?`<p class="adv-nota">Hasta mañana. ${sigTxt()}</p>`:""}${d===24?`<p class="adv-nota" id="adv-espera24">🏆 El campeón se sabrá cuando haya respondido todo el mundo.</p>`:""}`:(fuera?`<div class="adv-res"><b>Fuera de plazo. Era: ${esc(ops[ok])}</b>${esc(exp)}</div>`:(enRepesca(d)&&d!==st.real?`<p class="adv-nota">Pregunta de repesca, solo para ti. Tienes hasta el lunes 7 a las 8:00.</p>`:`<p class="adv-nota">Solo vale hoy: mañana a las 8:00 se cierra.</p>`))}</div>`;
 }
