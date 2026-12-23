@@ -321,7 +321,7 @@ tr.es-puff td{background:#eaf1fc}
   .caja{border-radius:16px;padding:16px}
 }
 </style>
-<link rel="stylesheet" href="/riso/riso.css?v=20261222g">
+<link rel="stylesheet" href="/riso/riso.css?v=20261223a">
 </head>
 <body>
 <header class="cab"><div class="wrap">
@@ -1122,7 +1122,7 @@ function vistaPregunta(d){
   const [q,ops,ok,exp]=P[d-1],r=st.resp[d],hecha=r!==undefined,fuera=!hecha&&!puede(d),ver=hecha||fuera;
   return `<div class="adv-box${d>=22?" adv-doble":""}">${d>=22?`<span class="adv-x2p">⭐ x2 · Pregunta doble: vale 2 puntos</span>`:""}<p class="k">Casilla ${d} · ${d} de diciembre</p><h3>${esc(q)}</h3>${!ver&&PISTA[d]?`<p class="adv-nota" style="margin:-4px 0 10px">💡 ${esc(PISTA[d])}</p>`:""}
   ${ops.map((o,i)=>`<button class="adv-op${ver?(i===ok?" ok":(i===r?" mal":"")):""}" data-i="${i}"${ver?" disabled":""}>${esc(o)}</button>`).join("")}
-  ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>${d===st.dia&&sigTxt()?`<p class="adv-nota">Hasta mañana. ${sigTxt()}</p>`:""}${d===24?`<p class="adv-nota" id="adv-espera24">🏆 El campeón se sabrá cuando haya respondido todo el mundo.</p>`:""}`:(fuera?`<div class="adv-res"><b>Fuera de plazo. Era: ${esc(ops[ok])}</b>${esc(exp)}</div>`:(enRepesca(d)&&d!==st.real?`<p class="adv-nota">Pregunta de repesca, solo para ti. Tienes hasta el lunes 7 a las 8:00.</p>`:`<p class="adv-nota">Solo vale hoy: mañana a las 8:00 se cierra.</p>`))}</div>`;
+  ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>${d===st.dia&&sigTxt()?`<p class="adv-nota">Hasta mañana. ${sigTxt()}</p>`:""}${d===24?`<p class="adv-nota" id="adv-espera24">🏆 El campeón se anunciará cuando haya respondido todo el mundo.</p>`:""}`:(fuera?`<div class="adv-res"><b>Fuera de plazo. Era: ${esc(ops[ok])}</b>${esc(exp)}</div>`:(enRepesca(d)&&d!==st.real?`<p class="adv-nota">Pregunta de repesca, solo para ti. Tienes hasta el lunes 7 a las 8:00.</p>`:`<p class="adv-nota">Solo vale hoy: mañana a las 8:00 se cierra.</p>`))}</div>`;
 }
 function vistaCalendario(){
   let h=`<div class="adv-box"><p class="k">${esc(st.nombre||"")} · ${aciertos()} de ${respondidas()} acertadas</p><h3>Calendario</h3><div class="adv-grid">`;
@@ -1239,11 +1239,15 @@ body.clas-abierta{overflow:hidden}
 .adv-ciego{text-align:center}
 .adv-ciego .cand{font-size:34px;line-height:1;margin:2px 0 6px}
 .adv-ciego .faltan{display:inline-block;margin-top:8px;background:#fff4d6;color:#6b4a00;border-radius:10px;padding:6px 12px;font-weight:600;font-size:14px}
-#adv-camp{position:fixed;inset:0;z-index:95;display:none;overflow:hidden;color:#fff;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",var(--f-texto),sans-serif;background:#121a3a;-webkit-user-select:none;user-select:none}
+#adv-camp{position:fixed;inset:0;z-index:95;display:none;overflow:hidden;color:#fff;text-align:center;font-family:var(--f-texto);background:#121a3a;-webkit-user-select:none;user-select:none}
+/* Letras y botones de los cromos (Archivo), aunque el resto de la app use otras */
+@font-face{font-family:"Puff Black";src:url(/riso/archivo-black.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Puff Texto";src:url(/riso/archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+#adv-camp{--f-titular:"Puff Black","Arial Black",Arial,sans-serif;--f-texto:"Puff Texto",Arial,sans-serif}
 #adv-camp.on{display:block}
 body.camp-abierto{overflow:hidden}
 #adv-camp canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-.cp-x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;z-index:9;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
+.cp-x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;z-index:9;width:36px;height:36px;border-radius:0;border:0;background:#121214;color:#f0ebdf;font-size:18px;cursor:pointer}
 .cp-arriba{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 22px);z-index:6;padding:0 56px;transition:opacity .5s}
 .cp-k{margin:0;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#ffd166;opacity:0;transition:opacity .6s}
 .cp-es{margin:8px 0 0;font:700 22px/1.2 var(--f-titular);opacity:0;transition:opacity .6s}
@@ -1258,16 +1262,16 @@ body.camp-abierto{overflow:hidden}
 .cp-rod{position:absolute;left:-2%;right:-2%;top:0;height:7%;opacity:0;background:#c8202f}
 .cp-flash{position:absolute;inset:0;z-index:6;background:#eee9de;opacity:0;pointer-events:none}
 .cp-abajo{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:7;padding:0 18px}
-.cp-nom{margin:0;font:900 clamp(40px,13vw,64px)/1 var(--f-titular);letter-spacing:-.01em;text-transform:uppercase;background:linear-gradient(180deg,#fff3c4,#e9c768 45%,#b48a22 60%,#f3d77c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(233,199,104,.45));opacity:0;transform:scale(2.2)}
+.cp-nom{margin:0;font:400 clamp(46px,15vw,76px)/1 var(--f-titular);letter-spacing:-.03em;text-transform:uppercase;color:#e3b26a;opacity:0;transform:scale(2.2)}
 .cp-nom.ver{opacity:1;transform:none;transition:transform .55s cubic-bezier(.2,1.3,.4,1),opacity .2s}
 .cp-ac{margin:6px 0 0;font-size:15px;color:#e9dcb4;opacity:0;transition:opacity .5s}
 .cp-pod{margin:6px 0 0;font-size:13px;color:#c9d3e0;opacity:0;transition:opacity .5s}
 .cp-bt{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;margin-top:12px;opacity:0;transition:opacity .5s;pointer-events:none}
 .cp-bt.ver-o{pointer-events:auto}
-.cp-bt button{border:0;border-radius:980px;padding:12px 15px;min-height:44px;font:700 15px/1 var(--f-texto);cursor:pointer}
-.cp-add{background:linear-gradient(180deg,#f3d77c,#d9b04a);color:#2a1e00;box-shadow:0 6px 20px rgba(233,199,104,.35)}
-.cp-add.hecho{background:#1f9d4c;color:#fff;box-shadow:none}
-.cp-sec{background:rgba(255,255,255,.12);color:#fff}
+.cp-bt button{border:0;border-radius:0;padding:12px 15px;min-height:44px;font:700 13px/1 var(--f-texto);cursor:pointer}
+.cp-add{background:#e3b26a;color:#121214}
+.cp-add.hecho{background:#2f66c4;color:#fff}
+.cp-sec{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #f0ebdf}
 /* Vale del premio (Pedro, 23/12) */
 .cp-premio{max-width:330px;margin:10px auto 0;padding:8px 12px 9px;border:1.5px dashed #daba69;color:#eee9de;font-size:13.5px;line-height:1.35}
 .cp-premio b{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#daba69;margin-bottom:2px}
@@ -1488,7 +1492,7 @@ function final(){
   let si=0,sb=0;L.forEach((p,i)=>{let c=0,m=0;for(let s=1;s<=N;s++){c=p.ok[s]?c+1:0;m=Math.max(m,c)}if(m>sb){sb=m;si=i}});
   $("ac-m1").innerHTML=`<small>Mayor remontada</small><b>${esc(corto(L[bi].n))} <span style="color:#5DCAA5">▲${Math.max(0,bd)}</span></b>`;
   $("ac-m2").innerHTML=`<small>Mejor racha</small><b>${esc(corto(L[si].n))} · ${sb} seguidas</b>`;
-  $("ac-prox").innerHTML=ent.ultima?`<span class="ac-ultima">ÚLTIMA FOTO</span><br><br>Esta es la última foto de cómo vais: desde ahora la clasificación queda oculta y no vais a saber cómo van los demás. El campeón se desvela el día 24, cuando haya respondido todo el mundo.`:(sig?`Clasificación a ${ent.txt}. La próxima, el ${sig.txt} a las 8:00.`:"");
+  $("ac-prox").innerHTML=ent.ultima?`<span class="ac-ultima">ÚLTIMA FOTO</span><br><br>Esta es la última foto de cómo vais: desde ahora la clasificación queda oculta y no vais a saber cómo van los demás. El campeón se anunciará cuando haya respondido todo el mundo.`:(sig?`Clasificación a ${ent.txt}. La próxima, el ${sig.txt} a las 8:00.`:"");
   [2,1,0].forEach((k,n)=>tm.push(setTimeout(()=>{const c=pod.querySelector(`[data-k="${k}"]`);if(c)c.classList.add("ver")},500+n*550)));
   tm.push(setTimeout(()=>$("ac-men").classList.add("ver"),2300));
   tm.push(setTimeout(()=>$("ac-fin").classList.add("ver"),2900));
@@ -1514,6 +1518,8 @@ const CROMO_CAMPEON={};
 const CR=(BETA?"../":"")+"../cromos/momentos/";
 const CROMO_PRUEBA=CR+"campeon_adviento_prueba.jpg?v=20261220",REV_CAMPEON=CR+"campeon_adviento_reverso.jpg?v=20261220";
 const KCV="adv-campeon-visto";
+/* FRENO (Pedro, 23/12): el campeón no sale hasta que él lo diga, aunque hayan respondido todos o pase el 25. Para soltarlo: true y subir V en sw.js. */
+const CAMPEON_LISTO=false;
 let FIN=null,CAMP=null;
 const ciego=()=>ahoraF()>=FOTO&&!(FIN&&FIN.rev);
 function estadoFin(filas){
@@ -1521,7 +1527,7 @@ function estadoFin(filas){
   const part=[...new Set(filas.filter(f=>jug(f.nombre)).map(f=>f.nombre))];
   const han=new Set(filas.filter(f=>+f.casilla===24).map(f=>f.nombre));
   const faltan=t>=D24?part.filter(n=>!han.has(n)).length:part.length;
-  const rev=part.length>0&&(t>=CIERRE||(t>=D24&&faltan===0));
+  const rev=part.length>0&&(t>=CIERRE||(t>=D24&&faltan===0))&&(CAMPEON_LISTO||!!SIM);
   return{part:part.length,faltan,rev,t};
 }
 function campeon(){
@@ -1529,20 +1535,21 @@ function campeon(){
   const top=o.slice(0,3).map(i=>({n:T.L[i].n,v:T.sc[N][i]}));const ok=T.L[o[0]].ok.filter(Boolean).length;return{n:top[0].n,v:top[0].v,ok,N,top};
 }
 function txtFaltan(){if(!FIN||FIN.t<D24)return"";
+  if(!FIN.faltan||FIN.t>=CIERRE)return"El campeón se anunciará muy pronto.";
   return FIN.faltan===1?"Falta 1 por responder la casilla 24.":`Faltan ${FIN.faltan} de ${FIN.part} por responder la casilla 24.`}
 function botonesBeta(){if(!BETA)return"";const u=q=>location.pathname+(q?"?fin="+q:"");
   return `<p class="adv-nota" style="margin-top:12px"><b>Solo beta · probar el final:</b> <a href="${u("foto")}">lunes 21 (última foto)</a> · <a href="${u("espera")}">jueves 24 (esperando)</a> · <a href="${u("campeon")}">campeón</a>${SIM?` · <a href="${u("")}">volver a hoy</a>`:""}${SIM==="espera"&&!(FIN&&FIN.rev)?`<br><button class="adv-btn azul" id="adv-sim-todos" style="margin-top:8px">Simular que responden los que faltan</button>`:""}</p>`}
 function cajaCiego(){
   const f=txtFaltan();
   return `<div class="adv-box adv-ciego" id="adv-clas-box"><p class="k">Clasificación oculta${DEMO?" · datos de prueba":""}</p><div class="cand" aria-hidden="true">🔒</div><h3>Ya no se sabe cómo va nadie</h3>
-  <p class="adv-nota">La última foto fue con las casillas 1 a ${ENT[2].c}. El campeón se desvela el día 24, cuando haya respondido todo el mundo.</p>
+  <p class="adv-nota">La última foto fue con las casillas 1 a ${ENT[2].c}. ${f&&(!FIN.faltan||FIN.t>=CIERRE)?"":"El campeón se anunciará cuando haya respondido todo el mundo."}</p>
   ${ahoraF()>=Date.UTC(2026,11,22,7)?`<p class="adv-nota"><b>⭐ Las casillas 22, 23 y 24 valen doble: 2 puntos cada una.</b></p>`:""}
   ${f?`<span class="faltan">${f}</span>`:""}
   ${M&&M.L.length&&ent.ultima?`<button class="adv-btn azul" id="adv-clas-otra" style="margin-top:12px">📸 Ver la última foto otra vez</button>`:""}${botonesBeta()}</div>`;
 }
 /* Nota bajo la casilla 24 respondida */
 function espera24(){const e=document.getElementById("adv-espera24");if(!e)return;
-  e.textContent=FIN&&FIN.rev?"🏆 Ya se sabe quién es el campeón del Adviento.":"🏆 El campeón se sabrá cuando haya respondido todo el mundo."+(txtFaltan()?" "+txtFaltan():"")}
+  e.textContent=FIN&&FIN.rev?"🏆 Ya se sabe quién es el campeón del Adviento.":FIN&&FIN.t>=D24&&(!FIN.faltan||FIN.t>=CIERRE)?"🏆 El Adviento ha terminado. "+txtFaltan():"🏆 El campeón se anunciará cuando haya respondido todo el mundo."+(txtFaltan()?" "+txtFaltan():"")}
 function comprobarCampeon(){
   if(!FIN||!FIN.rev)return;CAMP=campeon();if(!CAMP)return;
   if(document.querySelector("#ap.on,#ay.on,#po.on,#pv.on")){setTimeout(comprobarCampeon,2000);return} // no pisar las presentaciones ni un sobre abierto
@@ -1555,7 +1562,7 @@ setInterval(()=>{const t=ahoraF();if(t>=D24&&t<CIERRE+36e5&&!(FIN&&FIN.rev)&&doc
 let cpCap=null,cpRaf=0,cpTm=[],cpSalto=false;
 function cerrarCamp(){if(!cpCap)return;cpCap.classList.remove("on","fin");document.body.classList.remove("camp-abierto");cancelAnimationFrame(cpRaf);cpTm.forEach(clearTimeout);cpTm=[];
   try{localStorage.setItem(KCV,CAMP.n)}catch(e){}}
-/* Anuncio del campeón, "La imprenta" (Pedro, 23/12; sustituye al trineo): sobre azul marino liso pasan hojas cada vez más rápido, una se queda
+/* Anuncio del campeón, "La imprenta" (Pedro, 23/12): sobre azul marino liso pasan hojas cada vez más rápido, una se queda
    en el centro enseñando el reverso, se da la vuelta y el cromo se imprime tinta a tinta: rojo (solo la silueta), oro, una pausa y el negro, que descubre al ganador.
    Capas de cada cromo: mismo nombre con _rojo y _oro (campeon_x.jpg, campeon_x_rojo.jpg, campeon_x_oro.jpg).
    VIDEO_CAMPEON: clip de entrada (la máquina, hecha con Google Flow) que acaba a oscuras. Si falta, pasan las hojas; si falla, sale directamente la hoja. */
@@ -2064,10 +2071,10 @@ function esconder(){
   en(T.fin-T.sale,()=>{activo=false;ap.className="";document.body.style.overflow="";if(location.hash==="#album-pronto")history.replaceState(null,"",location.pathname+location.search)});
 }
 addEventListener("resize",()=>{if(activo)medir()});
-/* Al abrir: una vez por móvil, sin pisar la previa, el seguimiento ni el trineo */
+/* Al abrir: una vez por móvil, sin pisar la previa, el seguimiento ni el anuncio del campeón */
 function toca(){let v=false;try{v=localStorage.getItem(K)==="1"}catch(e){}
   if(v||["#previa","#seguimiento","#campeon"].includes(location.hash))return false;
-  if(document.querySelector("#pv.on,#po.on,#tr.on,#adv-camp.on"))return false;return true}
+  if(document.querySelector("#pv.on,#po.on,#adv-camp.on"))return false;return true}
 function auto(){if(location.hash==="#album-pronto"){empezar();return}
   if(toca()){try{localStorage.setItem(K,"1")}catch(e){}empezar()}}
 setTimeout(auto,700);
@@ -2861,20 +2868,20 @@ document.addEventListener("keydown",e=>{if(!po.classList.contains("on"))return;i
 /* Al abrir la app: si hay sobre pendiente, sale el sobre (sin pisar el anuncio, la previa ni otras pantallas) */
 let intentos=0;
 function auto(){if(MARCO||(location.hash&&location.hash!=="#"))return;const E=C.estado();if(E.pendientes<=0)return;
-  if(document.querySelector("#ap.on,#ay.on,#pv.on,#tr.on,#album.on,#album-det.on,#adv-sheet.on,#adv-clas.on,#adv-camp.on")){if(++intentos<20)setTimeout(auto,2000);return}
+  if(document.querySelector("#ap.on,#ay.on,#pv.on,#album.on,#album-det.on,#adv-sheet.on,#adv-clas.on,#adv-camp.on")){if(++intentos<20)setTimeout(auto,2000);return}
   empezar()}
 setTimeout(auto,1200);
 window.PUFF_SOBRE_ABRIR=empezar;
 })();
 </script>
 
-<!-- CAMPEÓN (solo beta): entrada en Jugadores que abre el anuncio del campeón del Adviento (bloque FINAL DEL ADVIENTO) con datos de prueba. Sustituye al prototipo del trineo del 15/12. -->
+<!-- CAMPEÓN (solo beta): entrada en Jugadores que abre el anuncio del campeón del Adviento (bloque FINAL DEL ADVIENTO) con datos de prueba. -->
 <script>
 (function(){
 if(!window.PUFF_BETA)return;
 const vj=document.getElementById("v-jugadores");
-function entrada(){if(!vj||vj.querySelector(".tr-entrada"))return;
-  const h=`<a class="tr-entrada" href="./?fin=campeon" style="display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#0b4fae,#0d1420);color:#fff;text-decoration:none"><span style="font-size:26px">🏆</span><span><b style="display:block">El cromo del campeón</b><small style="opacity:.8">Prueba de la beta · anuncio del campeón</small></span><span style="margin-left:auto;font-size:22px;opacity:.7">›</span></a>`;
+function entrada(){if(!vj||vj.querySelector(".camp-entrada"))return;
+  const h=`<a class="camp-entrada" href="./?fin=campeon" style="display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#0b4fae,#0d1420);color:#fff;text-decoration:none"><span style="font-size:26px">🏆</span><span><b style="display:block">El cromo del campeón</b><small style="opacity:.8">Prueba de la beta · anuncio del campeón</small></span><span style="margin-left:auto;font-size:22px;opacity:.7">›</span></a>`;
   const a=vj.querySelector(".album-entrada");if(a)a.insertAdjacentHTML("afterend",h);else vj.insertAdjacentHTML("afterbegin",h)}
 if(vj){new MutationObserver(entrada).observe(vj,{childList:true});entrada()}
 if(location.hash==="#campeon")location.replace("./?fin=campeon");
