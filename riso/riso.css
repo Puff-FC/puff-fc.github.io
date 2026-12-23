@@ -299,8 +299,6 @@ html.riso,.riso body{background:var(--crema) url(papel.png) 0 0/240px;color:var(
 .riso .po-rc img{border-radius:1px;box-shadow:none}.riso .po-rc span,.riso .po-chip{border-radius:0;background:var(--rojo)}
 /* Anuncio del campeón: la escena de noche se queda; cambian las letras y los botones */
 .riso #adv-camp{font-family:var(--f-texto)}
-.riso .cp-k{font-family:var(--f-texto);font-weight:700;}
-.riso .cp-nom{font:400 clamp(46px,15vw,76px)/1 var(--f-titular);letter-spacing:-.03em;background:none;color:var(--arena);filter:none}
 .riso .cp-bt button{border-radius:0;font:700 13px/1 var(--f-texto);}
 .riso .cp-add{background:var(--arena);color:var(--tinta);box-shadow:none}.riso .cp-add.hecho{background:var(--azul)}
 .riso .cp-sec{background:none;box-shadow:inset 0 0 0 1.5px var(--crema)}
