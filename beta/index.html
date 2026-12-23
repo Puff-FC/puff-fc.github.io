@@ -321,7 +321,7 @@ tr.es-puff td{background:#eaf1fc}
   .caja{border-radius:16px;padding:16px}
 }
 </style>
-<link rel="stylesheet" href="/riso/riso.css?v=20261223a">
+<link rel="stylesheet" href="/riso/riso.css?v=20261223b">
 </head>
 <body>
 <header class="cab"><div class="wrap">
@@ -1299,13 +1299,15 @@ body.clas-abierta{overflow:hidden}
 @font-face{font-family:"Puff Texto";src:url(/riso/archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
 #adv-camp{--f-titular:"Puff Black","Arial Black",Arial,sans-serif;--f-texto:"Puff Texto",Arial,sans-serif}
 #adv-camp.on{display:block}
-#adv-camp.fin{background:#121a3a}
+#adv-camp.azul{background:#121a3a}
 body.camp-abierto{overflow:hidden}
-#adv-camp canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#adv-camp canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;transition:opacity .3s}
 .cp-x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;z-index:9;width:36px;height:36px;border-radius:0;border:0;background:#121214;color:#f0ebdf;font-size:18px;cursor:pointer}
-.cp-arriba{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 22px);z-index:6;padding:0 56px;transition:opacity .5s}
-.cp-k{margin:0;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#ffd166;opacity:0;transition:opacity .6s}
-.cp-es{margin:8px 0 0;font:700 22px/1.2 var(--f-titular);opacity:0;transition:opacity .6s}
+/* Una pantalla cada vez, centrada */
+.cp-pan{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 22px;opacity:0;transition:opacity .25s;pointer-events:none}
+.cp-pan.ver{opacity:1}.cp-pan p{margin:0}
+.cp-pan .cp-k{margin:0 0 16px;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#e3b26a}
+.cp-es p:last-child{font:700 30px/1.2 var(--f-titular);max-width:9.5em}
 .cp-es i{font-style:normal;display:inline-block;animation:cp-pt 1s infinite}
 .cp-es i:nth-child(2){animation-delay:.2s}.cp-es i:nth-child(3){animation-delay:.4s}
 @keyframes cp-pt{0%,100%{opacity:.2}50%{opacity:1}}
@@ -1313,28 +1315,21 @@ body.camp-abierto{overflow:hidden}
 .cp-hoja{position:absolute;left:0;top:0;width:var(--W);aspect-ratio:750/1050;overflow:hidden;background:#eee9de;box-shadow:0 14px 34px rgba(0,0,0,.4);z-index:3;will-change:transform;opacity:0}
 .cp-hoja img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cp-flash{position:absolute;inset:0;z-index:6;background:#eee9de;opacity:0;pointer-events:none}
-.cp-abajo{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:7;padding:0 18px}
-.cp-nom{margin:0;font:400 clamp(46px,15vw,76px)/1 var(--f-titular);letter-spacing:-.03em;text-transform:uppercase;color:#e3b26a;opacity:0;transform:scale(2.2)}
-.cp-nom.ver{opacity:1;transform:none;transition:transform .55s cubic-bezier(.2,1.3,.4,1),opacity .2s}
-.cp-ac{margin:6px 0 0;font-size:15px;color:#e9dcb4;opacity:0;transition:opacity .5s}
-.cp-pod{margin:6px 0 0;font-size:13px;color:#c9d3e0;opacity:0;transition:opacity .5s}
-.cp-bt{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;margin-top:12px;opacity:0;transition:opacity .5s;pointer-events:none}
-.cp-bt.ver-o{pointer-events:auto}
+#adv-camp .cp-nom{margin:0;font:normal 400 76px/1 var(--f-titular);letter-spacing:-.03em;text-transform:uppercase;white-space:nowrap;color:#e3b26a;transform:scale(2.2)}
+#adv-camp.azul .cp-nom{transform:none;transition:transform .55s cubic-bezier(.2,1.3,.4,1)}
+.cp-pan .cp-ac{margin-top:14px;font:400 26px/1 var(--f-titular);color:#eee9de}
+.cp-bt{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);z-index:7;padding:0 18px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;opacity:0;transition:opacity .5s;pointer-events:none}
+.cp-bt.ver{opacity:1;pointer-events:auto;transition-delay:.5s}
 .cp-bt button{border:0;border-radius:0;padding:12px 15px;min-height:44px;font:700 13px/1 var(--f-texto);cursor:pointer}
 .cp-add{background:#e3b26a;color:#121214}
 .cp-add.hecho{background:#2f66c4;color:#fff}
 .cp-sec{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #f0ebdf}
 /* Vale del premio (Pedro, 23/12) */
-.cp-premio{max-width:330px;margin:10px auto 0;padding:8px 12px 9px;border:1.5px dashed #daba69;color:#eee9de;font-size:13.5px;line-height:1.35}
-.cp-premio b{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#daba69;margin-bottom:2px}
-.cp-premio small{display:block;font-size:12px;opacity:.75}
-@media (max-height:700px){.cp-nom{font-size:38px!important}.cp-bt{margin-top:8px}.cp-podio{display:none}.cp-premio{margin-top:6px;padding:5px 10px 6px;font-size:12.5px}}
-.cp-ver{margin:0 0 8px;font-size:12px}
+.cp-premio p:not(.cp-k){font:400 27px/1.25 var(--f-titular);max-width:11.5em;text-wrap:balance}
+.cp-premio small{margin-top:16px;font-size:15px;color:#c9d3e0}
 #adv-camp.fin .cp-hoja{cursor:pointer}
-.cp-nota{font-size:12px;color:rgba(255,255,255,.6);margin:4px 0 0}
 .cp-pista{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:7;font-size:12px;opacity:.5}
 #adv-camp.fin .cp-pista{display:none}
-.ver-o{opacity:1!important}
 @media (prefers-reduced-motion:reduce){.cp-es i{animation:none}}
 /* Pedro, 21/12: banner grande "vale doble" antes de responder las casillas 22 a 24 */
 .adv-x2{position:relative;overflow:hidden;margin:0 0 14px;padding:16px 14px 14px;border-radius:16px;text-align:center;color:#2a1e00;background:linear-gradient(135deg,#fff3c4,#f3d77c 40%,#d9b04a 70%,#f6df8c);box-shadow:0 8px 24px rgba(217,176,74,.45);animation:adv-x2 .6s cubic-bezier(.2,1.4,.4,1) both}
@@ -1616,27 +1611,25 @@ let cpCap=null,cpRaf=0,cpTm=[],cpSalto=false;
 function cerrarCamp(){if(!cpCap)return;cpCap.classList.remove("on","fin");document.body.classList.remove("camp-abierto");cancelAnimationFrame(cpRaf);cpTm.forEach(clearTimeout);cpTm=[];
   try{localStorage.setItem(KCV,CAMP.n)}catch(e){}}
 /* Anuncio del campeón, "La imprenta" (Pedro, 23/12): un clip hecho con Google Flow (la máquina imprime, una mano coge la tarjeta y
-   zoom hasta el negro), un momento a oscuras con "El campeón del Adviento es…" y aparece el cromo, fijo. El clip no enseña a nadie: vale gane quien gane.
-   Si el clip falla o está desactivado el movimiento, se pasa directamente al cromo. */
+   zoom hasta el negro) y después pantallas con una sola cosa cada una (Pedro: "muchísimas cosas, me agobia"): "El campeón del Adviento es…",
+   el nombre con los puntos, el premio y, al final, solo el cromo con los botones. Al tocar se pasa a la siguiente. El clip no enseña a nadie: vale gane quien gane.
+   Si el clip falla o está desactivado el movimiento, se empieza por el nombre. */
 const VIDEO_CAMPEON="campeon_mano.mp4?v=20261223a";
 function anunciar(){
   CAMP=CAMP||campeon();if(!CAMP)return;
   const img=CROMO_CAMPEON[CAMP.n]?CR+CROMO_CAMPEON[CAMP.n]:(BETA?CROMO_PRUEBA:null);
   if(!cpCap){cpCap=document.createElement("div");cpCap.id="adv-camp";cpCap.setAttribute("role","dialog");cpCap.setAttribute("aria-modal","true");cpCap.setAttribute("aria-label","Campeón del Adviento");document.body.appendChild(cpCap)}
-  const pod=CAMP.top.slice(1).map((p,k)=>`${k+2}º ${esc(p.n)} (${p.v})`).join(" · ");
   const mom={id:"adviento-2026-campeon",nombre:"Campeón del Adviento",sub:CAMP.n+" · "+CAMP.v+" puntos ("+CAMP.ok+" de "+CAMP.N+" acertadas)",img,rev:REV_CAMPEON,rareza:4};
   let ya=false;try{ya=(JSON.parse(localStorage.getItem("momentos")||"[]")||[]).some(m=>m.id===mom.id)}catch(e){}
   cpCap.innerHTML=`<video class="cp-video" src="${esc(CR+VIDEO_CAMPEON)}" muted playsinline preload="auto" aria-hidden="true"></video>
-   <div class="cp-arriba"><p class="cp-k">Adviento Puff 2026${DEMO?" · datos de prueba":""}</p><p class="cp-es">El campeón del Adviento es<i>.</i><i>.</i><i>.</i></p></div>
+   <div class="cp-pan cp-es"><p class="cp-k">Adviento Puff 2026</p><p>El campeón del Adviento es<i>.</i><i>.</i><i>.</i></p></div>
+   <div class="cp-pan cp-gana"><h2 class="cp-nom">${esc(CAMP.n)}</h2><p class="cp-ac">${CAMP.v} puntos</p></div>
+   <div class="cp-pan cp-premio"><p class="cp-k">Premio</p><p>Se otorga a ${esc(CAMP.n)} el derecho a que Pedro le invite a un doble en el JJ</p><small>(ni otra consumición ni otro bar)</small></div>
    ${img?`<div class="cp-hoja"><img src="${esc(img)}" alt="Cromo de campeón de ${esc(CAMP.n)}"></div>`:""}
    <canvas aria-hidden="true"></canvas><div class="cp-flash"></div>
-   <div class="cp-abajo">${img?`<p class="cp-pod cp-ver">Toca el cromo para verlo en grande</p>`:""}<h2 class="cp-nom">${esc(CAMP.n)}</h2><p class="cp-ac">${CAMP.v} puntos de ${MAXP(CAMP.N)} · ${CAMP.ok} de ${CAMP.N} preguntas acertadas</p>
-   ${img&&BETA&&!CROMO_CAMPEON[CAMP.n]?`<p class="cp-nota cp-pod">Beta: cromo de prueba con la foto de Pedro</p>`:""}
-   ${pod?`<p class="cp-pod cp-podio">${pod}</p>`:""}
-   <p class="cp-pod cp-premio"><b>Premio</b>Se otorga a ${esc(CAMP.n)} el derecho a que Pedro le invite a un doble en el JJ <small>(ni otra consumición ni otro bar)</small></p>
-   <div class="cp-bt">${img?`<button class="cp-add${ya?" hecho":""}">${ya?"✓ Ver en el álbum":"＋ A mis Momentos"}</button>`:""}<button class="cp-sec">Clasificación final</button></div></div>
-   <p class="cp-pista">Toca para saltar</p><button class="cp-x" aria-label="Cerrar">✕</button>`;
-  cpCap.classList.remove("fin");cpCap.classList.add("on");document.body.classList.add("camp-abierto");
+   <div class="cp-bt">${img?`<button class="cp-add${ya?" hecho":""}">${ya?"✓ Ver en el álbum":"＋ A mis Momentos"}</button>`:""}<button class="cp-sec">Clasificación final</button></div>
+   <p class="cp-pista">Toca para seguir</p><button class="cp-x" aria-label="Cerrar">✕</button>`;
+  cpCap.classList.remove("fin","azul");cpCap.classList.add("on");document.body.classList.add("camp-abierto");
   const q=s=>cpCap.querySelector(s);
   q(".cp-x").onclick=cerrarCamp;
   q(".cp-sec").onclick=()=>{cerrarCamp();const b=document.getElementById("adv-abrir");if(b&&!document.getElementById("adv-sheet")?.classList.contains("on"))b.click();setTimeout(()=>{const x=document.getElementById("adv-clas-box");if(x)x.scrollIntoView({behavior:"smooth"})},400)};
@@ -1653,46 +1646,46 @@ function anunciar(){
 
   /* Medidas y tiempos (segundos) */
   const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
-  /* El cromo va en el hueco libre entre el texto de arriba y el de abajo (medidos ya colocados), para que no tape nada */
-  const arr=q(".cp-arriba"),abj=q(".cp-abajo");
-  if(BETA)abj.style.bottom="calc(env(safe-area-inset-bottom) + 46px)"; // que la franja BETA no tape los botones
-  const yTop=arr.offsetTop+arr.offsetHeight+16,yBot=abj.offsetTop-14,hueco=Math.max(120,yBot-yTop);
-  const CH=Math.min(hueco/1.08,W*.7*1.4,500),CW=CH/1.4,cx=W/2,cy=yTop+hueco/2;
+  /* El cromo va en el hueco libre entre la ✕ y los botones, lo más grande que quepa */
+  const bt=q(".cp-bt"),bx=q(".cp-x");
+  if(BETA){bt.style.bottom="calc(env(safe-area-inset-bottom) + 46px)";q(".cp-pista").style.bottom="calc(env(safe-area-inset-bottom) + 40px)"} // que la franja BETA no los tape
+  const yTop=bx.offsetTop+bx.offsetHeight+14,yBot=bt.offsetTop-22,hueco=Math.max(120,yBot-yTop);
+  const CH=Math.min(hueco/1.02,W*.86*1.4,700),CW=CH/1.4,cx=W/2,cy=yTop+hueco/2;
+  /* El nombre, tan grande como quepa a lo ancho */
+  const ajusta=()=>{const n=q(".cp-nom");n.style.fontSize="100px";n.style.fontSize=Math.min(140,100*(W-44)/n.offsetWidth)+"px"};
   const hoja=q(".cp-hoja"),vid=q(".cp-video"),flash=q(".cp-flash");
   cpCap.style.setProperty("--W",CW+"px");
   const cv=q("canvas"),g=cv.getContext("2d");cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
-  /* A oscuras con el texto y, en T_FIN, el cromo */
-  const T_FIN=1.6;
+  /* Momentos: a oscuras con el texto, el nombre, el premio y el cromo */
+  const T_NOM=1.7,T_PRE=4.5,T_FIN=8.5,PASOS=[T_NOM,T_PRE,T_FIN];
   const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),eOut3=x=>1-Math.pow(1-x,3);
   const PT=[],COL=["#daba69","#c8202f","#eee9de"];
   const chispas=(x,y,n,f)=>{for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=Math.random()*f;PT.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,v:1,r:.8+Math.random()*2.2,c:COL[i%3],k:0})}};
-  const confeti=n=>{for(let i=0;i<n;i++)PT.push({x:cx+(Math.random()-.5)*60,y:cy,vx:(Math.random()-.5)*14,vy:-6-Math.random()*12,v:1,r:3+Math.random()*5,c:COL[i%COL.length],a:Math.random()*6,va:(Math.random()-.5)*.4,k:1})};
-  let t0=0,tAnt=0,acabado=false;cpSalto=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const confeti=n=>{for(let i=0;i<n;i++)PT.push({x:W/2+(Math.random()-.5)*60,y:H*.5,vx:(Math.random()-.5)*14,vy:-6-Math.random()*12,v:1,r:3+Math.random()*5,c:COL[i%COL.length],a:Math.random()*6,va:(Math.random()-.5)*.4,k:1})};
+  let t0=0,tAnt=0,nombrado=false,acabado=false;const quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;cpSalto=quieto;
   const fin=()=>{acabado=true;cpCap.classList.add("fin");if(hoja){hoja.tabIndex=0;hoja.setAttribute("role","button");hoja.setAttribute("aria-label","Ver el cromo en grande")}
-    q(".cp-es").innerHTML="El campeón del Adviento es";
-    for(let k=0;k<3;k++)chispas(cx,cy,40,5+k);confeti(150);cpTm.push(setTimeout(()=>confeti(80),600));
-    try{navigator.vibrate&&navigator.vibrate([30,40,90])}catch(e){}
-    q(".cp-nom").classList.add("ver");
-    cpTm.push(setTimeout(()=>{q(".cp-ac").classList.add("ver-o");cpCap.querySelectorAll(".cp-pod").forEach(p=>p.classList.add("ver-o"))},600));
-    cpTm.push(setTimeout(()=>q(".cp-bt").classList.add("ver-o"),1300))};
+    q(".cp-bt").classList.add("ver")};
+  const nombra=()=>{nombrado=true;ajusta();cpCap.classList.add("azul");confeti(150);cpTm.push(setTimeout(()=>confeti(80),600));
+    try{navigator.vibrate&&navigator.vibrate([30,40,90])}catch(e){}};
+  const ve=(s,si)=>q(s).classList.toggle("ver",si);
   function cuadro(now){
     if(!t0){t0=now;tAnt=now}
-    let t=(now-t0)/1000;if(cpSalto&&t<T_FIN){t0=now-T_FIN*1000;t=T_FIN} // al saltar, el reloj sigue desde el final (si no, el destello se queda fijo)
+    let t=(now-t0)/1000;if(cpSalto){cpSalto=false;const s=PASOS.find(x=>x>t);if(s){t0=now-s*1000;t=s}} // al tocar, a la siguiente pantalla
     const dt=Math.min(.05,(now-tAnt)/1000);tAnt=now;
-    if(t>=.2)q(".cp-k").classList.add("ver-o");if(t>=.2)q(".cp-es").classList.add("ver-o");
+    ve(".cp-es",t>=.2&&t<T_NOM-.2);ve(".cp-gana",t>=T_NOM&&(t<T_PRE-.25||t>=T_FIN&&!hoja));ve(".cp-premio",t>=T_PRE&&t<T_FIN-.25);cv.style.opacity=t<T_PRE-.25?1:0; // sin confeti detrás del premio
     if(hoja){
-      const u=t-T_FIN,sc=1+.09*(1-eOut3(cl(u/.5))),tem=u<0?0:5*(1-cl(u/.35));
+      const u=t-T_FIN,sc=1+.09*(1-eOut3(cl(u/.5))),tem=u<0||quieto?0:5*(1-cl(u/.35));
       hoja.style.opacity=u>=0?1:0;
       hoja.style.transform=`translate(${cx-CW/2+Math.sin(t*95)*tem}px,${cy-CH/2+Math.cos(t*80)*tem}px) scale(${sc})`;
     }
-    if(t>=T_FIN&&!acabado)fin();
-    flash.style.opacity=t>=T_FIN?Math.max(0,.85*(1-(t-T_FIN)/.6)):0;
+    if(t>=T_NOM&&!nombrado)nombra();if(t>=T_FIN&&!acabado)fin();
+    const tf=t>=T_FIN?t-T_FIN:t-T_NOM;flash.style.opacity=tf>=0&&!quieto?Math.max(0,.85*(1-tf/.6)):0;
     g.clearRect(0,0,W,H);
     for(let i=PT.length-1;i>=0;i--){const p=PT[i];p.x+=p.vx;p.y+=p.vy;
       if(p.k){p.vy+=.28;p.vx*=.99;p.a+=p.va;if(p.y>H+40){PT.splice(i,1);continue}g.globalAlpha=1;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.r,-p.r/2,p.r*2,p.r);g.restore()}
       else{p.vy+=.02;p.v-=dt*1.1;if(p.v<=0){PT.splice(i,1);continue}g.globalAlpha=p.v;g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r*p.v,0,7);g.fill()}}
     g.globalAlpha=1;
-    if(!acabado||t<T_FIN+1||PT.length)cpRaf=requestAnimationFrame(cuadro);
+    if(!acabado||t<T_FIN+1)cpRaf=requestAnimationFrame(cuadro);
   }
   cancelAnimationFrame(cpRaf);cpTm.forEach(clearTimeout);cpTm=[];
   /* Se empieza cuando está el cromo (o a los 4 s) */
