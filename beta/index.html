@@ -321,7 +321,7 @@ tr.es-puff td{background:#eaf1fc}
   .caja{border-radius:16px;padding:16px}
 }
 </style>
-<link rel="stylesheet" href="/riso/riso.css?v=20261223b">
+<link rel="stylesheet" href="/riso/riso.css?v=20261224">
 </head>
 <body>
 <header class="cab"><div class="wrap">
@@ -2221,6 +2221,12 @@ body.album-abierto{overflow:hidden}
 .ad-barra .ad-ver button{padding:8px 14px;min-height:34px;font-size:13px}
 .ad-flecha,.ad-barra .ad-girar{width:40px;height:40px;margin:0;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:19px;line-height:1;cursor:pointer}
 .ad-flecha:disabled{opacity:.25}
+.ad-barra .ad-ani{height:40px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#0a1224;font:inherit;font-size:14px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap}
+#album-cine{position:fixed;inset:0;z-index:98;display:none;background:#000;color:#fff}
+#album-cine.on{display:block}
+#album-cine video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;cursor:pointer}
+.ac-aviso{position:absolute;left:24px;right:24px;top:50%;z-index:1;margin:0;transform:translateY(-50%);text-align:center;font-size:16px;font-weight:600;text-shadow:0 1px 8px #000;pointer-events:none}
+#album-cine .ad-x{z-index:2;background:rgba(0,0,0,.55)}
 @media (prefers-reduced-motion:reduce){.ad-carta,.ad-carta.flota{animation:none}}
 
 /* DORSO del cromo (17/12/2026): estadística, frase y palmarés. Tocar la carta la gira. */
@@ -2270,7 +2276,14 @@ const TOTAL=ALBUM_CARTAS.length;
 /* MOMENTOS (20/12/2026): cartas especiales que se añaden desde otras partes de la app (p. ej. el campeón del Adviento).
    Se guardan enteras en localStorage "momentos" ([{id,nombre,sub,img,rev,rareza}]) y van detrás de la plantilla, sin tocar los sobres. */
 const KM="momentos";
-function syncMomentos(){let m=[];try{m=JSON.parse(localStorage.getItem(KM)||"[]")||[]}catch(e){}
+/* Momentos de jugador (24/12/2026): un cromo especial por jugador, cada uno con su animación. De momento solo en la beta, y ahí se ven todos.
+   Ficheros en cromos/momentos/: <id>.jpg (750x1050) y <id>.mp4. El dorso de rayas es común. Falta el de Pedro. */
+const DIR_MO="../cromos/momentos/",VER_MO="?v=20261224";
+const MOMENTOS_JUGADOR=!window.PUFF_BETA?[]:[
+  ["gabri","Gabri","Silencioso · Decisivo"],["claudio","Claudio","El Cierre"],["manu","Manu","La vuelta a casa"],["travis","Travis","Puff Street 27"],["alberto","Alberto","El Presidente"],
+  ["tito","Tito","Llegar tarde es imposible"],["hermanos","César y Cañas","Pareja de goleadores"],["mikel","Mikel","¡Cortina de humo!"],["juan","Juan","Portería a cero"],["diego","Diego","The Special"]
+].map(([a,nombre,sub])=>({id:"mo-"+a,tipo:"momento",nombre,sub,img:DIR_MO+a+".jpg"+VER_MO,rev:DIR_MO+"reverso.jpg"+VER_MO,video:DIR_MO+a+".mp4"+VER_MO,rareza:4}));
+function syncMomentos(){MOMENTOS_JUGADOR.forEach(x=>{if(!ALBUM_CARTAS.includes(x))ALBUM_CARTAS.push(x)});let m=[];try{m=JSON.parse(localStorage.getItem(KM)||"[]")||[]}catch(e){}
   m.forEach(x=>{if(x&&x.id&&!ALBUM_CARTAS.some(c=>c.id===x.id))ALBUM_CARTAS.push({id:x.id,tipo:"momento",nombre:x.nombre,sub:x.sub||"",img:x.img,rev:x.rev||"",rareza:x.rareza||4})})}
 function num(i){const c=ALBUM_CARTAS[i];if(c&&c.tipo==="momento")return "M"+String(ALBUM_CARTAS.filter(x=>x.tipo==="momento").indexOf(c)+1).padStart(2,"0");return "Nº "+String(i+1).padStart(3,"0")}
 /* COLECCIÓN (17/12/2026; 20/12 noche, Pedro: los 12 clásicos en un solo sobre): el 22/12/2026 a las 10:00 (Madrid) sale un sobre con los 12 cromos clásicos.
@@ -2376,7 +2389,7 @@ function pintar(){
   SECCIONES.forEach(([t,tit])=>{
     const cs=ALBUM_CARTAS.map((c,i)=>[c,i]).filter(([c])=>c.tipo===t);
     h+=`<section class="al-sec"><h3>${esc(tit)}<span>${cs.length?(t==="jugador"?estadoCole().tengo.length+" de "+cs.length:cs.length+" cartas"):"Próximamente"}</span></h3><div class="al-grid">`;
-    cs.forEach(([c,i])=>{if(c.tipo==="jugador"&&!visible(c)){h+=`<div class="al-carta al-vacia"><div class="al-funda">?</div><div class="al-pie"><span></span><span>${num(i)}</span></div></div>`;return}const v=verDe(c),otra=v==="v2"?"v1":"v2";h+=`<button class="al-carta${ambos(c)?" al-doble":""}" data-album-carta="${i}" aria-label="${esc(c.nombre)}">${vistas.includes(c.id)?"":'<span class="al-nueva">NUEVA</span>'}${ambos(c)?`<div class="al-funda al-detras"><img src="${esc(imgDe(c,otra))}" alt="" loading="lazy" decoding="async"></div>`:""}<div class="al-funda"><img src="${esc(imgDe(c,v))}" alt="" loading="lazy" decoding="async"></div><div class="al-pie"><span class="al-rar">${rar(c.rareza)}</span><span>${num(i)}</span></div></button>`});
+    cs.forEach(([c,i])=>{if(c.tipo==="jugador"&&!visible(c)){h+=`<div class="al-carta al-vacia"><div class="al-funda">?</div><div class="al-pie"><span></span><span>${num(i)}</span></div></div>`;return}const v=verDe(c),otra=v==="v2"?"v1":"v2";h+=`<button class="al-carta${ambos(c)?" al-doble":""}" data-album-carta="${i}" aria-label="${esc(c.nombre)}">${vistas.includes(c.id)?"":'<span class="al-nueva">NUEVA</span>'}${ambos(c)?`<div class="al-funda al-detras"><img src="${esc(imgDe(c,otra))}" alt="" loading="lazy" decoding="async"></div>`:""}<div class="al-funda"><img src="${esc(imgDe(c,v))}" alt="" loading="lazy" decoding="async"></div><div class="al-pie"><span class="al-rar">${rar(c.rareza)}${c.video?" ▶\uFE0E":""}</span><span>${num(i)}</span></div></button>`});
     h+=`</div>${!cs.length?'<p class="al-nota">Aquí irán los momentos de la temporada.</p>':""}</section>`;
   });
   al.innerHTML=h;
@@ -2396,7 +2409,7 @@ function verCarta(i,ver,suelta){
   det.innerHTML=`<button class="ad-x" data-det-cerrar aria-label="Cerrar">✕</button>
   <div class="ad-escena"><div class="ad-carta flota" id="ad-carta"><div class="ad-giro"><div class="ad-cara"><img src="${esc(cara)}" alt="Carta de ${esc(c.nombre)}"><div class="ad-holo"></div><div class="ad-brillo"></div></div><div class="ad-dorso${v==="v2"||mo?" v2":""}">${dor}</div></div></div></div>
   <div class="ad-info"><h3>${esc(c.nombre)}</h3><p>${esc(c.sub)} · <span class="al-rar">${rar(c.rareza)}</span>${suelta?"":" · "+num(i)}</p></div>
-  <div class="ad-barra">${suelta?"":`<button class="ad-flecha" data-det-mover="-1" aria-label="Anterior"${mios().indexOf(i)<=0?" disabled":""}>‹</button>`}${elegir}<button class="ad-girar" data-det-girar aria-label="Dar la vuelta" title="Dar la vuelta">↻</button>${suelta?"":`<button class="ad-flecha" data-det-mover="1" aria-label="Siguiente"${mios().indexOf(i)>=mios().length-1?" disabled":""}>›</button>`}</div>`;
+  <div class="ad-barra">${suelta?"":`<button class="ad-flecha" data-det-mover="-1" aria-label="Anterior"${mios().indexOf(i)<=0?" disabled":""}>‹</button>`}${elegir}${c.video?'<button class="ad-ani" data-det-video>▶\uFE0E Ver animación</button>':""}<button class="ad-girar" data-det-girar aria-label="Dar la vuelta" title="Dar la vuelta">↻</button>${suelta?"":`<button class="ad-flecha" data-det-mover="1" aria-label="Siguiente"${mios().indexOf(i)>=mios().length-1?" disabled":""}>›</button>`}</div>`;
   const b=det.querySelector(".ad-girar");if(b)b.insertAdjacentHTML("beforebegin","");
   det.classList.add("on");
   const card=document.getElementById("ad-carta");
@@ -2412,20 +2425,38 @@ function verCarta(i,ver,suelta){
   card.addEventListener("pointerup",soltar);card.addEventListener("pointercancel",soltar);card.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")soltar()});
 }
 window.PUFF_VER_CARTA=c=>verCarta(-1,"",c);
+/* Animación del cromo: a pantalla completa y con sonido. Tocar pausa; al acabar vuelve sola al cromo. */
+const cine=document.createElement("div");cine.id="album-cine";cine.setAttribute("role","dialog");cine.setAttribute("aria-label","Animación del cromo");document.body.appendChild(cine);
+function abrirCine(c){
+  cine.innerHTML=`<p class="ac-aviso" role="status">Cargando…</p><video src="${esc(c.video)}" playsinline preload="auto"></video><button class="ad-x" aria-label="Cerrar la animación">✕</button>`;
+  cine.classList.add("on");
+  const v=cine.querySelector("video"),aviso=cine.querySelector(".ac-aviso"),di=s=>{aviso.textContent=s};
+  const play=()=>{const p=v.play();if(p)p.catch(()=>{if(v.isConnected&&!v.error)di("Toca para ver la animación")})};
+  v.addEventListener("playing",()=>di(""));v.addEventListener("waiting",()=>di("Cargando…"));
+  v.addEventListener("error",()=>{if(v.isConnected)di("No se ha podido cargar. Toca para volver a probar.")});
+  v.addEventListener("pause",()=>{if(!v.ended&&!v.error)di("▶\uFE0E")});
+  v.addEventListener("ended",cerrarCine);
+  v.addEventListener("click",()=>{if(v.error){di("Cargando…");v.load()}v.paused?play():v.pause()});
+  cine.querySelector(".ad-x").addEventListener("click",cerrarCine);
+  play();
+}
+function cerrarCine(){const v=cine.querySelector("video");cine.classList.remove("on");if(v){v.pause();v.remove();v.removeAttribute("src");v.load()}cine.innerHTML=""}
 function cerrarDet(){det.classList.remove("on");pintar()}
 
 document.addEventListener("click",e=>{
-  const t=e.target.closest&&e.target.closest("[data-album-abrir],[data-album-cerrar],[data-album-carta],[data-det-cerrar],[data-det-mover],[data-det-girar],[data-det-ver]");
+  const t=e.target.closest&&e.target.closest("[data-album-abrir],[data-album-cerrar],[data-album-carta],[data-det-cerrar],[data-det-mover],[data-det-girar],[data-det-ver],[data-det-video]");
   if(!t){if(e.target===det)cerrarDet();return}
   if(t.hasAttribute("data-album-abrir"))abrir();
   else if(t.hasAttribute("data-album-cerrar"))cerrar();
   else if(t.hasAttribute("data-album-carta"))verCarta(+t.dataset.albumCarta);
   else if(t.hasAttribute("data-det-cerrar"))cerrarDet();
   else if(t.hasAttribute("data-det-ver")){const c=ALBUM_CARTAS[actual];ponerDelante(c,t.dataset.detVer);verCarta(actual,t.dataset.detVer)}
+  else if(t.hasAttribute("data-det-video"))abrirCine(ALBUM_CARTAS[actual]);
   else if(t.hasAttribute("data-det-girar")){const k=document.getElementById("ad-carta");if(k)k.classList.toggle("girada")}
   else if(t.hasAttribute("data-det-mover")){const M=mios(),k=M.indexOf(actual)+ +t.dataset.detMover;if(k>=0&&k<M.length)verCarta(M[k])}
 });
 document.addEventListener("keydown",e=>{
+  if(cine.classList.contains("on")){if(e.key==="Escape")cerrarCine();return}
   if(det.classList.contains("on")){if(e.key==="Escape")cerrarDet();if(det.classList.contains("suelta"))return;const M=mios(),k=M.indexOf(actual);if(e.key==="ArrowRight"&&k<M.length-1)verCarta(M[k+1]);if(e.key==="ArrowLeft"&&k>0)verCarta(M[k-1]);return}
   if(al.classList.contains("on")&&e.key==="Escape")cerrar();
 });
