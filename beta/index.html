@@ -1064,7 +1064,11 @@ function tapar(){const r=calcReal(),z=r>=1&&r<=24&&st.resp[r]===undefined?ZONAS[
   document.documentElement.style.setProperty("--adv-txt",JSON.stringify("🎄 Oculto por el Adviento hasta "+(H<HORA?"hoy":"mañana")+" a las 8:00"));}
 tapar();setInterval(tapar,60000);
 /* Desde el 3/12 a las 8:00 solo se puede responder la casilla del día (hasta que se abre la siguiente). Antes, todas las abiertas. */
-const puede=d=>d===st.real||(st.real<3&&d<=st.real)||enRepesca(d);
+/* Pedro, 24/12: la casilla 24 se cierra el 24 a las 20:00 (Madrid), no el 25 a las 8:00 */
+const CIERRE24=Date.UTC(2026,11,24,19);
+const cerrada24=()=>Date.now()>=CIERRE24;
+if(Date.now()<CIERRE24&&CIERRE24-Date.now()<864e5)setTimeout(()=>{try{ponerTarjeta();if(sheet&&sheet.classList.contains("on"))pintar()}catch(e){}},CIERRE24-Date.now()+1000); // si la app está abierta a las 20:00, se cierra al momento
+const puede=d=>!(d===24&&cerrada24())&&(d===st.real||(st.real<3&&d<=st.real)||enRepesca(d));
 if(!st.pend)st.pend=[];
 if(!st.env)st.env=[];
 Object.keys(st.resp).map(Number).forEach(d=>{if(!st.env.includes(d)&&!st.pend.includes(d))st.pend.push(d)});
@@ -1079,10 +1083,10 @@ const OCULTA={20:10};
 const oculta=d=>{const k=st.real;return !!OCULTA[k]&&d<=OCULTA[k]&&st.resp[k]===undefined;};
 
 /* Pedro, 21/12: aviso general "a partir de ahora las preguntas valen doble" (del 21 a las 8:00 al 25 a las 8:00) y marca en cada pregunta doble */
-function x2Banner(mini){const r=st.real;if(r<22||r>24)return""; // Pedro: que salga desde el 22 a las 8:00
+function x2Banner(mini){const r=st.real;if(r<22||r>24||(r===24&&cerrada24()))return""; // Pedro: que salga desde el 22 a las 8:00
   return `<div class="adv-x2" role="note"><b>⭐ x2</b><span>A PARTIR DE ${r<22?"MAÑANA":"AHORA"}, LAS PREGUNTAS VALEN DOBLE</span>${mini?"":`<small>Las casillas 22, 23 y 24 valen 2 puntos cada una.</small>`}</div>`}
 function tarjeta(){
-  const d=st.dia,fin=st.real>24,hecha=fin||st.resp[d]!==undefined;
+  const d=st.dia,fin=st.real>24||(st.real===24&&cerrada24()),hecha=fin||st.resp[d]!==undefined;
   return `<div class="adv-card" id="adv-card"><div class="adv-luces" aria-hidden="true"></div><p class="k">Calendario de Adviento</p>
   <div class="fila"><div><h2>${fin?"El Adviento ha terminado":(hecha?"Casilla de hoy resuelta":"Ya puedes abrir la casilla de hoy")}</h2>
   <p>${st.nombre?`${esc(st.nombre)}: ${aciertos()} de ${respondidas()} acertadas`:"24 preguntas sobre Puff, una cada día"}${hecha&&sigTxt()?`<br><small style="opacity:.85">${sigTxt()}</small>`:""}</p></div>
@@ -1094,7 +1098,7 @@ function ponerTarjeta(){
   const v=document.getElementById("v-portada");if(!v)return;
   const old=document.getElementById("adv-card");
   if(old&&v.contains(old)){old.outerHTML=tarjeta();}else{v.insertAdjacentHTML("afterbegin",tarjeta());}
-  document.getElementById("adv-abrir").onclick=()=>abrir((st.real>24||st.resp[st.dia]!==undefined)?null:st.dia);
+  document.getElementById("adv-abrir").onclick=()=>abrir((st.real>24||(st.real===24&&cerrada24())||st.resp[st.dia]!==undefined)?null:st.dia);
 }
 function vistaNombre(){
   cont.innerHTML=`<div class="adv-box"><p class="k">Antes de empezar</p><h3>¿Quién eres?</h3>
@@ -1122,7 +1126,7 @@ function vistaPregunta(d){
   const [q,ops,ok,exp]=P[d-1],r=st.resp[d],hecha=r!==undefined,fuera=!hecha&&!puede(d),ver=hecha||fuera;
   return `<div class="adv-box${d>=22?" adv-doble":""}">${d>=22?`<span class="adv-x2p">⭐ x2 · Pregunta doble: vale 2 puntos</span>`:""}<p class="k">Casilla ${d} · ${d} de diciembre</p><h3>${esc(q)}</h3>${!ver&&PISTA[d]?`<p class="adv-nota" style="margin:-4px 0 10px">💡 ${esc(PISTA[d])}</p>`:""}
   ${ops.map((o,i)=>`<button class="adv-op${ver?(i===ok?" ok":(i===r?" mal":"")):""}" data-i="${i}"${ver?" disabled":""}>${esc(o)}</button>`).join("")}
-  ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>${d===st.dia&&sigTxt()?`<p class="adv-nota">Hasta mañana. ${sigTxt()}</p>`:""}${d===24?`<p class="adv-nota" id="adv-espera24">🏆 ${window.PUFF_TXT_GANADOR()}</p>`:""}`:(fuera?`<div class="adv-res"><b>Fuera de plazo. Era: ${esc(ops[ok])}</b>${esc(exp)}</div>`:(enRepesca(d)&&d!==st.real?`<p class="adv-nota">Pregunta de repesca, solo para ti. Tienes hasta el lunes 7 a las 8:00.</p>`:`<p class="adv-nota">Solo vale hoy: mañana a las 8:00 se cierra.</p>`))}</div>`;
+  ${hecha?`<div class="adv-res"><b>${r===ok?"¡Acertada!":"Fallada. Era: "+esc(ops[ok])}</b>${esc(exp)}</div>${d===st.dia&&sigTxt()?`<p class="adv-nota">Hasta mañana. ${sigTxt()}</p>`:""}${d===24?`<p class="adv-nota" id="adv-espera24">🏆 ${window.PUFF_TXT_GANADOR()}</p>`:""}`:(fuera?`<div class="adv-res"><b>Fuera de plazo. Era: ${esc(ops[ok])}</b>${esc(exp)}</div>`:(enRepesca(d)&&d!==st.real?`<p class="adv-nota">Pregunta de repesca, solo para ti. Tienes hasta el lunes 7 a las 8:00.</p>`:`<p class="adv-nota">${d===24?"Solo hasta hoy a las 20:00: a esa hora se cierra.":"Solo vale hoy: mañana a las 8:00 se cierra."}</p>`))}</div>`;
 }
 function vistaCalendario(){
   let h=`<div class="adv-box"><p class="k">${esc(st.nombre||"")} · ${aciertos()} de ${respondidas()} acertadas</p><h3>Calendario</h3><div class="adv-grid">`;
@@ -1556,7 +1560,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cap.classList.conta
    "Todo el mundo" = los jugadores que han respondido alguna casilla (sin aficionados ni FUERA).
    Cuando responde el último (o, como tarde, el 25 a las 8:00, cuando se cierra la 24) salta a todos el anuncio del campeón con su cromo
    y el botón "Añadir a mis Momentos" (álbum). El campeón es el primero de la clasificación sin contar aficionados. */
-const FOTO=Date.UTC(2026,11,21,7),D24=Date.UTC(2026,11,24,7),CIERRE=Date.UTC(2026,11,25,7);
+const FOTO=Date.UTC(2026,11,21,7),D24=Date.UTC(2026,11,24,7),CIERRE=Date.UTC(2026,11,24,19); // la 24 se cierra el 24 a las 20:00 (Pedro, 24/12)
 /* Cromo de campeón de cada candidato: se preparan el 24 por la mañana con los que aún pueden ganar. */
 const CROMO_CAMPEON={};
 const CR=(BETA?"../":"")+"../cromos/momentos/";
