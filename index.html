@@ -1060,6 +1060,9 @@ function x2Banner(mini){const r=st.real;if(r<22||r>24||(r===24&&cerrada24()))ret
   return `<div class="adv-x2" role="note"><b>⭐ x2</b><span>A PARTIR DE ${r<22?"MAÑANA":"AHORA"}, LAS PREGUNTAS VALEN DOBLE</span>${mini?"":`<small>Las casillas 22, 23 y 24 valen 2 puntos cada una.</small>`}</div>`}
 function tarjeta(){
   const d=st.dia,fin=st.real>24||(st.real===24&&cerrada24()),hecha=fin||st.resp[d]!==undefined;
+  if(window.PUFF_GANADOR_NUEVO&&window.PUFF_GANADOR_NUEVO())return `<div class="adv-card" id="adv-card"><div class="adv-luces" aria-hidden="true"></div><p class="k">Calendario de Adviento</p>
+  <h2>Ya hay campeón del Adviento</h2><p>Entra a ver quién ha ganado.</p>
+  <button class="adv-btn" id="adv-abrir">🏆 Ver al ganador</button></div>`;
   return `<div class="adv-card" id="adv-card"><div class="adv-luces" aria-hidden="true"></div><p class="k">Calendario de Adviento</p>
   <div class="fila"><div><h2>${fin?"El Adviento ha terminado":(hecha?"Casilla de hoy resuelta":"Ya puedes abrir la casilla de hoy")}</h2>
   <p>${st.nombre?`${esc(st.nombre)}: ${aciertos()} de ${respondidas()} acertadas`:"24 preguntas sobre Puff, una cada día"}${hecha&&sigTxt()?`<br><small style="opacity:.85">${sigTxt()}</small>`:""}</p></div>
@@ -1067,6 +1070,7 @@ function tarjeta(){
   ${x2Banner(true)}
   <button class="adv-btn" id="adv-abrir">${hecha?"Ver calendario":"Abrir casilla "+d}</button></div>`;
 }
+window.PUFF_TARJETA=()=>{if(document.getElementById("adv-card"))ponerTarjeta()};
 function ponerTarjeta(){
   const v=document.getElementById("v-portada");if(!v)return;
   const old=document.getElementById("adv-card");
@@ -1535,12 +1539,12 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cap.classList.conta
    y el botón "Añadir a mis Momentos" (álbum). El campeón es el primero de la clasificación sin contar aficionados. */
 const FOTO=Date.UTC(2026,11,21,7),D24=Date.UTC(2026,11,24,7),CIERRE=Date.UTC(2026,11,24,19); // la 24 se cierra el 24 a las 20:00 (Pedro, 24/12)
 /* Cromo de campeón de cada candidato: se preparan el 24 por la mañana con los que aún pueden ganar. */
-const CROMO_CAMPEON={};
+const CROMO_CAMPEON={"César":"campeon_adviento.jpg?v=20261224"};
 const CR=(BETA?"../":"")+"cromos/momentos/";
 const CROMO_PRUEBA=CR+"campeon_adviento_prueba.jpg?v=20261220",REV_CAMPEON=CR+"campeon_adviento_reverso.jpg?v=20261220";
 const KCV="adv-campeon-visto";
 /* FRENO (Pedro, 23/12): el campeón no sale hasta que él lo diga, aunque hayan respondido todos o pase el 25. Para soltarlo: true y subir V en sw.js. */
-const CAMPEON_LISTO=false;
+const CAMPEON_LISTO=true,SALE=Date.UTC(2026,11,24,19); // Pedro, 24/12: sale solo a las 20:00
 let FIN=null,CAMP=null;
 const ciego=()=>ahoraF()>=FOTO&&!(FIN&&FIN.rev);
 function estadoFin(filas){
@@ -1548,7 +1552,7 @@ function estadoFin(filas){
   const part=[...new Set(filas.filter(f=>jug(f.nombre)).map(f=>f.nombre))];
   const han=new Set(filas.filter(f=>+f.casilla===24).map(f=>f.nombre));
   const faltan=t>=D24?part.filter(n=>!han.has(n)).length:part.length;
-  const rev=part.length>0&&t>=D24&&(CAMPEON_LISTO||(!!SIM&&(t>=CIERRE||faltan===0))); // cuando Pedro lo suelta sale para todos, aunque falte alguien por responder
+  const rev=part.length>0&&t>=D24&&((CAMPEON_LISTO&&t>=SALE)||(!!SIM&&(t>=CIERRE||faltan===0))); // cuando Pedro lo suelta sale para todos, aunque falte alguien por responder
   if(rev)window.PUFF_CAMPEON_YA=true;
   return{part:part.length,faltan,rev,t};
 }
@@ -1572,18 +1576,26 @@ function cajaCiego(){
 /* Nota bajo la casilla 24 respondida */
 function espera24(){const e=document.getElementById("adv-espera24");if(!e)return;
   e.textContent="🏆 "+(FIN&&FIN.rev?"Ya se sabe quién es el campeón del Adviento.":window.PUFF_TXT_GANADOR()+(txtFaltan()?" "+txtFaltan():""))}
+/* La tarjeta de la portada invita a entrar hasta que se ha visto el anuncio */
+window.PUFF_GANADOR_NUEVO=()=>{if(!FIN||!FIN.rev)return false;const c=campeon();if(!c)return false;try{return localStorage.getItem(KCV)!==c.n}catch(e){return true}};
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#adv-abrir"))comprobarCampeon()});
 function comprobarCampeon(){
   if(!FIN||!FIN.rev)return;CAMP=campeon();if(!CAMP)return;
+  if(window.PUFF_TARJETA)window.PUFF_TARJETA();
+  if(SIM!=="campeon"&&!document.getElementById("adv-sheet")?.classList.contains("on"))return; // Pedro, 24/12: salta al entrar en el calendario, no al abrir la app
   if(document.querySelector("#ap.on,#ay.on,#po.on,#pv.on,#gracias.on")){setTimeout(comprobarCampeon,2000);return} // no pisar las presentaciones ni un sobre abierto
   let v=null;try{v=localStorage.getItem(KCV)}catch(e){}
   if((v!==CAMP.n||SIM==="campeon")&&!document.getElementById("adv-camp")?.classList.contains("on"))anunciar();
 }
+/* Con la app abierta a las 20:00, salta al momento */
+if(!SIM&&Date.now()<SALE)setTimeout(()=>{ultCarga=0;refrescar()},SALE-Date.now()+500);
 /* Mientras se espera (del 24 a las 8:00 al 25 a las 8:00), se mira cada 45 s si ya han respondido todos */
 setInterval(()=>{const t=ahoraF();if(t>=D24&&t<CIERRE+36e5&&!(FIN&&FIN.rev)&&document.visibilityState==="visible"){ultCarga=0;refrescar()}},45000);
 
 let cpCap=null,cpRaf=0,cpTm=[],cpSalto=false;
 function cerrarCamp(){if(!cpCap)return;cpCap.classList.remove("on","fin");document.body.classList.remove("camp-abierto");cancelAnimationFrame(cpRaf);cpTm.forEach(clearTimeout);cpTm=[];
-  try{localStorage.setItem(KCV,CAMP.n)}catch(e){}}
+  try{localStorage.setItem(KCV,CAMP.n)}catch(e){}
+  if(window.PUFF_TARJETA)window.PUFF_TARJETA()}
 /* Anuncio del campeón, "La imprenta" (Pedro, 23/12): un clip hecho con Google Flow (la máquina imprime, una mano coge la tarjeta y
    zoom hasta el negro) y después pantallas con una sola cosa cada una (Pedro: "muchísimas cosas, me agobia"): "El campeón del Adviento es…",
    el nombre con los puntos, el premio y, al final, solo el cromo con los botones. Al tocar se pasa a la siguiente. El clip no enseña a nadie: vale gane quien gane.
