@@ -974,7 +974,10 @@ body.adv-z1 .cromo-ins,body.adv-z1 .insignias,body.adv-z6 .cromo-ins,body.adv-z6
 </div>
 <script>
 (function(){
-const on=true;
+/* Pedro, 27/12: el Adviento se quita de la app el lunes 28/12 a las 10:00 (Madrid). El registro queda en adviento/2026/. #seguimiento sigue funcionando. */
+const QUITA_ADV=Date.UTC(2026,11,28,9);
+const on=Date.now()<QUITA_ADV;
+if(on&&QUITA_ADV-Date.now()<864e5)setTimeout(()=>{const c=document.getElementById("adv-card");try{obs.disconnect()}catch(e){}if(c)c.remove()},QUITA_ADV-Date.now()+1000); // si la app está abierta a las 10:00, la tarjeta se va al momento
 const SEG=location.hash==="#seguimiento";
 if(!on&&!SEG){const e=document.getElementById("adv-sheet");if(e)e.remove();return}
 
