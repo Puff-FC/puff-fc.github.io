@@ -5,6 +5,7 @@ La línea de los cromos (papel, tinta azul y negra, granulado) llevada a la app,
 - `riso.css`: todo el estilo. Cuelga de `html.riso` y va encima del CSS de `index.html`. Sin esa clase, la app se ve como antes.
 - `riso.js`: el título de la cabecera.
 - `granulado.png`: el fondo granulado de la app. No es el del cromo de Claudio, que es solo suyo.
+- `sobre.js`, `sobre.css`, `sobre-ovalo.webp`: la apertura del sobre de cromos. El sobre se dibuja en un lienzo y se rasga siguiendo el dedo; el resto (montón de cromos, resumen) está en el bloque SOBRE de `index.html`. Sin estos ficheros sale el sobre de siempre. Para verla sin gastar el sobre: `/beta/?sobre`.
 - `herramientas/`: scripts que generan las fuentes y el granulado.
 
 ## Reglas
