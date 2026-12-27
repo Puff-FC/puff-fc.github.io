@@ -1573,6 +1573,13 @@ const FOTO=Date.UTC(2026,11,21,7),D24=Date.UTC(2026,11,24,7),CIERRE=Date.UTC(202
 const CROMO_CAMPEON={"César":"campeon_adviento.jpg?v=20261224"};
 const CR=(BETA?"../":"")+"../cromos/momentos/";
 const CROMO_PRUEBA=CR+"campeon_adviento_prueba.jpg?v=20261220",REV_CAMPEON=CR+"campeon_adviento_reverso.jpg?v=20261220";
+/* Pedro, 27/12: al quitar el Adviento (lunes 28/12 a las 10:00), el cromo del campeón se añade a los Momentos de quien no lo tenga */
+const DAR_CROMO=Date.UTC(2026,11,28,9);
+function darCromoCampeon(){try{let m=[];try{m=JSON.parse(localStorage.getItem("momentos")||"[]")||[]}catch(e){}
+  if(m.some(x=>x&&x.id==="adviento-2026-campeon"))return;
+  m.push({id:"adviento-2026-campeon",nombre:"Campeón del Adviento",sub:"César · 19 puntos (17 de 24 acertadas)",img:CR+CROMO_CAMPEON["César"],rev:REV_CAMPEON,rareza:4});
+  localStorage.setItem("momentos",JSON.stringify(m))}catch(e){}}
+if(Date.now()>=DAR_CROMO)darCromoCampeon();else if(DAR_CROMO-Date.now()<864e5)setTimeout(darCromoCampeon,DAR_CROMO-Date.now()+1000);
 const KCV="adv-campeon-visto";
 /* FRENO (Pedro, 23/12): el campeón no sale hasta que él lo diga, aunque hayan respondido todos o pase el 25. Para soltarlo: true y subir V en sw.js. */
 const CAMPEON_LISTO=true,SALE=Date.UTC(2026,11,24,19); // Pedro, 24/12: sale solo a las 20:00
