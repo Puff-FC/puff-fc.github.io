@@ -1,0 +1,53 @@
+/* Sobre de papel (27/12/2026): la apertura del sobre con el estilo de los cromos. Lo dibuja sobre.js y lo activa la clase "papel" en #po. */
+/* No depende de riso.css: la app real todavía no lo carga */
+@font-face{font-family:"Puff Black";src:url(archivo-black.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Puff Texto";src:url(archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+#po.papel{--tinta:#121214;--crema:#f0ebdf;--f-titular:"Puff Black","Arial Black",Arial,sans-serif;--f-texto:"Puff Texto",Arial,sans-serif;font-family:var(--f-texto)}
+#po.papel::before{display:none}
+#po.papel .po-x{border-radius:0;background:var(--tinta);color:var(--crema)}
+#po.papel .po-ctrl button,#po.papel .po-botones button{border-radius:0;font:700 13px/1 var(--f-texto)}
+#po.papel .po-ctrl .g,#po.papel .po-b2{background:var(--tinta);color:var(--crema);box-shadow:inset 0 0 0 1.5px var(--crema)}
+#po.papel .po-ctrl .s,#po.papel .po-b1{background:var(--crema);color:var(--tinta)}
+#po.papel .po-pista,#po.papel .po-texto p,#po.papel .po-res>p,#po.papel .po-rc b{opacity:1;color:var(--crema);font-weight:600}
+#po.papel .po-res>p{max-width:34ch;font:600 14px/1.4 var(--f-texto)}
+#po.papel .po-res h3{font:italic 400 min(34px,8.4vw)/1 var(--f-titular);letter-spacing:-.02em;color:var(--crema)}
+#po.papel .po-rc img{border-radius:1px;box-shadow:none}
+#po.papel{background:#121a3a;overflow:clip;--W:min(66vw,300px,38vh)}
+#po.papel .po-escena{margin-top:-4vh;perspective:1100px}
+.papel .po-lienzo{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+/* El sobre de siempre queda como zona para el dedo; lo que se ve está en el lienzo */
+#po.papel .po-sobre{inset:-24px -9vw;opacity:0!important;filter:none;animation:none!important;transform:none!important;transition:none}
+#po.papel:not(.s-sobre) .po-sobre{pointer-events:none}
+.papel .po-halo,.papel .po-chispas,.papel .po-flash{display:none}
+#po.papel .po-pista{margin-top:34px;font:600 15px/1.3 var(--f-texto)}
+
+/* Montón de cromos */
+#po.papel .po-pila{transform:none;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#po.papel.s-sobre .po-pila{visibility:hidden}
+#po.papel.s-pila .po-pila,#po.papel.s-walk .po-pila,#po.papel.s-ultima .po-pila{transform:translateY(-8%) scale(1.14)}
+.papel .pc{transform:translate(var(--mx,0),var(--my,0)) rotate(var(--mr,0deg));transition:transform .45s cubic-bezier(.2,.8,.2,1);animation:none!important}
+.papel .pc.arriba{transform:none}
+.papel .pc.lejos{visibility:hidden}
+.papel .pc.sigue{transition:none}
+.papel .pc.fuera{opacity:1;transition:transform .5s cubic-bezier(.4,.1,.7,.6),visibility 0s .5s;visibility:hidden;transform:translate(calc(var(--sale,-1)*130vw),-6vh) rotate(calc(var(--sale,-1)*24deg))!important}
+.papel .po-cara,.papel .pc.ultima.vuelta .po-frente{border-radius:0;box-shadow:0 0 0 1px rgba(18,18,20,.55)}
+.papel .pc.arriba .po-cara,.papel .pc.arriba.ultima.vuelta .po-frente{box-shadow:0 0 0 1px rgba(18,18,20,.55),0 14px 26px rgba(6,9,24,.45)}
+.papel .po-frente::after{display:none}
+.papel .pc-in{transition:transform .75s cubic-bezier(.3,.9,.3,1)}
+.papel .pc.ultima.tiembla{animation:papel-late .5s ease-in-out infinite!important}
+@keyframes papel-late{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg) scale(1.015)}}
+
+/* Último cromo: rayos de tinta plana, en trama */
+#po.papel .po-rayos{top:42%;background:repeating-conic-gradient(from 0deg,#2f66c4 0deg 9deg,transparent 9deg 18deg);-webkit-mask:radial-gradient(circle,#000 0 1.9px,transparent 2.3px) 0 0/5px 5px;mask:radial-gradient(circle,#000 0 1.9px,transparent 2.3px) 0 0/5px 5px;opacity:0;transform:scale(.1);transition:opacity .15s,transform .7s cubic-bezier(.1,.8,.2,1);animation:none}
+#po.papel.s-ultima .po-rayos{opacity:1;transform:scale(1);animation:none;background:repeating-conic-gradient(from 0deg,#2f66c4 0deg 9deg,transparent 9deg 18deg)}
+#po.papel.s-walk .po-rayos{opacity:0;transform:scale(.1);animation:none}
+
+/* Textos y botones */
+.papel .po-cont{font:italic 400 17px/1 var(--f-titular);letter-spacing:0;color:var(--crema)}
+#po.papel .po-texto{bottom:calc(env(safe-area-inset-bottom) + 100px)}
+#po.papel .po-texto h3,#po.papel .po-texto h3.oro{font:italic 400 34px/1 var(--f-titular);letter-spacing:-.02em;color:var(--crema)}
+#po.papel .po-texto h3.oro{font-size:42px;text-shadow:none}
+#po.papel .po-ctrl{bottom:calc(env(safe-area-inset-bottom) + 34px)}
+#po.papel .po-texto p{font:600 14px/1.3 var(--f-texto);margin-top:7px}
+#po.papel.s-walk .po-ctrl{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.papel .pc.ultima.tiembla{animation:none!important}#po.papel .po-rayos{transition:none}}

@@ -322,6 +322,7 @@ tr.es-puff td{background:#eaf1fc}
 }
 </style>
 <link rel="stylesheet" href="/riso/riso.css?v=20261224">
+<link rel="stylesheet" href="/riso/sobre.css?v=20261227b">
 </head>
 <body>
 <header class="cab"><div class="wrap">
@@ -2303,9 +2304,11 @@ function syncMomentos(){MOMENTOS_JUGADOR.forEach(x=>{if(!ALBUM_CARTAS.includes(x
   m.forEach(x=>{if(x&&x.id&&!ALBUM_CARTAS.some(c=>c.id===x.id))ALBUM_CARTAS.push({id:x.id,tipo:"momento",nombre:x.nombre,sub:x.sub||"",img:x.img,rev:x.rev||"",rareza:x.rareza||4})})}
 function num(i){const c=ALBUM_CARTAS[i];if(c&&c.tipo==="momento")return "M"+String(ALBUM_CARTAS.filter(x=>x.tipo==="momento").indexOf(c)+1).padStart(2,"0");return "Nº "+String(i+1).padStart(3,"0")}
 /* COLECCIÓN (17/12/2026; 20/12 noche, Pedro: los 12 clásicos en un solo sobre): el 22/12/2026 a las 10:00 (Madrid) sale un sobre con los 12 cromos clásicos.
-   Los cromos nuevos (versión 2, risografía) van aparte: de momento solo en la beta; cómo se reparten (sobres de los martes u otra cosa) está por decidir. */
+   Los cromos nuevos (versión 2, risografía) salen en un segundo sobre, SOBRE NUEVO: el 27/12/2026 a las 12:00 (Madrid). Quien no haya abierto el primero, abre antes el de los clásicos. */
 const KC="cromos-v1",POR_SOBRE=12,SOBRES=Math.ceil(ALBUM_CARTAS.length/POR_SOBRE);
 const INICIO=window.PUFF_BETA?Date.UTC(2026,11,17,7,0):Date.UTC(2026,11,22,9,0); // sobre único: 22/12/2026 10:00 en Madrid (Pedro, 21/12: se aplaza un día para no solaparse con la crónica), con los 12 cromos. En la beta, desde el 17 para probar
+const KC2="cromos-v2",INICIO2=window.PUFF_BETA?0:Date.UTC(2026,11,27,11,0); // sobre nuevo
+const abierto2=()=>{try{return localStorage.getItem(KC2)==="1"}catch(e){return false}};
 const ABRE=window.PUFF_BETA?0:Date.UTC(2026,11,18,7,0); // el álbum se abre (vacío) el 18/12/2026 a las 8:00
 const albumAbierto=()=>Date.now()>=ABRE;
 function azar(n){try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}catch(e){return Math.floor(Math.random()*n)}}
@@ -2318,23 +2321,26 @@ function cole(){
   }return c}
 function extraBeta(){if(!window.PUFF_BETA)return 0;try{return +localStorage.getItem("cromos-beta-dias")||0}catch(e){return 0}}
 function disponibles(){const d=Date.now()<INICIO?0:Math.floor((Date.now()-INICIO)/864e5)+1;return Math.min(SOBRES,d+extraBeta())}
-function estadoCole(){const c=cole(),disp=disponibles(),ab=Math.min(c.abiertos,disp);return{orden:c.orden,abiertos:ab,disp,pendientes:disp-ab,tengo:c.orden.slice(0,ab*POR_SOBRE),total:c.orden.length,sobres:SOBRES,porSobre:POR_SOBRE}}
+function estadoCole(){const c=cole(),disp=disponibles(),ab=Math.min(c.abiertos,disp);const cl=disp-ab,n2=Date.now()>=INICIO2&&!abierto2()?1:0;return{orden:c.orden,abiertos:ab,disp,pendientes:cl+n2,toca:cl>0?"clasico":n2?"nuevo":"",tengo:c.orden.slice(0,ab*POR_SOBRE),total:c.orden.length,sobres:SOBRES,porSobre:POR_SOBRE}}
 window.PUFF_COLE={
   estado:estadoCole,
-  proximo:()=>{const e=estadoCole();return e.pendientes>0?e.orden.slice(e.abiertos*POR_SOBRE,(e.abiertos+1)*POR_SOBRE).map(id=>ALBUM_CARTAS.find(x=>x.id===id)):[]},
-  abrir:()=>{const c=cole(),e=estadoCole();if(e.pendientes<=0)return;c.abiertos=e.abiertos+1;try{localStorage.setItem(KC,JSON.stringify(c))}catch(e){}},
-  reset:()=>{try{localStorage.removeItem(KC);localStorage.removeItem("cromos-beta-dias");localStorage.removeItem(K)}catch(e){}},
+  inicio2:INICIO2,
+  proximo:()=>{const e=estadoCole();if(e.toca==="nuevo"){const o=window.PUFF_COLE.todos();for(let k=o.length-1;k>0;k--){const j=azar(k+1);[o[k],o[j]]=[o[j],o[k]]}return o.map(window.PUFF_COLE.nuevo)}return e.pendientes>0?e.orden.slice(e.abiertos*POR_SOBRE,(e.abiertos+1)*POR_SOBRE).map(id=>ALBUM_CARTAS.find(x=>x.id===id)):[]},
+  abrir:()=>{const c=cole(),e=estadoCole();if(e.pendientes<=0)return;if(e.toca==="nuevo"){try{localStorage.setItem(KC2,"1")}catch(x){}return}c.abiertos=e.abiertos+1;try{localStorage.setItem(KC,JSON.stringify(c))}catch(e){}},
+  /* El cromo nuevo (riso) de un jugador, con su dorso */
+  nuevo:c=>Object.assign({},c,{img:IMG2(c.nombre),rev:REV2}),
+  todos:()=>ALBUM_CARTAS.filter(c=>c.tipo==="jugador"),
+  reset:()=>{try{localStorage.removeItem(KC);localStorage.removeItem(KC2);localStorage.removeItem("cromos-beta-dias");localStorage.removeItem(K)}catch(e){}},
   simularDia:()=>{try{localStorage.setItem("cromos-beta-dias",String(extraBeta()+1))}catch(e){}}
 };
 const tengo=id=>estadoCole().tengo.includes(id);
-/* CROMOS VERSIÓN 2 (20/12/2026, risografía): cada jugador tiene el clásico y el nuevo. De momento solo en la beta, y ahí se ven todos.
+/* CROMOS VERSIÓN 2 (20/12/2026, risografía): cada jugador tiene el clásico y el nuevo. El nuevo se ve al abrir su sobre; en la beta, siempre.
    Al tocar un jugador en el álbum se elige cuál va delante; lo decide cada uno en su móvil (localStorage "cromo-delante"). Dorso del nuevo: la pista con PUFF. */
-const V2=!!window.PUFF_BETA;
 const IMG2=n=>(window.PUFF_BETA?"../":"")+"../cromos/v2/"+arch(n)+".jpg?v=20261220";
 const REV2=(window.PUFF_BETA?"../":"")+"../cromos/v2/reverso.jpg?v=20261220";
 const KF="cromo-delante";
 let delante={};try{delante=JSON.parse(localStorage.getItem(KF)||"{}")||{}}catch(e){}
-const tieneV2=c=>V2&&c.tipo==="jugador";
+const tieneV2=c=>c.tipo==="jugador"&&(!!window.PUFF_BETA||abierto2());
 const visible=c=>c.tipo==="momento"||tengo(c.id)||tieneV2(c);
 const ambos=c=>tieneV2(c)&&(tengo(c.id)||!!window.PUFF_BETA); // en la beta se ven los dos aunque no se haya abierto el sobre
 const verDe=c=>tieneV2(c)&&(!ambos(c)||delante[c.id]==="v2")?"v2":"v1";
@@ -2620,7 +2626,8 @@ window.PUFF_LANZAMIENTO=empezar;
 window.PUFF_LANZAMIENTO_ACTIVO=()=>activo||ay.classList.contains("on");
 addEventListener("resize",()=>{if(activo)medir()});
 function visto(){try{return localStorage.getItem(K)==="1"}catch(e){return false}}
-function toca(){const n=Date.now();if(n<DESDE||n>HASTA||visto())return false;
+function toca(){const n=Date.now();if(n<DESDE||n>HASTA||document.querySelector("#po.on")||visto())return false;
+  if(window.PUFF_BETA&&/[?&]sobre\b/.test(location.search))return false; // beta/?sobre va directo al sobre
   if(location.hash&&location.hash!=="#"&&location.hash!=="#album-ya")return false;return true}
 function auto(){
   if(location.hash==="#album-ya"){empezar();return}
@@ -2792,12 +2799,15 @@ body.po-abierto{overflow:hidden}
 .po-beta{display:flex;gap:8px;margin:-6px 0 14px}
 .po-beta button{flex:1;border:1px dashed #ff9500;background:#fff7ec;color:#9a5500;border-radius:12px;padding:9px 6px;font:600 12.5px/1.2 inherit;cursor:pointer}
 </style>
+<!-- Sobre de papel (27/12/2026, prueba en la beta): se rasga siguiendo el dedo y salen los cromos nuevos. Dibujo en /riso/sobre.js y /riso/sobre.css; sin ellos, sale el sobre de siempre. -->
+<script src="/riso/sobre.js?v=20261227"></script>
 <script>
 (function(){
 if(!window.PUFF_COLE)return;
 const BETA=!!window.PUFF_BETA;
 let MARCO=false;try{MARCO=window.self!==window.top}catch(e){MARCO=true}
 const C=window.PUFF_COLE;
+const PAPEL=!!window.PUFF_PAPEL;
 const vj=document.getElementById("v-jugadores");if(!vj)return;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
@@ -2808,10 +2818,11 @@ const marcar=id=>{let v=[];try{v=JSON.parse(localStorage.getItem(K)||"[]")}catch
 function entrada(){
   vj.querySelectorAll(".po-entrada,.po-beta").forEach(e=>e.remove());
   const E=C.estado();let h;
-  if(E.pendientes>0)h=`<button class="po-entrada" data-po-abrir><span class="pe-mini">PUFF</span><span><b>${E.pendientes>1?"Tienes "+E.pendientes+" sobres":E.sobres>1?"Abre tu sobre de hoy":"Abre tu sobre"}</b><small>${E.sobres>1?"Sobre "+(E.abiertos+1)+" de "+E.sobres+" · ":""}${E.porSobre} cromos · llevas ${E.tengo.length} de ${E.total}</small></span><span class="pe-fl">›</span></button>`;
+  if(E.toca==="nuevo")h=`<button class="po-entrada" data-po-abrir><span class="pe-mini">PUFF</span><span><b>Tienes un sobre nuevo</b><small>Feliz Navidad. Ábrelo cuando quieras</small></span><span class="pe-fl">›</span></button>`;
+  else if(E.pendientes>0)h=`<button class="po-entrada" data-po-abrir><span class="pe-mini">PUFF</span><span><b>${E.pendientes>1?"Tienes "+E.pendientes+" sobres":E.sobres>1?"Abre tu sobre de hoy":"Abre tu sobre"}</b><small>${E.sobres>1?"Sobre "+(E.abiertos+1)+" de "+E.sobres+" · ":""}${E.porSobre} cromos · llevas ${E.tengo.length} de ${E.total}</small></span><span class="pe-fl">›</span></button>`;
   else if(E.tengo.length>=E.total)h=`<button class="po-entrada espera" data-po-completo><span class="pe-mini">PUFF</span><span><b>Álbum completo</b><small>Los ${E.total} cromos de la plantilla</small></span><span class="pe-fl">✓</span></button>`;
   else h=`<button class="po-entrada espera" data-po-espera><span class="pe-mini">PUFF</span><span><b>Próximo sobre</b><small>${E.disp===0&&E.sobres>1?"El primero, mañana a las 10:00":"Mañana a las 10:00"} · llevas ${E.tengo.length} de ${E.total}</small></span><span class="pe-fl">🔒</span></button>`;
-  if(BETA)h+=`<div class="po-beta"><button data-po-dia>⏭ Simular día siguiente (beta)</button><button data-po-reset>↺ Empezar de cero (beta)</button></div>`;
+  if(BETA)h+=`<div class="po-beta"><button data-po-dia>⏭ Simular día siguiente (beta)</button><button data-po-reset>↺ Empezar de cero (beta)</button></div>${PAPEL?`<div class="po-beta"><button data-po-ver>▶ Ver la apertura del sobre (beta)</button></div>`:""}`;
   const a=vj.querySelector(".album-entrada");
   if(a)a.insertAdjacentHTML("afterend",h);else vj.insertAdjacentHTML("afterbegin",h);
 }
@@ -2845,34 +2856,68 @@ function sierra(arriba){const n=22,a="7px",p=[];
   return `polygon(${p.join(",")})`}
 $(".po-tapa").style.clipPath=sierra(true);$(".po-cuerpo").style.clipPath=sierra(false);
 
+/* Sobre de papel */
+let papel=null,demo=false,nuevo=false;
+if(PAPEL){const l=document.createElement("canvas");l.className="po-lienzo";l.setAttribute("aria-hidden","true");$(".po-escena").after(l);papel=window.PUFF_PAPEL(l,$(".po-escena"));
+  $(".po-pista").textContent="Rasga el sobre de lado a lado"}
 let estado="",tm=[],prog=0,x0=null,cartas=[],i=0,els=[],toques=0,nSobre=0;
-const fase=s=>{estado=s;po.className="on s-"+s};
+const fase=s=>{estado=s;po.className="on s-"+s+(PAPEL?" papel":"")};
 const luego=(f,ms)=>tm.push(setTimeout(f,ms));
 const limpiar=()=>{tm.forEach(clearTimeout);tm=[]};
 const sub=c=>c.sub||"";
 
-function empezar(){
-  limpiar();
-  cartas=C.proximo();if(!cartas.length){refrescar();return}
+function empezar(ver){
+  limpiar();demo=ver===true; // demo (beta): se ve la apertura con todos los cromos, sin gastar el sobre
+  nuevo=demo||C.estado().toca==="nuevo";cartas=demo?C.todos().sort(()=>Math.random()-.5).map(C.nuevo):C.proximo();if(!cartas.length){refrescar();return}
   const E=C.estado();nSobre=E.abiertos+1;
   cartas.forEach(c=>{const im=new Image();im.src=c.img});
   pila.innerHTML=cartas.map((c,k)=>`<div class="pc vuelta espera${k===cartas.length-1?" ultima":""}"><div class="pc-in"><div class="po-cara po-frente"><img src="${esc(c.img)}" alt="Cromo de ${esc(c.nombre)}"></div><div class="po-cara ad-dorso">${window.PUFF_DORSO?window.PUFF_DORSO(c.nombre):""}</div></div></div>`).join("");
+  if(PAPEL)montar();
   els=[...pila.children];i=0;
   $(".po-pie").innerHTML=E.sobres>1?`SOBRE ${nSobre}<i>·</i>${cartas.length} CROMOS`:`${cartas.length} CROMOS`;
   /* Sobres acumulados: que se vea que no se ha perdido ninguno */
   $(".po-acum").innerHTML=E.pendientes>1?`Tienes <b>${E.pendientes} sobres</b> esperándote<br><small>Ábrelos uno detrás de otro: no se pierde ninguno</small>`:"";
   prog=0;x0=null;toques=0;fill.style.width="0";corte.classList.remove("toca");
+  if(nuevo)$(".po-acum").innerHTML="";
   texto.innerHTML="";res.innerHTML="";$(".po-chispas").innerHTML="";cont.textContent="";
   fase("sobre");document.body.classList.add("po-abierto");
+  if(PAPEL)papel.empezar(rasgado,()=>{if(estado==="abierto")mostrarPapel(0)});
 }
-function cerrar(){limpiar();po.className="";document.body.classList.remove("po-abierto");refrescar()}
+/* Los cromos ya están apilados detrás del sobre: de cara, algo descolocados, y el último del revés */
+function montar(){
+  const n=cartas.length,az=m=>((Math.random()-.5)*2*m).toFixed(2);
+  pila.innerHTML=cartas.map((c,k)=>{const ult=k===n-1;
+    return `<div class="pc${ult?" ultima":" vuelta"}${k?"":" arriba"}${k>3?" lejos":""}" style="z-index:${n-k};--mr:${az(1.7)}deg;--mx:${az(3)}px;--my:${az(3)}px"><div class="pc-in"><div class="po-cara po-frente"><img src="${esc(c.img)}" alt="Cromo de ${esc(c.nombre)}"></div><div class="po-cara ad-dorso${c.rev?" v2":""}">${c.rev?`<img src="${esc(c.rev)}" alt="">`:window.PUFF_DORSO?window.PUFF_DORSO(c.nombre):""}</div></div></div>`}).join("");
+}
+/* La tira se ha soltado: el sobre cuenta como abierto y cae */
+function rasgado(){if(estado!=="sobre")return;px0=null;x0=null; // el dedo que rasga no pasa también el primer cromo
+  vib([20,30,20]);if(!demo)C.abrir();fase("abierto")}
+function mostrarPapel(k,lado){
+  const sale=els[k-1];if(sale){sale.classList.remove("sigue","arriba");sale.style.setProperty("--sale",lado||-1);sale.style.transform="";sale.classList.add("fuera")}
+  i=k;const c=cartas[k],e=els[k],ult=k===cartas.length-1;
+  els.forEach((x,n)=>x.classList.toggle("lejos",n>k+3));e.classList.add("arriba");
+  cont.textContent=`${k+1} / ${cartas.length}`;$("[data-po-girar]").textContent="↻ Dar la vuelta";
+  $("[data-po-sig]").textContent=ult?"Terminar ›":"Siguiente cromo ›";
+  const rotulo=()=>{texto.innerHTML=`<div class="sube"><h3${ult?' class="oro"':""}>${esc(c.nombre)}</h3><p>${esc(sub(c))}</p></div>`;if(!demo)marcar(c.id)};
+  if(!ult){fase("pila");vib(12);rotulo();return}
+  /* El último sale del revés, aguanta un momento y se da la vuelta */
+  fase("walk");texto.innerHTML=`<div class="sube"><h3>Y el último…</h3></div>`;
+  luego(()=>{e.classList.add("tiembla");vib([15,90,15,90,15])},500);
+  luego(()=>{e.classList.remove("tiembla");e.classList.add("vuelta");texto.innerHTML=""},1700);
+  luego(()=>{fase("ultima");vib([40,40,80]);rotulo()},2050);
+}
+function cerrar(){limpiar();if(papel)papel.fuera();po.className="";document.body.classList.remove("po-abierto");refrescar()}
 
 /* Rasgar: arrastrar el dedo de lado a lado (o tocar 4 veces) */
 sobre.addEventListener("pointerdown",e=>{if(estado!=="sobre")return;x0=e.clientX;corte.classList.add("toca");sobre.setPointerCapture&&sobre.setPointerCapture(e.pointerId)});
 sobre.addEventListener("pointermove",e=>{if(estado!=="sobre"||x0===null)return;
+  if(PAPEL){if(papel.dedo(e.clientX,x0)>0)vibRasga(e.clientX);return}
   const w=sobre.getBoundingClientRect().width;prog=Math.max(prog,Math.min(1,Math.abs(e.clientX-x0)/(w*.7)));
   fill.style.width=(prog*100)+"%";if(prog>=1)abrirSobre()});
-sobre.addEventListener("pointerup",()=>{if(estado!=="sobre")return;x0=null;
+let vx=0;const vibRasga=x=>{if(Math.abs(x-vx)>14){vx=x;vib(6)}};
+sobre.addEventListener("pointerup",e=>{if(estado!=="sobre")return;
+  if(PAPEL){if(x0!==null&&Math.abs(e.clientX-x0)<6){papel.toque();vib(15)}x0=null;return}
+  x0=null;
   if(prog<.08){toques++;sobre.classList.remove("tiembla");void sobre.offsetWidth;sobre.classList.add("tiembla");vib(15);if(toques>=4)abrirSobre()}});
 function abrirSobre(){
   if(estado!=="sobre")return;vib([20,30,20]);
@@ -2895,14 +2940,14 @@ function mostrar(k){
 }
 function girar(){if(estado!=="pila"&&estado!=="ultima")return;const e=els[i];e.classList.toggle("girada");vib(10);
   $("[data-po-girar]").textContent=e.classList.contains("girada")?"↻ Ver el cromo":"↻ Dar la vuelta"}
-function siguiente(){if(estado!=="pila"&&estado!=="ultima")return;if(i<cartas.length-1){texto.innerHTML="";mostrar(i+1)}else resumen()}
+function siguiente(lado){if(estado!=="pila"&&estado!=="ultima")return;if(PAPEL&&i<cartas.length-1){mostrarPapel(i+1,lado);return}if(i<cartas.length-1){texto.innerHTML="";mostrar(i+1)}else resumen()}
 function resumen(){
-  limpiar();texto.innerHTML="";cont.textContent="";const E=C.estado(),lleno=E.tengo.length>=E.total;
-  res.innerHTML=`<h3>${lleno?"¡Álbum completo!":"¡"+cartas.length+" cromos nuevos!"}</h3>
+  limpiar();texto.innerHTML="";cont.textContent="";const E=C.estado(),lleno=demo||E.tengo.length>=E.total;if(demo)E.tengo=E.orden;
+  res.innerHTML=`<h3>${nuevo?"¡Cromos nuevos!":lleno?"¡Álbum completo!":"¡"+cartas.length+" cromos nuevos!"}</h3>
   ${E.sobres<2?"":`<div class="po-prog">${Array.from({length:E.sobres},(_,k)=>`<i class="${k<E.abiertos?"si":""}"></i>`).join("")}</div>`}
-  <p>Llevas ${E.tengo.length} de ${E.total} en tu álbum${lleno?"":E.pendientes>0?` · tienes ${E.pendientes} sobre${E.pendientes>1?"s":""} más`:" · mañana a las 10:00, otro sobre"}</p>
+  <p>${nuevo?"Ya están en tu álbum. Toca a un jugador para elegir qué cromo va delante, el clásico o el nuevo.":`Llevas ${E.tengo.length} de ${E.total} en tu álbum${lleno||demo?"":E.pendientes>0?` · tienes ${E.pendientes} sobre${E.pendientes>1?"s":""} más`:" · mañana a las 10:00, otro sobre"}`}</p>
   <div class="po-rgrid ${cartas.length>3?"cuatro":"tres"}">${cartas.map((c,k)=>`<div class="po-rc" style="animation-delay:${(k*.1).toFixed(2)}s"><img src="${esc(c.img)}" alt=""><b>${esc(c.nombre)}</b></div>`).join("")}</div>
-  <div class="po-botones">${E.pendientes>0?`<button class="po-b1" data-po-otro>Abrir el siguiente${E.pendientes>1?" ("+E.pendientes+" más)":""}</button>`:""}<button class="${E.pendientes>0?"po-b2":"po-b1"}" data-po-album>Ver el álbum</button></div>`;
+  <div class="po-botones">${demo?`<button class="po-b2" data-po-ver>Verlo otra vez</button>`:""}${E.pendientes>0&&!demo?`<button class="po-b1" data-po-otro>Abrir el siguiente${E.pendientes>1?" ("+E.pendientes+" más)":""}</button>`:""}<button class="${E.pendientes>0&&!demo?"po-b2":"po-b1"}" data-po-album>Ver el álbum</button></div>`;
   fase("resumen");vib(30);
 }
 function chispas(n,col){const c=$(".po-chispas");let h="";
@@ -2913,33 +2958,50 @@ function chispas(n,col){const c=$(".po-chispas");let h="";
 /* Gestos: tocar la carta = darle la vuelta; deslizar = siguiente */
 let px0=null,py0=null;
 po.addEventListener("pointerdown",e=>{px0=e.clientX;py0=e.clientY});
+/* En el sobre de papel, el cromo sigue al dedo mientras se desliza */
+const suelta=()=>{const e=els[i];if(PAPEL&&e){e.classList.remove("sigue");e.style.transform=""}};
+po.addEventListener("pointermove",e=>{if(!PAPEL||px0===null||(estado!=="pila"&&estado!=="ultima")||e.target.closest("button"))return;
+  const dx=e.clientX-px0;if(Math.abs(dx)<8)return;els[i].classList.add("sigue");els[i].style.transform=`translateX(${dx*(estado==="ultima"?.35:.85)}px) rotate(${(dx*.045).toFixed(2)}deg)`});
+po.addEventListener("pointercancel",()=>{px0=null;x0=null;suelta()});
 po.addEventListener("pointerup",e=>{
-  if(px0===null)return;const dx=e.clientX-px0,dy=e.clientY-py0;px0=null;
+  if(px0===null)return;const dx=e.clientX-px0,dy=e.clientY-py0;px0=null;suelta();
   if(e.target.closest("button"))return;
   if(estado==="pila"||estado==="ultima"){
-    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))siguiente();
+    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))siguiente(dx>0?1:-1);
     else if(Math.hypot(dx,dy)<10&&e.target.closest(".pc"))girar();
   }
 });
 document.addEventListener("click",e=>{
-  const t=e.target.closest&&e.target.closest("[data-po-abrir],[data-po-cerrar],[data-po-otro],[data-po-album],[data-po-girar],[data-po-sig],[data-po-dia],[data-po-reset],[data-po-espera],[data-po-completo]");if(!t)return;
+  const t=e.target.closest&&e.target.closest("[data-po-abrir],[data-po-cerrar],[data-po-otro],[data-po-album],[data-po-girar],[data-po-sig],[data-po-dia],[data-po-reset],[data-po-ver],[data-po-espera],[data-po-completo]");if(!t)return;
   if(t.hasAttribute("data-po-abrir")||t.hasAttribute("data-po-otro"))empezar();
   else if(t.hasAttribute("data-po-cerrar"))cerrar();
   else if(t.hasAttribute("data-po-girar"))girar();
   else if(t.hasAttribute("data-po-sig"))siguiente();
   else if(t.hasAttribute("data-po-album")||t.hasAttribute("data-po-completo")){cerrar();const a=document.querySelector("[data-album-abrir]");if(a)a.click()}
   else if(t.hasAttribute("data-po-espera")){t.animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:300});vib(20)}
+  else if(t.hasAttribute("data-po-ver"))empezar(true);
   else if(t.hasAttribute("data-po-dia")){C.simularDia();refrescar()}
   else if(t.hasAttribute("data-po-reset")){if(confirm("¿Empezar la colección de cero en este móvil? (solo beta)")){C.reset();refrescar()}}
 });
-document.addEventListener("keydown",e=>{if(!po.classList.contains("on"))return;if(e.key==="Escape")cerrar();else if(e.key==="ArrowRight")siguiente();else if(e.key===" ")girar()});
+document.addEventListener("keydown",e=>{if(!po.classList.contains("on"))return;if(e.key==="Escape")cerrar();else if(e.key==="ArrowRight")siguiente();else if(e.key===" "||e.key==="Enter"){if(PAPEL&&estado==="sobre"){e.preventDefault();papel.toque()}else if(e.key===" ")girar()}});
 
 /* Al abrir la app: si hay sobre pendiente, sale el sobre (sin pisar el anuncio, la previa ni otras pantallas) */
 let intentos=0;
-function auto(){if(MARCO||(location.hash&&location.hash!=="#"))return;const E=C.estado();if(E.pendientes<=0)return;
-  if(document.querySelector("#ap.on,#ay.on,#pv.on,#album.on,#album-det.on,#adv-sheet.on,#adv-clas.on,#adv-camp.on,#gracias.on")){if(++intentos<20)setTimeout(auto,2000);return}
+function auto(){if(MARCO||(location.hash&&location.hash!=="#"))return;autoYa()}
+function autoYa(){if(MARCO||po.classList.contains("on"))return;const E=C.estado();if(E.pendientes<=0)return;
+  if(document.querySelector("#ap.on,#ay.on,#pv.on,#album.on,#album-det.on,#adv-sheet.on,#adv-clas.on,#adv-camp.on,#gracias.on")){if(++intentos<20)setTimeout(autoYa,2000);return}
   empezar()}
-setTimeout(auto,1200);
+if(BETA&&PAPEL&&/[?&]sobre\b/.test(location.search))setTimeout(()=>empezar(true),300); // beta/?sobre: directo a la apertura
+else setTimeout(()=>deAviso?abrirAviso():auto(),1200);
+/* #sobre (el aviso del móvil): abre el sobre pendiente o, si ya está abierto, el álbum */
+let deAviso=false;
+const quitaHash=()=>{if(location.hash!=="#sobre")return false;history.replaceState(null,"",location.pathname+location.search);return true};
+function abrirAviso(){if(C.estado().pendientes>0){intentos=0;autoYa()}else if(!po.classList.contains("on")){const a=document.querySelector("[data-album-abrir]");if(a)a.click()}}
+deAviso=quitaHash();addEventListener("hashchange",()=>{if(quitaHash())abrirAviso()});
+/* Con la app ya abierta (o en segundo plano) cuando llega la hora del sobre nuevo: sale solo, una vez */
+if(Date.now()<C.inicio2){let hecho=false;const mira=()=>{if(hecho||document.hidden||Date.now()<C.inicio2)return;hecho=true;clearInterval(reloj);refrescar();
+    if(!po.classList.contains("on")){intentos=0;if(/^#(portada|jugadores)?$/.test(location.hash||"#"))autoYa()}};
+  const reloj=setInterval(mira,5000);document.addEventListener("visibilitychange",mira)}
 window.PUFF_SOBRE_ABRIR=empezar;
 })();
 </script>
