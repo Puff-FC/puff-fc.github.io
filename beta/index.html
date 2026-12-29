@@ -2304,11 +2304,11 @@ const TOTAL=ALBUM_CARTAS.length;
    Se guardan enteras en localStorage "momentos" ([{id,nombre,sub,img,rev,rareza}]) y van detrás de la plantilla, sin tocar los sobres. */
 const KM="momentos";
 /* Momentos de jugador (24/12/2026): un cromo especial por jugador, cada uno con su animación. De momento solo en la beta, y ahí se ven todos.
-   Ficheros en cromos/momentos/: <id>.jpg (750x1050) y <id>.mp4. El dorso de rayas es común. Falta el de Pedro. */
+   Ficheros en cromos/momentos/: <id>.jpg (750x1050) y <id>.mp4. El dorso de rayas es común. */
 const DIR_MO="../cromos/momentos/",VER_MO="?v=20261228d";
 const MOMENTOS_JUGADOR=!window.PUFF_BETA?[]:[
   ["gabri","Gabri","Silencioso · Decisivo"],["claudio","Claudio","El Cierre"],["manu","Manu","La vuelta a casa"],["travis","Travis","Puff Street 27"],["alberto","Alberto","El Presidente"],
-  ["tito","Tito","Llegar tarde es imposible"],["hermanos","César y Cañas","Pareja de goleadores"],["mikel","Mikel","¡Cortina de humo!"],["juan","Juan","Portería a cero"],["diego","Diego","The Special"]
+  ["tito","Tito","Llegar tarde es imposible"],["hermanos","César y Cañas","Pareja de goleadores"],["mikel","Mikel","¡Cortina de humo!"],["juan","Juan","Portería a cero"],["diego","Diego","The Special"],["pedro","Pedro","Puffball"]
 ].map(([a,nombre,sub])=>({id:"mo-"+a,tipo:"momento",nombre,sub,img:DIR_MO+a+".jpg"+VER_MO,rev:DIR_MO+"reverso.jpg"+VER_MO,video:DIR_MO+a+".mp4"+VER_MO,rareza:4}));
 function syncMomentos(){MOMENTOS_JUGADOR.forEach(x=>{if(!ALBUM_CARTAS.includes(x))ALBUM_CARTAS.push(x)});let m=[];try{m=JSON.parse(localStorage.getItem(KM)||"[]")||[]}catch(e){}
   m.forEach(x=>{if(x&&x.id&&!ALBUM_CARTAS.some(c=>c.id===x.id))ALBUM_CARTAS.push({id:x.id,tipo:"momento",nombre:x.nombre,sub:x.sub||"",img:x.img,rev:x.rev||"",rareza:x.rareza||4})})}
