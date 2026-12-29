@@ -1,6 +1,6 @@
-# Ideas
+# Ideas pequeñas
 
-A 29/12/2026 no hay ninguna elegida. La recomendación es empezar por la 1 y la 2: cuestan poco y participan todos.
+Sirven por sí solas o como piezas de los [proyectos grandes](proyectos-grandes.md): las fotos de la 1 y los dibujos de la 2, por ejemplo, valen para la exposición y el libro. A 29/12/2026 no hay ninguna elegida; la 1 y la 2 son las más fáciles para empezar.
 
 ## Ideas nuevas
 
