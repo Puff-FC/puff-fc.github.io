@@ -1,6 +1,6 @@
 # Proyectos grandes
 
-Qué podría llegar a ser Puff como equipo, más allá de la app. Son propuestas del 29/12/2026: ninguna está decidida ni presupuestada.
+Qué podría llegar a ser Puff como equipo, más allá de la app. Son propuestas del 29/12/2026: ninguna está presupuestada. Las tres que más le tiran a Pedro están en [el camino](#el-camino-periódico-puff-cup-y-gira).
 
 **La idea de fondo:** Puff ya tiene personajes, crónicas, cromos y vídeos. El salto es que cada temporada deje una obra hecha entre todos, y que el equipo tenga su propia cultura dentro de diez años.
 
@@ -44,9 +44,9 @@ Puff convertido en museo por una noche: cromos gigantes, fotos hechas por los ju
 - **Lo difícil:** el local y la impresión en grande.
 - **Prueba pequeña:** una pared en un bar.
 
-## 5. El libro de Puff
+## 5. El periódico o libro de Puff
 
-Un libro por temporada, con fotos, crónicas, dibujos y un capítulo de cada jugador. En diez años, una estantería con la historia del equipo.
+Uno en papel por temporada, con fotos, crónicas, dibujos y un capítulo de cada jugador. En diez años, una estantería con la historia del equipo.
 
 - **Qué hace el equipo:** cada uno escribe, dibuja o cuenta su capítulo en un audio.
 - **El gran momento:** la entrega, con un ejemplar firmado por todos.
@@ -74,16 +74,36 @@ Que Puff deje de ser solo un equipo y sea un club con vida propia: himno, tradic
 - **Lo difícil:** mantenerlo sin que se convierta en obligación.
 - **Prueba pequeña:** el manifiesto y la cápsula, en una cena.
 
-## La recomendación: todo acaba en La Noche Puff
+## El camino: periódico, Puff Cup y gira
 
-En vez de siete proyectos sueltos, una sola cita al terminar la temporada. **El centro es el estreno de la película.** Alrededor caben la exposición, el libro o la camiseta, según lo que dé tiempo.
+El 29/12/2026 Pedro señaló tres: la Puff Cup le gusta, la gira le flipa pero aún falta recorrido, y el libro encaja con el periódico en papel que ya quería hacer. Los pasos y las fechas de abajo son una propuesta.
 
-Empezar por la película tiene sentido porque el material ya está en marcha y hay un papel para todos, también para quien juega menos.
+La idea es que cada proyecto prepare el siguiente. **El periódico cuenta quiénes somos, la Puff Cup nos da rivales amigos y experiencia organizando, y con eso se puede escribir a un equipo de fuera.**
 
-1. **Enero:** tráiler de un minuto y enseñárselo al equipo. Si no engancha, se cambia de proyecto.
-2. **De febrero al final de la temporada:** una escena por jugador, a su ritmo, y grabar partidos y tercer tiempo.
-3. **Al terminar la temporada:** montaje y La Noche Puff.
-4. **La temporada siguiente:** la Puff Cup o la gira, con lo aprendido.
+### Paso 1. El periódico, mayo de 2027
+
+- Papel de periódico de verdad, impreso como recuerdo al acabar la temporada. La opción que le encantó a Pedro es [Newspaper Club](https://www.newspaperclub.com/).
+- Un trozo por jugador, a su manera: un texto, un dibujo, una foto, una entrevista o un audio que se transcribe.
+- **Desde enero:** guardar fotos de cada partido, porque es lo único que no se recupera después. Aquí encaja la cámara que va rotando.
+- **Pronto:** pedir muestras de papel y un presupuesto. Se imprime en Reino Unido, así que hay que contar con aduanas.
+- El último partido del calendario es el 9 de mayo. Después, cierre, maquetación e imprenta.
+
+### Paso 2. La Puff Cup, edición cero, junio de 2027
+
+- Una tarde con cuatro equipos amigos, contando a Puff. Pequeña a propósito, para aprender.
+- El periódico se reparte allí: es la presentación del equipo.
+- Cada jugador que quiera lleva una parte: música, comida, trofeo, cartel, fotos o invitados.
+- Premios que no van de ganar, y cada equipo llega con un cromo o una historia.
+- **Lo primero que hay que saber:** cuánto cuesta la pista y qué tres equipos vendrían.
+
+### Paso 3. La gira, temporada 27/28
+
+- Primero, un equipo de otra ciudad española. Después, el sueño: A.S. Velasca en Milán.
+- La carta de presentación es el periódico y un vídeo de la Puff Cup.
+- La propuesta es de ida y vuelta: vamos allí y ellos vienen a la siguiente Puff Cup.
+- **Cuándo escribir a Velasca:** con un periódico impreso y una Puff Cup hecha.
+
+La película, la exposición y la camiseta quedan abiertas. Pueden ser piezas de la Puff Cup.
 
 ## Reglas para todos
 

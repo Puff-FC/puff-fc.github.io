@@ -1,6 +1,6 @@
 # Ideas pequeñas
 
-Sirven por sí solas o como piezas de los [proyectos grandes](proyectos-grandes.md): las fotos de la 1 y los dibujos de la 2, por ejemplo, valen para la exposición y el libro. A 29/12/2026 no hay ninguna elegida; la 1 y la 2 son las más fáciles para empezar.
+Sirven por sí solas o como piezas de los [proyectos grandes](proyectos-grandes.md): las fotos de la 1 y los dibujos de la 2, por ejemplo, valen para la exposición y el libro. A 29/12/2026 solo la 8 tiene el sí de Pedro; la 1 y la 2 son las más fáciles para empezar.
 
 ## Ideas nuevas
 
@@ -15,7 +15,7 @@ Las adaptaciones a Puff son nuestras; la referencia es de donde sale la chispa. 
 | 5 | **Cánticos y frases en la ropa** | Frases del equipo en las prendas. | Baiteze: nombres de los jugadores en los cordones y cánticos en el logotipo | Sin decidir |
 | 6 | **Póster físico de cromos** | Uno para cada jugador a final de temporada. | AlbumCromos.es | Sin decidir |
 | 7 | **Tercer tiempo con anfitrión rotatorio** | Una cena o un plan que cada vez monta uno. | Supper clubs y quedadas sin móvil | Sin decidir |
-| 8 | **Periódico de fin de temporada** | Cada uno escribe algo. | Forward Play!, periódico hecho entre varios ilustradores | Sin decidir |
+| 8 | **Periódico de fin de temporada** | Cada uno escribe algo. | Forward Play!, periódico hecho entre varios ilustradores | Pedro quiere hacerlo en papel: ver [el camino](proyectos-grandes.md#el-camino-periódico-puff-cup-y-gira) |
 
 Antes de hacerlas:
 

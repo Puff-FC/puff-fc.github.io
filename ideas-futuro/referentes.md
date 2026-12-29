@@ -65,7 +65,7 @@ Resumen del informe de investigación de Gemini del 29/12/2026: 30 casos y 20 pr
 | ✅ [L'Album du Club](https://www.lalbumduclub.com/es/clubes-deportivos/clubes-pequenos/) (Francia y España) | Álbum físico con sobres. | Desde 1.230 €, IVA incluido, por 50 álbumes y 500 sobres. |
 | [Stickerstars](https://pro-shop.stickerstars.de/) (Alemania) | Álbum de cromos para clubes enteros. | 0 € para el club, según el informe. En el ✅ [TSV Groß Munzel](https://www.tsv-gross-munzel.de/faq-stickeralbum/): 5 € el álbum con 12 cromos y 0,90 € el sobre de 5. |
 | [MakeSnapshots](https://www.makesnapshots.com/cards/personalized-fifa-cards) (EE. UU.) | Packs de 25 cartas físicas. | Sin precio encontrado. |
-| Newspaper Club (Reino Unido) | Periódicos impresos. | Sin precio encontrado para 12 a 50 ejemplares. |
+| [Newspaper Club](https://www.newspaperclub.com/) (Reino Unido) | Periódicos en papel prensa, sin pedido mínimo según una consulta del 14/12/2026. | Sin precio encontrado para tiradas pequeñas; sumar aduanas. |
 
 Tampoco se encontraron precios de camisetas ni trofeos en tirada corta.
 
