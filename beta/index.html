@@ -2848,7 +2848,7 @@ const marcar=id=>{let v=[];try{v=JSON.parse(localStorage.getItem(K)||"[]")}catch
 function entrada(){
   vj.querySelectorAll(".po-entrada,.po-beta").forEach(e=>e.remove());
   const E=C.estado();let h;
-  if(E.toca==="gabri")h=`<button class="po-entrada" data-po-abrir><span class="pe-mini">PUFF</span><span><b>Tienes un sobre nuevo</b><small>El cromo de Gabri, con animación</small></span><span class="pe-fl">›</span></button>`;
+  if(E.toca==="gabri")h=`<button class="po-entrada" data-po-abrir><span class="pe-mini">PUFF</span><span><b>Tienes un sobre nuevo</b><small>Ábrelo con sonido</small></span><span class="pe-fl">›</span></button>`;
   else if(E.toca==="nuevo")h=`<button class="po-entrada" data-po-abrir><span class="pe-mini">PUFF</span><span><b>Tienes un sobre nuevo</b><small>Feliz Navidad. Ábrelo cuando quieras</small></span><span class="pe-fl">›</span></button>`;
   else if(E.pendientes>0)h=`<button class="po-entrada" data-po-abrir><span class="pe-mini">PUFF</span><span><b>${E.pendientes>1?"Tienes "+E.pendientes+" sobres":E.sobres>1?"Abre tu sobre de hoy":"Abre tu sobre"}</b><small>${E.sobres>1?"Sobre "+(E.abiertos+1)+" de "+E.sobres+" · ":""}${E.porSobre} cromos · llevas ${E.tengo.length} de ${E.total}</small></span><span class="pe-fl">›</span></button>`;
   else if(E.tengo.length>=E.total)h=`<button class="po-entrada espera" data-po-completo><span class="pe-mini">PUFF</span><span><b>Álbum completo</b><small>Los ${E.total} cromos de la plantilla</small></span><span class="pe-fl">✓</span></button>`;
